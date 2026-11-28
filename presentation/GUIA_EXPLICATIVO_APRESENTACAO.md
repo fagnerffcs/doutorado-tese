@@ -16,8 +16,9 @@
 1. [O Trabalho em 2 Minutos (Visão Executiva DPROF)](#1-o-trabalho-em-2-minutos-visão-executiva-dprof)
 2. [Pequeno Glossário Sem Complicações](#2-pequeno-glossário-sem-complicações)
 3. [Explicação Detalhada Slide por Slide](#3-explicação-detalhada-slide-por-slide)
-4. [As Principais Descobertas Científicas ("O Ouro da Tese")](#4-as-principais-descobertas-científicas-o-ouro-da-tese)
-5. [Possíveis Perguntas da Banca e Como Responder](#5-possíveis-perguntas-da-banca-e-como-responder)
+4. [Guia Completo dos Testes Estatísticos da Tese](#4-guia-completo-dos-testes-estatísticos-da-tese)
+5. [As Principais Descobertas Científicas ("O Ouro da Tese")](#5-as-principais-descobertas-científicas-o-ouro-da-tese)
+6. [Possíveis Perguntas da Banca e Como Responder](#6-possíveis-perguntas-da-banca-e-como-responder)
 
 ---
 
@@ -278,7 +279,106 @@ Se um **gerente de engenharia de plataforma** perguntar o que esta pesquisa entr
 
 ---
 
-## 4. As Principais Descobertas Científicas ("O Ouro da Tese")
+## 4. Guia Completo dos Testes Estatísticos da Tese
+
+Esta seção serve como guia de revisão rápida para explicar **por que cada teste foi escolhido**, **o que ele mede na prática** e **como interpretar os resultados** diante de perguntas metodológicas da banca.
+
+### 4.1. Por que NÃO usamos um Teste $t$ Comum?
+
+Em experimentos de engenharia de software com injeção de falhas, o teste $t$ clássico (paramétrico) viola três premissas fundamentais do nosso desenho:
+1. **Censura à direita ($300\,\text{s}$):** quando um baseline não encontra a causa-raiz dentro da janela operacional, o ensaio é encerrado em $300\,\text{s}$. Sabemos que o tempo real seria $>300\,\text{s}$, mas não sabemos quanto — logo, a média aritmética comum ficaria distorcida.
+2. **Distribuições não-normais (assimétricas):** tempos de diagnóstico e séries de CPU/RAM em Kubernetes possuem caudas longas e picos, não seguindo a curva normal (sino).
+3. **Estrutura pareada (`ADR-0001`):** as **mesmas 30 falhas** (mesma semente `SEED=42` ou `SEED=43`, mesma ordem e mesmos serviços alvo) são executadas em cada cenário; ignorar esse pareamento desperdiçaria poder estatístico.
+
+> **Três conceitos-base para ter na ponta da língua:**
+> * **$p$-valor:** probabilidade de observar uma diferença tão grande quanto a obtida (ou maior) **se não existisse efeito real** ($H_0$ verdadeira). Usamos $\alpha = 0{,}05$ ($5\%$). $p < 0{,}05$ indica evidência contra o acaso, mas **não mede o tamanho do ganho**.
+> * **Tamanho de Efeito ($\hat{A}_{12}$):** mede **o quão grande e relevante na prática** é a diferença observada, independentemente do tamanho da amostra.
+> * **Intervalo de Confiança (IC 95%):** faixa de valores plausíveis para o parâmetro real considerando a incerteza da amostra ($N=30$).
+
+---
+
+### 4.2. Testes para $H_{1,1}$ — Eficiência Diagnóstica ($MTTDiag_{\text{PANOPTES}} < MTTDiag_{\text{Vanilla}}$)
+
+* **Kaplan-Meier (KM) — Análise de Sobrevivência (Primário):**
+  * *O que é:* estimador não-paramétrico (muito usado em ensaios clínicos) que calcula a probabilidade $P(T > t)$ de uma falha **continuar sem diagnóstico correto** após $t$ segundos.
+  * *Por que usamos:* trata formalmente os ensaios **censurados à direita em $300\,\text{s}$** (e atribuições incorretas, tratadas como não convergidas no teto) sem inventar tempos artificiais. Também fornece a **Mediana KM** (instante em que $50\%$ das falhas já foram diagnosticadas).
+* **RMST ($300\,\text{s}$) — *Restricted Mean Survival Time* (Primário):**
+  * *O que é:* é a **área sob a curva de Kaplan-Meier** de $t=0$ até $t=300\,\text{s}$. Representa o **tempo médio esperado sem diagnóstico dentro da janela de $300\,\text{s}$**.
+  * *Por que usamos:* quando $80\%$ do baseline bate no teto de $300\,\text{s}$, a mediana crua crava em $300\,\text{s}$ e percentuais como "$-94{,}24\%$" dependem do teto escolhido. O RMST resume toda a curva de forma honesta: caiu de **$242{,}4\,\text{s}$ para $63{,}2\,\text{s}$** (`SEED=42`) e de **$226{,}0\,\text{s}$ para $75{,}7\,\text{s}$** (`SEED=43`).
+* **Teste Log-Rank ($\chi^2$) (Primário):**
+  * *O que é:* teste de hipótese que compara **duas curvas de Kaplan-Meier inteiras** ao longo de toda a janela temporal.
+  * *Como interpretar:* testa se a queda muito mais rápida da curva do PANOPTES é estatisticamente significativa. Contra `S3 Log-Only`, obtivemos $\chi^2 = 23{,}36$ (`SEED=42`) e $\chi^2 = 17{,}38$ (`SEED=43`), ambos com **$p < 0{,}001$** (mantendo significância mesmo excluindo `cpu-stress`: $p = 0{,}011$ e $p = 0{,}003$).
+* **Wilcoxon Pareado Bilateral (*Wilcoxon Signed-Rank Test*) (Primário):**
+  * *O que é:* equivalente não-paramétrico do teste $t$ pareado. Calcula as diferenças **ensaio por ensaio** ($d_i = T_{i,\text{Vanilla}} - T_{i,\text{PANOPTES}}$ para $i = 1,\dots,30$), ordena os postos (*ranks*) de $|d_i|$ e testa se as diferenças positivas dominam sistematicamente.
+  * *Por que usamos:* respeita o pareamento exato de `ADR-0001` sem exigir normalidade. Deu **$p < 0{,}001$** vs. `S3 Log-Only` em ambas as seeds (e $p = 0{,}003$ vs. `S3-Top` na Seed 42; $p = 0{,}439$ na Seed 43).
+* **Mann-Whitney $U$ (Análise de Sensibilidade):**
+  * *O que é:* equivalente não-paramétrico do teste $t$ para **duas amostras independentes** (ignora o pareamento entre o ensaio $i$ de um cenário e o ensaio $i$ do outro).
+  * *Por que usamos:* serve como **checagem de robustez** — confirma que, mesmo se tratarmos as execuções como independentes, a diferença frente ao `S3 Log-Only` continua altamente significativa ($p < 0{,}001$).
+* **$\hat{A}_{12}$ de Vargha-Delaney + IC Bootstrap 95% (Tamanho de Efeito):**
+  * *O que é:* medida não-paramétrica de **probabilidade de superioridade estocástica**. Se escolhermos aleatoriamente um ensaio do PANOPTES e um do baseline, $\hat{A}_{12}$ é a probabilidade de o PANOPTES diagnosticar mais rápido (empates contam $0{,}5$).
+  * *Escala de interpretação (Vargha & Delaney, 2000):* $0{,}50$ = sem efeito; $\ge 0{,}56$ = pequeno (*Small*); $\ge 0{,}64$ = médio (*Medium*); **$\ge 0{,}71$ = grande (*Large*)**.
+  * *Na tese:* $\hat{A}_{12} = \mathbf{0{,}803}$ (`SEED=42`) e **$\mathbf{0{,}772}$** (`SEED=43`) contra `S3 Log-Only` (efeito grande: ~77%–80% de chance de vitória); contra `S3-Top`, efeito pequeno-a-modesto ($0{,}627$ na 42; $0{,}517$ na 43).
+  * *Por que Bootstrap 95%?* Como os dados são censurados e assimétricos, fazemos milhares de reamostragens com reposição dos 30 ensaios para construir o intervalo de confiança de 95% (ex.: $[0{,}684;\; 0{,}916]$). Todo o intervalo acima de $0{,}50$ confirma ganho consistente.
+
+---
+
+### 4.3. Testes para $H_{1,2}$ — Acurácia Diagnóstica ($Acc_{\text{PANOPTES}} > Acc_{\text{Baseline}}$)
+
+Aqui o desfecho de cada ensaio é **binário** ($Acc \in \{0, 1\}$: errou ou acertou a causa-raiz exata).
+
+* **Teste Exato de McNemar Pareado Bilateral (Primário):**
+  * *O que é:* teste padrão para comparar **duas proporções binárias em amostras pareadas** (mesmos 30 ensaios testados em dois motores). Ele olha exclusivamente para os **pares discordantes**: quantas vezes o PANOPTES acertou onde o baseline errou ($b$) versus quantas vezes o baseline acertou onde o PANOPTES errou ($c$). Usa a distribuição binomial exata porque $b + c$ pode ser pequeno.
+  * *Na tese:* `4b` vs. `S3 Log-Only` alcança **$p < 0{,}001$** em ambas as seeds; `4c` vs. `4b` dá **$p = 1{,}000$** (provando empate estatístico entre detectores independentes e motor completo em falha única); contra `S3-Top`, `4b` dá $p = 0{,}063$ (Seed 42) e $p = 0{,}109$ (Seed 43), enquanto `4c` vs. `S3-Top` dá $p = 0{,}031$.
+* **Teste Exato de Fisher (Análise de Sensibilidade & Consistência):**
+  * *O que é:* calcula a probabilidade exata em uma tabela de contingência $2 \times 2$ assumindo **amostras independentes** (ideal para $N$ pequeno, sem depender de aproximação qui-quadrado).
+  * *Onde aparece:* como análise de sensibilidade de $H_{1,2}$ e na verificação de consistência entre `S3` ($6/30$) e `S3-Retest` ($7/30$), resultando em **$p = 1{,}000$**.
+* **Intervalo de Confiança de Wilson 95% (Precisão das Proporções):**
+  * *O que é:* método recomendado para calcular IC 95% de proporções binárias com amostras pequenas ($N=30$) ou taxas extremas ($0\%$ ou $100\%$).
+  * *Por que Wilson e não o IC normal comum?* O IC normal simples pode gerar limites impossíveis ($<0\%$ ou $>100\%$) e dá largura zero quando acerta $0/30$ (`4a`). O método de Wilson mantém o intervalo sempre dentro de $[0\%, 100\%]$ e com cobertura real fiel (ex.: `4b` Seed 42 = $83{,}3\%$, IC $[66{,}4\%;\; 92{,}7\%]$; `4b` Seed 43 = $80{,}0\%$, IC $[62{,}7\%;\; 90{,}5\%]$).
+* **Análise de Sensibilidade Excluindo `cpu-stress`:**
+  * *Por que fizemos:* como o `S3 Log-Only` não coleta métricas de CPU ($0/11$ em `cpu-stress`), recalculamos Log-Rank, Wilcoxon, McNemar e $\hat{A}_{12}$ removendo todos os ensaios de `cpu-stress` para provar que o ganho do PANOPTES sobre logs puros persiste mesmo apenas em `pod-kill` + `network-delay` (Seed 42: Log-Rank $p = 0{,}011$, McNemar $p = 0{,}057$; Seed 43: Log-Rank $p = 0{,}003$, McNemar $p = 0{,}022$).
+
+---
+
+### 4.4. Testes para $H_{1,3}$ — Overhead de Recursos (CPU e RAM)
+
+* **Anti-Pseudorreplicação (`ADR-0003` — Hurlbert, 1984) e $k=5$ Implantações Independentes:**
+  * *O problema estatístico:* coletar 30 leituras seguidas a cada $16\,\text{s}$ no **mesmo cluster** mede a variação temporal dentro de uma única instância, mas essas 30 leituras são **autocorrelacionadas** (não são 30 observações independentes do custo de implantar o PANOPTES). Aplicar um teste de Wilcoxon direto sobre $N=30$ leituras inflava artificialmente a significância ($p \approx 10^{-9}$).
+  * *A correção rigorosa:* além do intervalo de $16\,\text{s}$ (superando o cache de $15\,\text{s}$ do `metrics-server`), replicamos **todo o ciclo de provisionamento** (destruir cluster, recriar, estabilizar e coletar 30 amostras) em **$k=5$ implantações independentes**, tomando a média de cada implantação como a unidade estatística real ($n=5$).
+* **Wilcoxon Pareado sobre as $k=5$ Médias de Implantação ($p = 0{,}062$):**
+  * *Detalhe importantíssimo para a banca:* com $n=5$ pares independentes (S1 vs. S2 em cada implantação), mesmo quando **todas as 5 implantações** apresentam aumento consistente ($5$ de $5$ na mesma direção), o **menor $p$-valor bilateral matematicamente possível** no teste de Wilcoxon é $2 \times (1/2)^5 = 2/32 = \mathbf{0{,}0625}$ ($\approx 0{,}062$). Portanto, $p = 0{,}062$ reflete a direção unânime do aumento sob $k=5$ (limitado pelo tamanho de amostra $k=5$), e não "ausência de overhead".
+
+---
+
+### 4.5. Outros Conceitos Estatísticos Citados na Tese e nos Slides
+
+* **Kappa de Cohen ($\kappa = 0{,}81$ — Rapid Review, Slide 14):**
+  * Mede a **concordância entre dois avaliadores** na triagem e pontuação `QA1–QA4` dos estudos, **descontando a concordância que ocorreria por puro acaso** (diferente do percentual bruto de $91{,}3\%$). Valores $\kappa \ge 0{,}80$ indicam concordância quase perfeita / muito forte (Landis & Koch).
+* **TOST (*Two One-Sided Tests* — Teste de Equivalência, Slide 27):**
+  * *Por que é citado em `S3` vs. `S3-Retest`?* Um erro estatístico clássico é afirmar que "$p = 1{,}000$ prova que dois cenários são iguais/equivalentes". Na estatística clássica, não rejeitar $H_0$ significa apenas **ausência de diferença estatisticamente detectada** (consistência). Para provar equivalência formal dentro de uma margem $\pm \Delta$, seria necessário um teste **TOST**. Por isso, ajustamos o texto para falar em **consistência teste-reteste**, e não "prova de determinismo".
+* **Poder Estatístico (*Statistical Power*, Slide 28):**
+  * É a probabilidade de um teste detectar uma diferença real quando ela de fato existe ($1 - \beta$). Com $N=30$ ensaios, diferenças grandes (`4b` $83\%$ vs. `S3 Log` $20\%$) são detectadas facilmente ($p < 0{,}001$), mas diferenças menores (`4b` $80\text{--}83\%$ vs. `S3-Top` $60\text{--}67\%$) ficam **subpotenciadas** ($p = 0{,}063$ e $p = 0{,}109$). Reconhecer isso transparentemente fortalece a validade de conclusão da tese.
+
+---
+
+### 4.6. Tabela-Resumo ("Cola Mental" para a Banca)
+
+| Teste / Métrica | Onde aparece | Tipo de dado | O que responde em 1 frase | Resultado-chave na tese |
+| :--- | :--- | :--- | :--- | :--- |
+| **Kaplan-Meier + RMST($300\,\text{s}$)** | $H_{1,1}$ (Slides 11, 25, 27) | Tempo com censura | Curva de não-resolução e tempo médio esperado sem diagnóstico até $300\,\text{s}$. | RMST: `242,4 → 63,2 s` (42); `226,0 → 75,7 s` (43) |
+| **Log-Rank ($\chi^2$)** | $H_{1,1}$ (Slides 11, 25, 27) | Curvas KM | As duas curvas de sobrevivência diferem ao longo dos $300\,\text{s}$? | $p < 0{,}001$ vs. `S3 Log` (ambas seeds) |
+| **Wilcoxon Pareado** | $H_{1,1}$ & $H_{1,3}$ (Slides 11, 23–25) | Contínuo pareado não-normal | Um cenário vence o outro sistematicamente nos mesmos pares? | $p < 0{,}001$ ($H_{1,1}$ vs. `S3`); $p = 0{,}062$ ($H_{1,3}$, $k=5$) |
+| **Mann-Whitney $U$** | $H_{1,1}$ & `S3-Retest` | Contínuo independente | O ganho se mantém mesmo ignorando o pareamento (sensibilidade)? | $p < 0{,}001$ (`4b` vs. `S3`); $p = 0{,}655$ (`S3` vs. `Retest`) |
+| **$\hat{A}_{12}$ + Bootstrap 95%** | $H_{1,1}$ (Slides 11, 25) | Tamanho de efeito | Qual a chance de o PANOPTES vencer num sorteio aleatório, com margem de erro? | `0,803 [0,684; 0,916]` (42); `0,772 [0,654; 0,881]` (43) |
+| **McNemar Exato** | $H_{1,2}$ (Slides 11, 26) | Binário pareado | Entre os pares onde só um acertou, o PANOPTES venceu significativamente? | $p < 0{,}001$ vs. `S3`; $p = 1{,}000$ (`4c` vs. `4b`) |
+| **Fisher Exato** | $H_{1,2}$ & `S3-Retest` | Binário independente ($2\times 2$) | As proporções diferem assumindo amostras independentes? | $p = 1{,}000$ (`S3` vs. `S3-Retest`) |
+| **IC de Wilson 95%** | $H_{1,2}$ (Slides 11, 26) | Proporção ($N=30$) | Qual a faixa plausível real da acurácia sem distorcer extremos ($0\%$ / $100\%$)? | `4b` (42): `[66,4; 92,7]%`; `4b` (43): `[62,7; 90,5]%` |
+| **Kappa de Cohen ($\kappa$)** | Rapid Review (Slide 14) | Concordância categórica | Os revisores concordaram na triagem além do que seria mero acaso? | $\kappa = 0{,}81$ ($91{,}3\%$ concordância bruta) |
+| **TOST (conceito)** | `S3-Retest` (Slide 27) | Equivalência formal | Por que $p = 1{,}000$ indica consistência, mas não prova equivalência? | Evita superafirmação estatística |
+
+---
+
+## 5. As Principais Descobertas Científicas ("O Ouro da Tese")
 
 1. **O Viés de Duração em Cascata e a Decomposição de *Self-Time*:** Tracing inclusivo convencional (`4a`) erra $100\%$ das causas-raiz em falhas distribuídas ($0/30$). Subtrair os spans filhos ($T_{\text{self}}$) com resolução L4/L7 (`4a'`) eleva a acurácia isolada para $40{,}0\%$ ($60\%$ em `network-delay`).
 2. **Complementaridade Multimodal vs. Correlação Causal + Baseline Justo (`S3-Top`):** Em falhas isoladas, a combinação de 3 detectores independentes (`4c`: $86{,}7\%$) empata com o motor `4b` ($83{,}3\%$ na Seed 42; $80{,}0\%$ fora da amostra na Seed 43). Comparando com um baseline justo (`S3-Top`: $60\text{--}67\%$), fica claro que o diferencial decisivo do PANOPTES está nas falhas silenciosas de rede/RPC ($50\text{--}70\%$ vs. $20\text{--}30\%$).
@@ -286,7 +386,7 @@ Se um **gerente de engenharia de plataforma** perguntar o que esta pesquisa entr
 
 ---
 
-## 5. Possíveis Perguntas da Banca e Como Responder
+## 6. Possíveis Perguntas da Banca e Como Responder
 
 ### Pergunta 1: *"Sua hipótese $H_{1,3}$ não foi plenamente aceita. Isso enfraquece a contribuição da tese?"*
 * **Como responder:**
