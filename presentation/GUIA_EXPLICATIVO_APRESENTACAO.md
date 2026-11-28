@@ -110,8 +110,10 @@ Se um **gerente de engenharia de plataforma** perguntar o que esta pesquisa entr
 
 ### Slide 11: Hipóteses Formais de Pesquisa
 * **O que está na tela:** As três hipóteses formais com os testes estatísticos revisados:
-  * **$H_{1,1}$ ($MTTDiag$):** Primários = **Kaplan-Meier / RMST($300\,\text{s}$)**, Log-Rank e **Wilcoxon pareado bilateral**; sensibilidade = Mann-Whitney $U$ e $\hat{A}_{12}$ com IC bootstrap 95%.
-  * **$H_{1,2}$ ($Acc$):** Primário = **McNemar exato pareado bilateral**; sensibilidade = Fisher exato e IC Wilson 95% (com e sem `cpu-stress`).
+  * **$H_{1,1}$ ($MTTDiag_{\text{PANOPTES}} < MTTDiag_{\text{Vanilla}}$):** O tempo efetivo de diagnóstico no PANOPTES é menor que no Kubernetes Vanilla.
+    * *Primários:* **Kaplan-Meier / RMST($300\,\text{s}$)** (curva de sobrevivência lidando com censura em $300\,\text{s}$ e área sob a curva = tempo médio esperado sem diagnóstico na janela), **Log-Rank** (testa se as curvas inteiras diferem) e **Wilcoxon pareado bilateral** (compara par a par cada uma das 30 falhas idênticas sem assumir normalidade);
+    * *Sensibilidade & Tamanho de Efeito:* **Mann-Whitney $U$** (checa robustez ignorando o pareamento) e **$\hat{A}_{12}$ com IC bootstrap 95%** (probabilidade de o PANOPTES ser mais rápido que o Vanilla em sorteios aleatórios; $\ge 0{,}71$ = efeito grande).
+  * **$H_{1,2}$ ($Acc_{\text{PANOPTES}} > Acc_{\text{Baseline}}$):** Primário = **McNemar exato pareado bilateral**; sensibilidade = Fisher exato e IC Wilson 95% (com e sem `cpu-stress`).
   * **$H_{1,3}$ (Overhead):** Avaliada em **$k=5$ implantações independentes** sob 3 perspectivas (100% tracing), usando o Data Plane útil de **$8\,\text{GiB}$** (2 workers) e reportando o custo total ao operador ($R_{\text{S2}} - R_{\text{S1}}$).
 
 ---
