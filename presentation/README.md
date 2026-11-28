@@ -35,33 +35,36 @@ Na pasta `presentation`, execute:
 ### Opção 2: Via Docker Diretamente
 
 ```bash
+mkdir -p output
 docker run --rm \
   -v "$(pwd)/..:/workdir" \
   -w /workdir/presentation \
   texlive/texlive:TL2021-historic \
-  pdflatex -interaction=nonstopmode main_presentation.tex
+  pdflatex -interaction=nonstopmode -output-directory=output main_presentation.tex
 ```
+
+> Todos os arquivos auxiliares (`.aux`, `.log`, `.nav`, `.out`, `.snm`, `.toc`) são gravados exclusivamente em `presentation/output/`, mantendo o diretório raiz limpo.
 
 ### Opção 3: No VS Code (LaTeX Workshop) ou Overleaf
 
-Abra o arquivo `main_presentation.tex` diretamente no VS Code com a extensão LaTeX Workshop ou importe a pasta no Overleaf.
+Abra o arquivo `main_presentation.tex` diretamente no VS Code com a extensão LaTeX Workshop (configurado com `-output-directory=output`) ou importe a pasta no Overleaf.
 
 ---
 
 ## 📑 Estrutura dos Slides (34 Frames)
 
-1. **Slide 1**: Capa Institucional (CIn-UFPE, PPGCC, título, candidato e orientadores).
+1. **Slide 1**: Capa Institucional (CIn-UFPE, PPGCC, título, candidato, orientadores e data — Janeiro de 2027).
 2. **Slide 2**: Agenda da Apresentação.
-3. **Slides 3--8 (Seção 1)**: Contexto Cloud-Native, Conceito Canônico de Kalman (1959), Mapeamento de Variáveis de Estado, Limitações do Kubernetes Vanilla, Ecossistema CNCF e Missão do PANOPTES.
-4. **Slides 9--11 (Seção 2)**: Perguntas de Pesquisa (MRQ + SRQ1--SRQ4), Objetivos (Geral + SO1--SO4) e Hipóteses Formais ($H_{1,1}$, $H_{1,2}$, $H_{1,3}$).
-5. **Slides 12--16 (Seção 3)**: Metodologia DSRM (Peffers et al., 2006), Três Ciclos de Hevner (2004), Protocolo PRISMA da Rapid Review ($312 \rightarrow 10$), Lacuna de Validação (Wendler, 2012) e Modelo de Maturidade OMM ($5 \times 5$, 15 QCIs, agregação *stage-gate* e níveis L1--L5).
-6. **Slides 17--19 (Seção 4)**: A Arquitetura de Referência PANOPTES em 4 camadas, Princípios de Controle (CP1, CP2), Heurísticas de Contingência (ConH1--ConH3) e Registros de Decisão Arquitetural (ADR-0001 a ADR-0006).
-7. **Slides 20--22 (Seção 5)**: Design Fatorial $2 \times 2$, Testbed K3d multi-node com cgroups, Protocolo de Injeção de Falhas (Chaos Mesh, `RANDOM_SEED=42`) e o Viés de Duração em Cascata (decomposição de *Self-Time* $T_{\text{self}}$).
+3. **Slides 3--8 (Seção 1)**: Contexto Cloud-Native, Metáfora Arquitetural de Kalman (1959), Mapeamento de Variáveis de Estado, Limitações do Kubernetes Vanilla (`S3 Log-Only` $20\text{--}27\%$ vs. `S3-Top` $60\text{--}67\%$ e gargalo de $20\text{--}30\%$ em `network-delay`), Ecossistema CNCF e Missão do PANOPTES.
+4. **Slides 9--11 (Seção 2)**: Perguntas de Pesquisa (MRQ + SRQ1--SRQ4), Objetivos (Geral + SO1--SO4) e Hipóteses Formais ($H_{1,1}$ via KM/RMST/Log-Rank + Wilcoxon pareado, $H_{1,2}$ via McNemar exato + IC Wilson, $H_{1,3}$ em $k=5$ implantações sob 3 perspectivas e $8\,\text{GiB}$ de Data Plane).
+5. **Slides 12--16 (Seção 3)**: Metodologia DSRM (Peffers et al., 2006), Três Ciclos de Hevner (2004), Protocolo PRISMA da Rapid Review ($312 \rightarrow 10$, `QA1–QA4` $\ge 3{,}0/4{,}0$, $\kappa = 0{,}81$), Lacuna de Validação (Wendler, 2012) e Modelo de Maturidade OMM ($5 \times 5$, $D_1$--$D_5$, regra *stage-gate* $\min_k \lfloor C(D_k) \rfloor$, evidência laboratorial inicial L2--L4 e validação prática na Fase 3).
+6. **Slides 17--19 (Seção 4)**: A Arquitetura de Referência PANOPTES em 4 camadas (alocação nos 2 workers, 100\% tracing `batch`, Beyla passivo), Princípios de Controle (`CP1` Complementaridade Multimodal / Vínculo Causal, `CP2` Estado Unificado), Heurísticas de Contingência (`ConH1`--`ConH3`) e 7 Registros de Decisão Arquitetural (`MADR-0001` a `MADR-0007`).
+7. **Slides 20--22 (Seção 5)**: Design Fatorial $2 \times 2$ estendido (`S3-Retest`, `S3-Top`, `4a'`, `4c`, `SEED=42 & 43`, $k=5$ deploys), Testbed K3d multi-nó ($4\,000\,\text{mCPU}$ / $8\,\text{GiB}$ Data Plane, 8 pods podados), Protocolo Chaos Mesh e o Viés de Duração em Cascata (decomposição de *Self-Time* $T_{\text{self}}$: `4a` $0\% \rightarrow$ `4a'` $40\% \rightarrow$ `4c`/`4b` $80\text{--}87\%$).
 8. **Slides 23--27 (Seção 6)**: Validação Empírica das Hipóteses:
-   - $H_{1,3}$ (Sobrecarga de CPU em $9.51\% \pm 2.14\%$ e RAM em $26.33\% \pm 1.14\%$, $p < 10^{-8}$);
-   - $H_{1,1}$ (Redução de $94.24\%$ na mediana do $MTTDiag$, de $300.00\,\text{s}$ para $17.27\,\text{s}$, $p = 4.55 \times 10^{-6}$, $\hat{A}_{12}=0.8167$);
-   - $H_{1,2}$ (Acurácia de $83.33\%$ vs $20.00\%$ no Vanilla S3, $23.33\%$ no S3-Strat e $0.00\%$ no Tracing-only S4a, $p = 7.74 \times 10^{-7}$);
-   - Análise de Sobrevivência de Kaplan-Meier e Censura à Direita (Log-Rank $p = 1.34 \times 10^{-6}$).
-9. **Slides 28--31 (Seção 7)**: Ameaças à Validade (Interna, Construto, Conclusão, Externa), Síntese das Contribuições da Tese (1/2 e 2/2) e Produção Científica & Artigos Derivados da Tese (Artigos 1 a 4 desacoplados).
-10. **Slides 32--33 (Seção 8)**: Roadmap Pós-Qualificação (extensão GKE com Terraform, Exemplars $p95/p99$, eBPF/Beyla, OMM L5 self-healing) e Cronograma até a Defesa Final.
+   - $H_{1,3}$ **Parcialmente Suportada** ($k=5$ implantações, 100\% tracing): CPU da pilha em $14{,}48\% \pm 5{,}99\%$ do workload ($24{,}20\%$ do baseline S1), custo total `S2 - S1` de $+1\,058{,}9\,\text{mCPU}$ ($+115{,}6\%$) e RAM fixa da pilha em $33{,}39\% \pm 1{,}57\%$ ($2\,734{,}9\,\text{MiB}$) dos $8\,\text{GiB}$ do Data Plane (exigindo *trace sampling* ou nós dedicados);
+   - $H_{1,1}$ (RMST($300\,\text{s}$) reduzido de $242{,}4\,\text{s}$ para $63{,}2\,\text{s}$ na `SEED=42` e de $226{,}0\,\text{s}$ para $75{,}7\,\text{s}$ na `SEED=43`, KM Mediana $17{,}26\,\text{s}$ / $23{,}13\,\text{s}$, Log-Rank e Wilcoxon $p < 0{,}001$, $\hat{A}_{12} = 0{,}803$ e $0{,}772$ vs. `S3 Log-Only`; margem estreitada frente ao `S3-Top`);
+   - $H_{1,2}$ (Acurácia de $83{,}3\%$ na `SEED=42` e $80{,}0\%$ fora da amostra na `SEED=43`, com `4c` em $86{,}7\%$, vs. $20{,}0\text{--}26{,}7\%$ no `S3 Log-Only`, $60{,}0\text{--}66{,}7\%$ no `S3-Top`, $0{,}0\%$ no `4a` e $40{,}0\%$ no `4a'`; ganho em falha única dirigido por complementaridade multimodal e fronteira atual em `network-delay` de $50\text{--}70\%$ vs. $20\text{--}30\%$);
+   - Análise de Sobrevivência de Kaplan-Meier, consistência de `S3-Retest` (Fisher $p = 1{,}000$), ruído ambiente na `SEED=43` e precedência de regras no `S3-Top`.
+9. **Slides 28--31 (Seção 7)**: Ameaças à Validade e Limitações Explícitas, Síntese das Contribuições (1/2 com resposta prática em 2 minutos para gestores de plataforma DPROF, e 2/2) e Plano de Publicações DPROF alinhado às Fases 0--3.
+10. **Slides 32--33 (Seção 8)**: Roadmap Pós-Qualificação priorizado (Curva de *Trace Sampling* + GKE via Terraform, Validação Prática do OMM com indústria, Latência Sub-Segundo + eBPF ativo, Falhas Compostas `CP1` + Autocura Nível 5) e Cronograma Datado (Nov 2026 -- Nov 2027).
 11. **Slide 34**: Conclusão, Agradecimentos e Sessão de Perguntas.

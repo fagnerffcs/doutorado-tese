@@ -97,7 +97,7 @@
   \textit{Área: Engenharia de Software e Linguagens de Programação}
 }
 
-\date{2026}
+\date{Janeiro de 2027}
 
 % ==============================================================================
 % DOCUMENT BODY
@@ -162,18 +162,18 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{Fundamentação Teórica: O Conceito Canônico de Kalman}
+\begin{frame}{Fundamentação Teórica: A Metáfora Arquitetural de Kalman}
   \begin{columns}[T]
     \begin{column}{0.48\textwidth}
-      \begin{block}{Conceito Canônico de Observabilidade (Kalman, 1959)}
-        \small \textit{"Um sistema dinâmico é dito \textbf{observável} se o seu estado interno $x(t)$ pode ser integralmente determinado em tempo finito a partir exclusivamente do conhecimento de suas saídas mensuráveis $y(t)$ e entradas conhecidas $u(t)$."}
+      \begin{block}{Conceito Original de Observabilidade (Kalman, 1959)}
+        \small \textit{"Um sistema dinâmico é dito \textbf{observável} se o seu estado interno $x(t)$ pode ser inferido a partir de suas saídas mensuráveis $y(t)$ e entradas conhecidas $u(t)$."}
       \end{block}
       \vspace{0.8ex}
-      \begin{alertblock}{O Desafio em Sistemas Distribuídos}
+      \begin{alertblock}{Uso como Metáfora Arquitetural em K8s}
         \small
         \begin{itemize}
-          \item Em orquestradores de microsserviços, falhas latentes ocorrem sem violação de limites estáticos de CPU/RAM (\textit{known unknowns});
-          \item A determinação da causa-raiz exige reconstruir a dinâmica interna a partir de telemetria rica e correlacionada (\textit{unknown unknowns}).
+          \item Em microsserviços, não há prova algébrica de matrizes de estado — adota-se Kalman como \textbf{metáfora de projeto};
+          \item Falhas latentes (\textit{unknown unknowns}) ocorrem sem alertas de crash e exigem sinais complementares estruturados.
         \end{itemize}
       \end{alertblock}
     \end{column}
@@ -243,17 +243,17 @@
     \end{column}
     
     \begin{column}{0.49\textwidth}
-      \begin{exampleblock}{Dualidade Controlabilidade-Observabilidade}
+      \begin{exampleblock}{Do Monitoramento à Observabilidade (Metáfora de Malha)}
         \small
         \begin{itemize}
-          \item \textbf{Teorema de Controle Estendido:} Um sistema só pode ser controlado ou autocurado na medida em que seus estados forem formalmente observáveis.
-          \item \textbf{Falha do Self-Healing Cego:} Mecanismos de AIOps ou orquestradores que agem sobre dados incompletos provocam oscilações e degradações destrutivas.
+          \item \textbf{Planta (Kubernetes):} Um cluster só pode ser operado ou regulado eficientemente se sua telemetria reduzir a ambiguidade diagnóstica;
+          \item \textbf{Risco de Ações Cegas:} Orquestração ou autocura baseada em sinais parciais provoca diagnósticos errôneos e degradações em cascata.
         \end{itemize}
       \end{exampleblock}
       \vspace{0.8ex}
       \begin{alertblock}{Objetivo do PANOPTES}
         \small
-        Correlacionar semanticamente a tupla $\mathcal{O}$ em tempo real para permitir reconstrução causal fidedigna de $x(t)$.
+        Integrar sinais complementares da tupla $\mathcal{O}$ sobre esquemas OTLP padronizados para ampliar a cobertura diagnóstica com custo operacional quantificado.
       \end{alertblock}
     \end{column}
   \end{columns}
@@ -281,17 +281,17 @@
     \end{column}
     
     \begin{column}{0.42\textwidth}
-      \begin{exampleblock}{Evidência Experimental}
-        \small
+      \begin{exampleblock}{Evidência Experimental (Baselines)}
+        \footnotesize
         \begin{itemize}
-          \item \textbf{Censura à Direita:} $\mathbf{73.3\% \text{ a } 80.0\%}$ dos ensaios esgotaram o timeout ($300\,\text{s}$) sem identificar a falha;
-          \item \textbf{Acurácia Global:} Apenas $\mathbf{20.0\%}$ ($6/30$ acertos);
-          \item \textbf{Cegueira Total ($0/10$)} em falhas de rede e estresse de CPU.
+          \item \textbf{S3 Log-Only:} Apenas $\mathbf{20{,}0\%\text{--}26{,}7\%}$ de acurácia ($73\text{--}80\%$ censurados em cluster limpo; $0/11$ em \texttt{cpu-stress});
+          \item \textbf{S3-Top (\texttt{kubectl top + get}):} Sobe para $\mathbf{60{,}0\%\text{--}66{,}7\%}$ (cobre \texttt{pod-kill} e parte de \texttt{cpu-stress});
+          \item \textbf{Gargalo Estrutural:} Apenas $\mathbf{20\%\text{--}30\%}$ em \texttt{network-delay} silencioso (gRPC).
         \end{itemize}
       \end{exampleblock}
-      \vspace{0.5ex}
+      \vspace{0.2ex}
       \centering
-      \includegraphics[height=0.35\textheight, keepaspectratio]{results/scenario3_outcomes.png}
+      \includegraphics[height=0.30\textheight, keepaspectratio]{results/scenario3_outcomes.png}
     \end{column}
   \end{columns}
 \end{frame}
@@ -354,11 +354,11 @@
     \begin{column}{0.49\textwidth}
       \begin{exampleblock}{\textbf{A Missão da Arquitetura PANOPTES}}
         \small
-        \textbf{Unificação com Garantias Formais:}
+        \textbf{Unificação Aberta com Custo Quantificado:}
         \begin{itemize}
-          \item Harmonizar os componentes abertos da CNCF sob uma \textbf{arquitetura de referência reproduzível} (IaC com Helm e Ansible);
-          \item Estabelecer \textbf{Princípios Formais de Controle} (\texttt{CP1}, \texttt{CP2}) para correlação semântica cruzada em tempo real;
-          \item Aplicar \textbf{Heurísticas de Contingência} (\texttt{ConH1}--\texttt{ConH3}) para garantir envelope operacional de sobrecarga estritamente contido ($\Delta_{\text{CPU}} \le 15\%$, $\Delta_{\text{RAM}} \le 30\%$).
+          \item Harmonizar componentes abertos da CNCF sob uma \textbf{arquitetura de referência reproduzível} (IaC com K3d, Helm e Ansible);
+          \item Aplicar \textbf{Princípios de Controle} (\texttt{CP1}, \texttt{CP2}) combinando complementaridade multimodal e decomposição por \textit{self-time} sobre APIs HTTP OTLP;
+          \item Avaliar \textbf{Heurísticas de Contingência} (\texttt{ConH1}--\texttt{ConH3}) expondo o custo real de CPU e RAM (e o trade-off entre 100\% tracing vs.\ amostragem).
         \end{itemize}
       \end{exampleblock}
     \end{column}
@@ -437,16 +437,16 @@
     \begin{column}{0.32\textwidth}
       \begin{alertblock}{Hipótese $H_{1,1}$ ($MTTDiag$)}
         \footnotesize
-        \textbf{Latência de Diagnóstico:}\\
-        A correlação multimodal reduz significativamente o tempo médio de diagnóstico sob falhas latentes:
+        \textbf{Latência \& Sobrevivência:}\\
+        A arquitetura multimodal reduz o tempo efetivo de diagnóstico sob falhas distribuídas:
         \vspace{-1ex}
         \begin{equation*}
-          \mu(MTTDiag_{\text{P}}) < \mu(MTTDiag_{\text{V}})
+          MTTDiag_{\text{P}} < MTTDiag_{\text{V}}
         \end{equation*}
         \vspace{-1.5ex}
         \begin{itemize}
-          \item Teste: Wilcoxon/Mann-Whitney;
-          \item Significância: $\alpha = 0.05$.
+          \item Primários: \textbf{Kaplan-Meier / RMST(300 s)}, Log-Rank e Wilcoxon pareado;
+          \item Sensibilidade: Mann-Whitney $U$ e $\hat{A}_{12}$ (bootstrap 95\%).
         \end{itemize}
       \end{alertblock}
     \end{column}
@@ -455,15 +455,15 @@
       \begin{alertblock}{Hipótese $H_{1,2}$ ($Acc$)}
         \footnotesize
         \textbf{Acurácia Diagnóstica:}\\
-        A identificação da causa-raiz é estatisticamente superior à inspeção Vanilla CLI:
+        A taxa de acerto da causa-raiz supera baselines nativos (log-only e \texttt{S3-Top}) e tracing isolado:
         \vspace{-1ex}
         \begin{equation*}
-          Acc_{\text{PANOPTES}} > Acc_{\text{Vanilla}}
+          Acc_{\text{PANOPTES}} > Acc_{\text{Baseline}}
         \end{equation*}
         \vspace{-1.5ex}
         \begin{itemize}
-          \item Teste exato de Fisher;
-          \item Cenários de falhas latentes.
+          \item Primário: \textbf{McNemar exato pareado} bilateral;
+          \item Sensibilidade: Fisher exato e IC Wilson 95\% (com/sem \texttt{cpu-stress}).
         \end{itemize}
       \end{alertblock}
     \end{column}
@@ -471,17 +471,16 @@
     \begin{column}{0.32\textwidth}
       \begin{alertblock}{Hipótese $H_{1,3}$ (Overhead)}
         \footnotesize
-        \textbf{Sobrecarga Delimitada:}\\
-        A sobrecarga do sistema de telemetria mantém-se contida no envelope seguro:
+        \textbf{Envelope de Recursos:}\\
+        Avalia sobrecarga da stack em \textbf{$k=5$ implantações} sob 3 perspectivas (100\% tracing):
         \vspace{-1ex}
         \begin{align*}
-          \Delta_{\text{CPU}} &\le 15\% \ (\text{workload})\\
-          \Delta_{\text{RAM}} &\le 30\% \ (\text{cluster})
+          R_{\text{stack}}^{\text{CPU}} &\le 15\% \cdot R_{\text{workload}}\\
+          R_{\text{stack}}^{\text{RAM}} &\le 30\% \cdot 8\,\text{GiB (Workers)}
         \end{align*}
         \vspace{-1.5ex}
         \begin{itemize}
-          \item Bounded Observer Effect;
-          \item Proteção dos nós de trabalho.
+          \item Reporta também custo total ao operador ($R_{\text{S2}} - R_{\text{S1}}$).
         \end{itemize}
       \end{alertblock}
     \end{column}
@@ -501,11 +500,11 @@
       \end{block}
       \vspace{0.6ex}
       \begin{block}{2. Definição dos Objetivos}
-        \small Requisitos formais para observabilidade aberta unificada e correlação multimodal sem silos proprietários.
+        \small Requisitos formais para observabilidade aberta unificada e integração multimodal sem silos proprietários.
       \end{block}
       \vspace{0.6ex}
       \begin{block}{3. Design \& Desenvolvimento}
-        \small Arquitetura PANOPTES, correlacionador multimodal e automação IaC reprodutível (Ansible/Helm).
+        \small Arquitetura PANOPTES, motor multimodal de RCA e automação IaC reprodutível (Ansible/Helm).
       \end{block}
     \end{column}
     
@@ -515,7 +514,7 @@
       \end{block}
       \vspace{0.6ex}
       \begin{block}{5. Avaliação Experimental}
-        \small Injeção sistemática de falhas (Chaos Mesh) sob design fatorial $2\times2$ com cargas sintéticas.
+        \small Design fatorial $2\times2$ estendido com \texttt{S3-Top}, ablações (\texttt{4a$'$}, \texttt{4c}), validação \textit{out-of-sample} (\texttt{SEED=43}) e $k=5$ replicações de overhead.
       \end{block}
       \vspace{0.6ex}
       \begin{block}{6. Comunicação \& Transferência}
@@ -535,7 +534,7 @@
           \item \textbf{Ciclo de Relevância (\textit{Relevance}):}\\
           Conecta o ambiente do problema (orquestração Kubernetes, complexidade operacional e requisitos CNCF) aos requisitos e critérios de aceitação.
           \item \textbf{Ciclo de Rigor (\textit{Rigor}):}\\
-          Garante fundamentação na Teoria de Controle (Kalman), Engenharia de Caos e na literatura formal de observabilidade.
+          Garante fundamentação na metáfora da Teoria de Controle (Kalman), Engenharia de Caos e na literatura formal de observabilidade.
           \item \textbf{Ciclo de Design (\textit{Design}):}\\
           Núcleo iterativo de construção do artefato PANOPTES e validação experimental controlada.
         \end{itemize}
@@ -579,7 +578,7 @@
           \item \textbf{Identificação:} $312$ registros nas bases;
           \item \textbf{Deduplicação:} $58$ removidos ($254$ únicos);
           \item \textbf{Elegibilidade:} $46$ estudos em texto completo;
-          \item \textbf{Síntese Final:} \textbf{10 estudos} (8 diretos $+ 2$ via snowballing com $\text{QA} \ge 3.5$).
+          \item \textbf{Síntese Final:} \textbf{10 estudos} (8 diretos $+ 2$ via snowballing com $\text{QA}=3{,}5$); corte global $\text{QA} \ge 3{,}0/4{,}0$ (\texttt{QA1}--\texttt{QA4}, concordância $91{,}3\%$, $\kappa = 0{,}81$).
         \end{itemize}
       \end{block}
       \vspace{0.4ex}
@@ -613,9 +612,9 @@
         \small
         \textbf{Resposta Concreta às Lacunas da Literatura:}
         \begin{itemize}
-          \item \textbf{Modelo de Maturidade (OMM):} 5 níveis formais baseados em Becker et al. (2009) e De Bruin et al. (2005) para avaliar e evoluir clusters K8s;
-          \item \textbf{Arquitetura PANOPTES:} Referência aberta instanciando o \textbf{Nível 4 (Correlated)} com pipelines OTLP;
-          \item \textbf{Validação com Chaos Engineering:} Avaliação empírica via design fatorial $2\times2$ sob falhas latentes induzidas.
+          \item \textbf{Modelo de Maturidade (OMM):} 5 níveis (Becker et al., 2009; De Bruin et al., 2005) com \textbf{evidência laboratorial inicial (L2--L4)} e validação prática pós-qualificação;
+          \item \textbf{Arquitetura PANOPTES:} Referência aberta visando o \textbf{Nível 4} com pipelines OTLP e custo quantificado;
+          \item \textbf{Validação com Chaos Engineering:} Avaliação pareada com ablações (\texttt{4a$'$}, \texttt{4c}), baseline justo (\texttt{S3-Top}) e semente inédita (\texttt{SEED=43}).
         \end{itemize}
       \end{exampleblock}
     \end{column}
@@ -626,25 +625,25 @@
   \vspace{-0.8ex}
   \begin{block}{\footnotesize Formalização Prescritiva $5 \times 5$ (Becker et al., 2009; De Bruin et al., 2005)}
     \scriptsize
-    \textbf{5 Dimensões ($D_1$--$D_5$, 15 QCIs):} $D_1$ Cobertura; $D_2$ Correlação; $D_3$ Automação IaC; $D_4$ RCA; $D_5$ Governança/FinOps.\\
-    \textbf{Agregação Stage-Gate Não-Compensatória:} $M(\mathcal{S}) = \min_{k \in \{1..5\}} M_k(\mathcal{S})$ \quad \textbar\ \quad \textbf{Índice Contínuo:} $\mathcal{I}(\mathcal{S}) \in [0,1]$ (\textit{Validação Tipo 3}).
+    \textbf{5 Dimensões ($D_1$--$D_5$, 15 QCIs):} $D_1$ Profundidade Telemétrica; $D_2$ Contexto Semântico; $D_3$ RCA Diagnóstico; $D_4$ Resiliência/Chaos; $D_5$ Economia do \textit{Probe Effect}.\\
+    \textbf{Stage-Gate Não-Compensatório:} $\text{Level}_{\text{eff}} = \min_k \lfloor C(D_k) \rfloor$ \quad \textbar\ \quad \textbf{Status:} \textit{Evidência laboratorial inicial (L2--L4); validação com praticantes na Fase 3 (2027)}.
   \end{block}
   \vspace{-0.4ex}
   \footnotesize
-  \begin{tabularx}{\textwidth}{c p{2.7cm} X p{3.3cm}}
+  \begin{tabularx}{\textwidth}{c >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.5cm}}
     \toprule
-    \textbf{Nível} & \textbf{Estágio} & \textbf{Características Operacionais \& QCIs} & \textbf{Diagnóstico / RCA} \\
+    \textbf{Nível} & \textbf{Estágio} & \textbf{Características Operacionais \& QCIs} & \textbf{Evidência Lab. / RCA} \\
     \midrule
-    \textbf{L1} & \textbf{Opaque} & Ausência de instrumentação ($\mathcal{O}(t)=\emptyset$). Falhas detectadas por usuários finais. & Puramente reativo ($\mathcal{I}=0.00$). \\
+    \textbf{L1} & \textbf{Opaque} & Ausência de instrumentação ($\mathcal{O}(t)=\emptyset$). Falhas detectadas por usuários finais. & Puramente reativo. \\
     \addlinespace[2pt]
-    \textbf{L2} & \textbf{Reactive} & Comandos CLI pontuais (\texttt{kubectl logs/top}) e \texttt{cAdvisor}. Telemetria efêmera. & Manual, lento ($MTTDiag = 300\,\text{s}$, $20\%$ acc). \\
+    \textbf{L2} & \textbf{Reactive} & Inspeção nativa CLI (\texttt{kubectl logs/get/top}) e \texttt{cAdvisor}. Sem tracing distribuído. & $20\text{--}27\%$ (logs); $60\text{--}67\%$ (\texttt{S3-Top}); cego em rede gRPC. \\
     \addlinespace[2pt]
-    \textbf{L3} & \textbf{Fragmented} & Coletores centralizados em silos sem vínculo semântico ($D_2 < 4$; $\Delta_{\text{inflate}}=+0.93$). & Vulnerável ao \textit{Cascading Span Bias} ($0\%$ acc). \\
+    \textbf{L3} & \textbf{Fragmented} & Coletores centralizados em silos sem decomposição \texttt{self-time} ou integração ($D_2 < 4$). & \textit{Cascading Span Bias} ($0\%$ inclusivo; $40\%$ \texttt{4a$'$}). \\
     \addlinespace[2pt]
     \rowcolor{cinRed!12}
-    \textbf{L4} & \textbf{Correlated (PANOPTES)} & \textbf{Fusão semântica multimodal (M, L, T, E). Decomposição de self-time ($T_{\text{self}}$) e OTLP.} & \textbf{Determinístico, $83.3\%$ acc, $MTTDiag = 17.3\,\text{s}$.} \\
+    \textbf{L4} & \textbf{Correlated (Alvo PANOPTES)} & \textbf{Complementaridade multimodal (M, L, T, E), \texttt{self-time} ($T_{\text{self}}$) e OTLP (gargalo $D_5$ sem sampling).} & \textbf{$80\text{--}87\%$ acc; RMST $59\text{--}76\,\text{s}$ ($50\text{--}70\%$ em rede).} \\
     \addlinespace[2pt]
-    \textbf{L5} & \textbf{Autonomous} & AIOps em malha fechada (GNN/GAT), ponderação FinOps/GreenOps e self-healing autônomo. & Ciclo de controle autônomo completo. \\
+    \textbf{L5} & \textbf{Autonomous} & AIOps em malha fechada (GNN/GAT), ponderação FinOps/GreenOps e self-healing autônomo. & Roadmap pós-qualificação. \\
     \bottomrule
   \end{tabularx}
 \end{frame}
@@ -658,33 +657,33 @@
   \vspace{-1ex}
   \begin{columns}[T]
     \begin{column}{0.24\textwidth}
-      \begin{block}{\scriptsize 1. Coleta no Host/Nó}
+      \begin{block}{\scriptsize 1. Coleta (Workers)}
         \tiny
-        \textbf{OTel Collector DaemonSet}\\
-        Captura métricas cgroups, kubelet e logs de pods via OTLP em nível de nó.
+        \textbf{OTel SDKs + DaemonSets}\\
+        \texttt{Promtail}, \texttt{node-exporter}, \texttt{cAdvisor} e \texttt{Beyla} (passivo nos $k=5$ runs).
       \end{block}
     \end{column}
     \begin{column}{0.24\textwidth}
       \begin{block}{\scriptsize 2. Normalização}
         \tiny
-        \textbf{Processadores \& Tags}\\
-        Enriquecimento semântico padronizado (\texttt{service.name}, \texttt{k8s.pod.name}, \texttt{trace\_id}).
+        \textbf{OTel Collector (\texttt{agent-1})}\\
+        Encaminhamento \textbf{100\% sem amostragem} (\texttt{batch} apenas) com labels K8s/OTLP.
       \end{block}
     \end{column}
     \begin{column}{0.26\textwidth}
-      \begin{block}{\scriptsize 3. Backends Dedicados}
+      \begin{block}{\scriptsize 3. Backends (Data Plane)}
         \tiny
-        \textbf{Armazenamento Especializado:}\\
-        $\bullet$ \textbf{Prometheus:} Séries (pull)\\
-        $\bullet$ \textbf{Loki:} Logs index-by-label\\
-        $\bullet$ \textbf{Tempo:} Traces (index-free)
+        \textbf{Alocação nos 2 Workers ($8\,\text{GiB}$):}\\
+        $\bullet$ \textbf{Prometheus (\texttt{agent-1}):} Séries\\
+        $\bullet$ \textbf{Loki (\texttt{agent-0}):} Label-indexed\\
+        $\bullet$ \textbf{Tempo (\texttt{agent-0}):} $10\,\text{GiB}$ PVC
       \end{block}
     \end{column}
     \begin{column}{0.24\textwidth}
-      \begin{block}{\scriptsize 4. Correlação \& RCA}
+      \begin{block}{\scriptsize 4. Consulta \& RCA}
         \tiny
-        \textbf{Painéis \& APIs Unificadas}\\
-        Visualização integrada (Grafana) e consultas correlacionadas (PromQL, LogQL, TraceQL).
+        \textbf{APIs HTTP + Grafana}\\
+        PromQL, LogQL e Tempo HTTP APIs (\textbf{ADR-0002}); Grafana UI com \textit{exemplars}.
       \end{block}
     \end{column}
   \end{columns}
@@ -697,43 +696,47 @@
 \begin{frame}{Princípios de Controle (CPs) \& Heurísticas de Contingência (ConHs)}
   \begin{columns}[T]
     \begin{column}{0.5\textwidth}
-      \begin{exampleblock}{Princípios de Controle (Fundamentação Teórica)}
+      \begin{exampleblock}{Princípios de Controle (Fundamentação DSR)}
         \begin{itemize}
-          \item \textbf{CP1 (Vínculo Causal):} Vínculo contextual explícito entre métricas, logs e traces via identificadores W3C (\texttt{trace\_id}) e \textit{exemplars} em histogramas.
-          \item \textbf{CP2 (Representação Unificada do Estado):} Identidade dimensional canônica compartilhada entre sinais através de convenções OTLP e metadados de orquestração do Kubernetes.
+          \item \textbf{CP1 (Complementaridade Multimodal / Vínculo Causal):} Integração de métricas, logs e traces com contexto temporal; ablação (\texttt{4c}) mostra ganho por \textbf{complementaridade} em falhas isoladas (\textit{causal linkage} em falhas compostas fica como trabalho futuro).
+          \item \textbf{CP2 (Representação Unificada do Estado):} Taxonomia canônica compartilhada via convenções OTLP e labels Kubernetes para consultas HTTP puras.
         \end{itemize}
       \end{exampleblock}
     \end{column}
     
     \begin{column}{0.5\textwidth}
-      \begin{alertblock}{Heurísticas de Contingência (Engenharia \& Sobrecarga)}
+      \begin{alertblock}{Heurísticas de Contingência (Engenharia \& Custo)}
         \begin{itemize}
-          \item \textbf{ConH1 (Controle Declarativo):} Toda a topologia gerenciada via Infrastructure as Code (IaC) e GitOps determinístico.
-          \item \textbf{ConH2 (Rejeição de Desvio):} Tratamento do desvio de configuração (\textit{drift}) como perturbação a ser anulada.
-          \item \textbf{ConH3 (Feedback Adaptativo / Bounded Overhead):} Proteção contra o \textit{Efeito Observador} via batching OTel e armazenamento index-free.
+          \item \textbf{ConH1 (Controle Declarativo):} Provisionamento automatizado via IaC (Ansible, Helm e ServiceMonitors).
+          \item \textbf{ConH2 (Controle de Drift):} Versionamento estrito de manifestos e agendamentos pareados contra variância exógena.
+          \item \textbf{ConH3 (Sobrecarga Delimitada):} Batching e armazenamento leve, exigindo \textbf{amostragem de traces} e orçamento de RAM dedicado em clusters pequenos.
         \end{itemize}
       \end{alertblock}
     \end{column}
   \end{columns}
 \end{frame}
 
-\begin{frame}{Decisões Arquiteturais Registradas (MADR-0001 a MADR-0006)}
-  \small
-  \begin{tabularx}{\textwidth}{l p{3.2cm} X l}
+\begin{frame}{Decisões Arquiteturais Registradas (MADR-0001 a MADR-0007)}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.08}
+  \begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}X l}
     \toprule
     \textbf{ADR} & \textbf{Decisão} & \textbf{Racional Metodológico \& Impacto} & \textbf{Validade} \\
     \midrule
-    \textbf{0001} & Design Pareado Estratificado & Blocos fatoriais $3\times4$ (\texttt{SEED=42}; $11$ CPU, $10$ rede, $9$ kill) e cadência de polling idêntica ($4\,\text{s}$). Permite Wilcoxon e McNemar pareados. & Conclusão \\
-    \addlinespace
-    \textbf{0002} & Eliminação de Data Leakage & Removido fallback a CLI. Operação exclusiva via APIs HTTP de telemetria e \textit{decomposição de self-time} de traces. & Construto \\
-    \addlinespace
-    \textbf{0003} & Intervalo Anti-Pseudoreplicação & Aumento do profiling para $16\,\text{s}$ (excedendo a janela de $15\,\text{s}$ do \texttt{metrics-server}), eliminando autocorrelação artificial. & Estatística \\
-    \addlinespace
-    \textbf{0004} & Isolamento Chaos Mesh & Injeção direcionada (\texttt{direction: to}) e binding específico a pods (\texttt{cart} vs \texttt{valkey-cart}), com sanitização de finalizers. & Interna \\
-    \addlinespace
-    \textbf{0005} & Poda de Workload Não-Essencial & Desativação de 8 pods de background da demo OTel, recuperando $1.86\,\text{GiB}$ RAM e evitando thrashing de memória virtual (\texttt{kswapd0}). & Interna \\
-    \addlinespace
-    \textbf{0006} & Evolução de Virtualização & Migração de Vagrant/VirtualBox e Multipass para \textbf{K3d nativo no WSL2} com cotas rígidas de \texttt{cgroups} ($2.0\text{ CPU}, 4\text{G RAM}$/nó). & Conclusão \\
+    \textbf{0001} & Design Pareado Estratificado & Blocos fatoriais $3\times4$ (\texttt{SEED=42} e \texttt{43}) e cadência idêntica ($3\,\text{s}$ espera, $4\,\text{s}$ passo) em todos os 6 motores. & Conclusão \\
+    \addlinespace[2pt]
+    \textbf{0002} & Zero Data Leakage (HTTP) & Remove fallback \texttt{kubectl} em S4b/S4c; opera apenas via APIs HTTP com \textit{self-time} e atributos L4/L7. & Construto \\
+    \addlinespace[2pt]
+    \textbf{0003} & $16\,\text{s}$ + $k=5$ Implantações & Excede janela de $15\,\text{s}$ do \texttt{metrics-server} e replica deploy completo em \textbf{$k=5$ clusters independentes}. & Estatística \\
+    \addlinespace[2pt]
+    \textbf{0004} & Isolamento Chaos Mesh & \texttt{direction: to}, binding exato por pod (\texttt{cart} vs.\ \texttt{valkey-cart}) e limpeza automática de finalizers. & Interna \\
+    \addlinespace[2pt]
+    \textbf{0005} & Poda de Workload (Limite) & Desativa 8 pods não transacionais ($-1{,}86\,\text{GiB}$ RAM) para caber em $4\,\text{GiB}$/nó --- também registrada como limitação. & Int./Ext. \\
+    \addlinespace[2pt]
+    \textbf{0006} & Substrato K3d no WSL2 & Migração Vagrant $\rightarrow$ Multipass $\rightarrow$ K3d (\texttt{2.0 CPU}, \texttt{4G RAM}/nó; WSL2 sem swap-limit accounting). & Conclusão \\
+    \addlinespace[2pt]
+    \rowcolor{cinRed!10}
+    \textbf{0007} & \textbf{Evolução RCA \& Out-of-Sample} & \textbf{Rastreia V1$\rightarrow$V2$\rightarrow$V3 do motor 4b, limiares calibrados na \texttt{SEED=42} e validação congelada na \texttt{SEED=43} (Hastie et al., 2009).} & \textbf{Int./Const.} \\
     \bottomrule
   \end{tabularx}
 \end{frame}
@@ -743,35 +746,38 @@
 % ==============================================================================
 \section{Design Experimental \& Campanhas de Chaos Engineering}
 
-\begin{frame}{Design Fatorial $2 \times 2$ \& Ambiente Experimental}
+\begin{frame}{Design Fatorial $2 \times 2$ Estendido \& Ambiente Experimental}
   \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \begin{block}{Matriz Fatorial $2 \times 2$}
+    \begin{column}{0.52\textwidth}
+      \begin{block}{\footnotesize Matriz Fatorial Base + Braços de Validade Interna}
         \centering
         \resizebox{\linewidth}{!}{%
         \begin{tabular}{c|c|c}
           & \textbf{Vanilla K8s} & \textbf{PANOPTES} \\ \hline
-          \textbf{Steady-State} & \textbf{Cenário 1} & \textbf{Cenário 2} \\
-          (Carga Contínua) & (Baseline Overhead) & (Overhead PANOPTES) \\ \hline
-          \textbf{Chaos Injection} & \textbf{Cenário 3 / 3-Strat} & \textbf{Cenário 4b} \\
-          (Falhas Latentes) & (CLI Baseline) & (Multimodal RCA)
+          \textbf{Steady-State} & \textbf{Cenário 1} ($k=5$ deploys) & \textbf{Cenário 2} ($k=5$ deploys) \\
+          (100\% tracing) & Baseline ($R_{\text{S1}}$) & Overhead ($R_{\text{workload}}, R_{\text{stack}}$) \\ \hline
+          \textbf{Chaos Injection} & \textbf{S3 / S3-Retest} (logs) & \textbf{S4a} (inclusivo) \textbar\ \textbf{S4a$'$} (\texttt{self-time}) \\
+          (\texttt{SEED=42 \& 43}) & \textbf{S3-Top} (\texttt{top + get + logs}) & \textbf{S4c} (3 pilares s/ corr.) \textbar\ \textbf{S4b} (Full)
         \end{tabular}%
         }
       \end{block}
-      \vspace{-0.5ex}
-      \begin{exampleblock}{Cenário Adicional Exploratório}
-        \small \textbf{Cenário 4a:} Rastreamento distribuído monomodal isolado (sem correlação multimodal).
+      \vspace{-0.4ex}
+      \begin{exampleblock}{\footnotesize Papel das Ablações e do Baseline Justo}
+        \scriptsize
+        $\bullet$ \textbf{S3-Top:} Elimina assimetria de CPU/status frente ao Prometheus;\\
+        $\bullet$ \textbf{S4a$'$ \& S4c:} Isolam \texttt{self-time} e separam complementaridade de correlação causal;\\
+        $\bullet$ \textbf{SEED=43:} Avalia código congelado fora da amostra (\textbf{ADR-0007}).
       \end{exampleblock}
     \end{column}
     
-    \begin{column}{0.48\textwidth}
-      \begin{alertblock}{Infraestrutura do Testbed (K3d)}
-        \small
+    \begin{column}{0.46\textwidth}
+      \begin{alertblock}{\footnotesize Infraestrutura do Testbed (K3d / WSL2)}
+        \footnotesize
         \begin{itemize}
-          \item \textbf{Cluster Multi-Node:} 1 Server + 2 Agents;
-          \item \textbf{Isolamento por cgroups:} Limites de $2.0\,\text{vCPU}$ e $4.0\,\text{GiB}$ RAM/nó;
-          \item \textbf{Carga Alvo:} CNCF Astronomy Shop (\texttt{otel-demo});
-          \item \textbf{Gerador de Carga:} Locust em loop contínuo de e-commerce.
+          \item \textbf{Topologia:} 1 Control Plane (\texttt{NoSchedule}) + 2 Workers (\texttt{K3s v1.34.5 / v1.35.5});
+          \item \textbf{Data Plane Útil:} \textbf{$4\,000\,\text{mCPU}$ e $8\,\text{GiB}$ RAM} ($2\,\text{vCPU}$ / $4\,\text{GiB}$ por worker via \texttt{cgroups});
+          \item \textbf{Carga Alvo:} CNCF Astronomy Shop (\texttt{otel-demo}, 8 pods não transacionais podados — \textbf{ADR-0005});
+          \item \textbf{Tráfego:} Locust contínuo com \textbf{100\% de traces encaminhados} (\texttt{batch}).
         \end{itemize}
       \end{alertblock}
     \end{column}
@@ -791,12 +797,12 @@
         \end{enumerate}
       \end{block}
       \vspace{-0.6ex}
-      \begin{exampleblock}{\footnotesize Rigor Metodológico}
+      \begin{exampleblock}{\footnotesize Rigor Metodológico (ADR-0001, ADR-0004, ADR-0007)}
         \footnotesize
         \begin{itemize}
-          \item Semente pseudoaleatória reproduzível (\texttt{RANDOM\_SEED = 42});
-          \item Timeout de censura à direita fixado em $300\,\text{s}$;
-          \item Tempo de estabilização pós-falha (\textit{cooldown}) entre rodadas.
+          \item Duas sementes pareadas: \texttt{SEED=42} ($11/10/9$) e \textit{out-of-sample} \texttt{SEED=43} ($10/10/10$);
+          \item Censura à direita em $300\,\text{s}$, cooldown de $20\,\text{s}$ e auditoria JSONL por veredito;
+          \item Especificação formal completa dos 6 motores de RCA no Apêndice C.
         \end{itemize}
       \end{exampleblock}
     \end{column}
@@ -819,8 +825,9 @@
 
 \begin{frame}{O Viés de Duração em Cascata: Por que o Tracing Isolado Falhou?}
   \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
-      \begin{alertblock}{A Falha Crítica do Cenário 4a ($Acc = 0.00\%$)}
+    \begin{column}{0.51\textwidth}
+      \begin{alertblock}{A Falha Crítica do Cenário 4a ($Acc = 0{,}00\%$)}
+        \small
         \begin{itemize}
           \item No rastreamento monomodal convencional, a árvore de spans propaga a duração cumulativa de forma síncrona.
           \item \textbf{O Efeito Cascata:} O span do \texttt{frontend} ou \texttt{ingress} inclui a duração de todas as chamadas filhas!
@@ -829,16 +836,18 @@
       \end{alertblock}
     \end{column}
     
-    \begin{column}{0.46\textwidth}
-      \begin{exampleblock}{A Solução PANOPTES (Decomposição de Self-Time)}
-        O motor PANOPTES calcula o \textbf{Tempo Exclusivo (\textit{Self-Time})}:
+    \begin{column}{0.47\textwidth}
+      \begin{exampleblock}{Solução: \textit{Self-Time} + Complementaridade}
+        \small
+        O motor calcula o \textbf{Tempo Exclusivo (\textit{Self-Time})}:
+        \vspace{-0.8ex}
         \begin{equation*}
           T_{\text{self}} = T_{\text{span}} - \sum_{c \in \text{children}} T_c
         \end{equation*}
+        \vspace{-1.2ex}
         \begin{itemize}
-          \item Isola o tempo gasto estritamente no código do nó atual;
-          \item Vincula atributos de cliente L4/L7 (\texttt{net.peer.name});
-          \item Cruza com saturação de CPU (PromQL) e término de processo (LogQL).
+          \item \textbf{Apenas Tempo + \texttt{self-time} (\texttt{4a$'$})}: sobe de $0\%$ para $\mathbf{40{,}0\%}$ ($60\%$ em \texttt{network-delay}) com atributos L4/L7 (\texttt{net.peer.name});
+          \item \textbf{Combinando os 3 pilares (\texttt{4c}/\texttt{4b})}: Prometheus (CPU/restarts) + Loki (logs) + Tempo (\texttt{self-time}) atinge $\mathbf{80{,}0\%\text{--}86{,}7\%}$!
         \end{itemize}
       \end{exampleblock}
     \end{column}
@@ -850,159 +859,171 @@
 % ==============================================================================
 \section{Resultados Empíricos \& Validação de Hipóteses}
 
-\begin{frame}{Hipótese $H_{1,3}$: Sobrecarga de CPU no Workload}
+\begin{frame}{Hipótese $H_{1,3}$: Sobrecarga de CPU ($k=5$ Implantações)}
   \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{block}{Envelope de CPU ($\Delta_{\text{CPU}} \le 15\%$)}
-        \footnotesize
-        \begin{itemize}
-          \item \textbf{Métrica:} Consumo relativo da pilha PANOPTES sobre o workload ativo ($1{,}994\,\text{mCPU}$).
-          \item \textbf{Consumo Médio:} $189.5\,\text{mCPU}$ ($\mathbf{9.51\% \pm 2.14\%}$).
-          \item \textbf{Mediana:} $\mathbf{8.83\%}$, estritamente abaixo do teto operacional de $15\%$.
-        \end{itemize}
-      \end{block}
-      \vspace{0.3ex}
-      \begin{alertblock}{Validação Estatística (Wilcoxon)}
-        \footnotesize
-        \begin{itemize}
-          \item \textbf{Teste Monocaudal:} $H_{0}: \mu(\Delta_{\text{CPU}}) \ge 15\%$
-          \item \textbf{Estatística:} $W = 4.0$
-          \item \textbf{P-valor:} $\mathbf{p = 6.52 \times 10^{-9}}$
-          \item \textbf{Conclusão:} Rejeição categórica de $H_{0}$; sobrecarga de CPU contida!
-        \end{itemize}
-      \end{alertblock}
-    \end{column}
-    
-    \begin{column}{0.50\textwidth}
-      \centering
-      \includegraphics[width=\linewidth, keepaspectratio]{results/scenario2_cpu_overhead.png}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Hipótese $H_{1,3}$: Pegada de Memória RAM no Cluster}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \begin{block}{Envelope de RAM ($\Delta_{\text{RAM}} \le 30\%$)}
-        \footnotesize
-        \begin{itemize}
-          \item \textbf{Métrica:} Memória residente (RSS) de toda a pilha sobre a capacidade total do cluster ($12\,\text{GiB}$).
-          \item \textbf{Consumo Médio (RSS):} $3{,}235.7\,\text{MiB}$ estáveis.
-          \item \textbf{Proporção no Cluster:} $\mathbf{26.33\% \pm 1.14\%}$, rigorosamente contida no teto de $30\%$.
-        \end{itemize}
-      \end{block}
-      \vspace{0.3ex}
-      \begin{alertblock}{Validação Estatística (Wilcoxon)}
-        \footnotesize
-        \begin{itemize}
-          \item \textbf{Teste Monocaudal:} $H_{0}: \mu(\Delta_{\text{RAM}}) \ge 30\%$
-          \item \textbf{Estatística:} $W = 0.0$
-          \item \textbf{P-valor:} $\mathbf{p = 9.31 \times 10^{-10}}$
-          \item \textbf{Conclusão:} $H_{0,3}$ formalmente rejeitada; \textbf{Hipótese $H_{1,3}$ Plenamente Aceita!}
-        \end{itemize}
-      \end{alertblock}
-    \end{column}
-    
-    \begin{column}{0.50\textwidth}
-      \centering
-      \includegraphics[width=\linewidth, keepaspectratio]{results/scenario2_memory_overhead.png}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Hipótese $H_{1,1}$: Redução Massiva de Latência ($MTTDiag$)}
-  \begin{columns}[T]
-    \begin{column}{0.55\textwidth}
-      \begin{block}{Comparativo Estatístico de $MTTDiag$}
-        \scriptsize
-        \begin{tabular}{l c c c}
-          \toprule
-          \textbf{Métrica} & \textbf{Vanilla (S3)} & \textbf{PANOPTES (S4b)} & \textbf{Redução} \\
-          \midrule
-          \textbf{Mediana} & $300.00\,\text{s}$ & $\mathbf{17.27\,\text{s}}$ & $\mathbf{-94.24\%}$ \\
-          \textbf{Média} & $242.42\,\text{s}$ & $\mathbf{54.52\,\text{s}}$ & $\mathbf{-77.51\%}$ \\
-          \bottomrule
-        \end{tabular}
-      \end{block}
-      \vspace{-1ex}
-      \begin{alertblock}{Testes Estatísticos de Hipótese}
-        \scriptsize
-        \begin{itemize}
-          \item \textbf{Mann-Whitney $U$:} $U = 165.0, \; \mathbf{p = 4.55 \times 10^{-6}}$
-          \item \textbf{Wilcoxon Pareado:} $W = 27.0, \; \mathbf{p = 3.06 \times 10^{-5}}$
-          \item \textbf{Tamanho de Efeito Vargha-Delaney:} $\mathbf{\hat{A}_{12} = 0.8167}$ (\textit{Large})
-        \end{itemize}
-      \end{alertblock}
-    \end{column}
-    
-    \begin{column}{0.43\textwidth}
-      \centering
-      \includegraphics[width=\linewidth, height=0.60\textheight, keepaspectratio]{results/final_mttdiag_comparison.png}
-    \end{column}
-  \end{columns}
-  \vspace{0.5ex}
-  \centering
-  \footnotesize \textbf{Conclusão:} $H_{0,1}$ rejeitada; \textbf{Hipótese $H_{1,1}$ Aceita com Grande Magnitude de Efeito!}
-\end{frame}
-
-\begin{frame}{Hipótese $H_{1,2}$: Superioridade em Acurácia Diagnóstica ($Acc$)}
-  \begin{columns}[T]
-    \begin{column}{0.56\textwidth}
-      \begin{block}{Desempenho por Classe de Perturbação}
+    \begin{column}{0.53\textwidth}
+      \begin{block}{\footnotesize Três Perspectivas de CPU (100\% Tracing Sem Amostragem)}
         \scriptsize
         \resizebox{\linewidth}{!}{%
-        \begin{tabular}{l c c c c}
+        \begin{tabular}{l c c}
           \toprule
-          \textbf{Classe de Falha} & \textbf{Vanilla (S3)} & \textbf{S3-Strat} & \textbf{Tracing (S4a)} & \textbf{PANOPTES (S4b)} \\
+          \textbf{Perspectiva de Overhead} & \textbf{$k=5$ Deploys} & \textbf{Run Inicial} \\
           \midrule
-          \texttt{cpu-stress} ($n=11$) & $0.0\%$ ($0/11$) & $0.0\%$ ($0/11$) & $0.0\%$ ($0/11$) & $\mathbf{100.0\%}$ ($11/11$) \\
-          \texttt{pod-kill} ($n=9$) & $33.3\%$ ($3/9$) & $44.4\%$ ($4/9$) & $0.0\%$ ($0/9$) & $\mathbf{100.0\%}$ ($9/9$) \\
-          \texttt{network-delay} ($n=10$) & $30.0\%$ ($3/10$) & $30.0\%$ ($3/10$) & $0.0\%$ ($0/10$) & $\mathbf{50.0\%}$ ($5/10$) \\
-          \midrule
-          \textbf{Acurácia Global} & $\mathbf{20.0\%}$ ($6/30$) & $\mathbf{23.3\%}$ ($7/30$) & $\mathbf{0.0\%}$ ($0/30$) & $\mathbf{83.33\%}$ ($\mathbf{25/30}$) \\
+          \textbf{Stack $\div$ Workload S2} & $\mathbf{14{,}48\% \pm 5{,}99\%}$ & $9{,}51\%$ \\
+          \textbf{Stack $\div$ Baseline S1} & $24{,}20\% \pm 2{,}67\%$ & $25{,}27\%$ \\
+          \rowcolor{cinRed!10}
+          \textbf{Total S2 $-$ S1 (Custo Real)} & $\mathbf{+1\,058{,}9\,\text{mCPU}}$ ($\mathbf{+115{,}6\%}$) & $+1\,434{,}0$ ($+191{,}2\%$) \\
           \bottomrule
         \end{tabular}%
         }
       \end{block}
-      \vspace{-1.2ex}
-      \begin{exampleblock}{Significância Estatística \& Análise de \texttt{network-delay}}
+      \vspace{-0.4ex}
+      \begin{alertblock}{\footnotesize Custo In-Band OTLP \& Variância Entre Deploys}
         \scriptsize
         \begin{itemize}
-          \item \textbf{Fisher's Exact Test:} $\text{OR} = \mathbf{20.0}, \; \mathbf{p = 7.74 \times 10^{-7}}$ \textbar\ \textbf{McNemar:} $\mathbf{p = 7.83 \times 10^{-5}}$
-          \item \textbf{Por que $50\%$ ($5/10$) em \texttt{network-delay}?} Atrasos L4 puros (\texttt{tc-netem}) sem erro HTTP/gRPC e em rotas esparsas dependem de \textit{exemplars} sub-limiar ($p95/p99$) e sondas de socket eBPF (frentes do Roadmap).
+          \item \textbf{Efeito In-Band:} Exportação OTLP de 100\% dos traces dobra a CPU dos pods da aplicação ($920{,}4 \rightarrow 1\,757{,}3\,\text{mCPU}$);
+          \item \textbf{Replicação ($k=5$):} Variância do Locust ($\text{SD} = 745{,}5\,\text{mCPU}$); Wilcoxon pareado nas $k=5$ médias: $p = 0{,}062$ (mínimo exato para $n=5$);
+          \item \textbf{Conclusão CPU:} Pilha \textit{out-of-band} ($222{,}0\,\text{mCPU}$) fica próxima de $15\%$, mas o custo total ($2{,}15\times$) exige \textbf{amostragem de traces}.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+    
+    \begin{column}{0.45\textwidth}
+      \centering
+      \includegraphics[width=\linewidth, keepaspectratio]{results/scenario2_cpu_overhead.png}\par\vspace{0.5ex}
+      {\tiny\parbox{\linewidth}{\centering Distribuições da execução inicial ($N=30$, $16\,\text{s}$); médias e desvios replicados em $k=5$ implantações independentes.}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Hipótese $H_{1,3}$: Pegada de RAM \& Veredito (Parcialmente Suportada)}
+  \begin{columns}[T]
+    \begin{column}{0.53\textwidth}
+      \begin{block}{\footnotesize Memória Residente (RSS) no Data Plane ($8\,\text{GiB}$ Úteis)}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Capacidade Real:} $8\,\text{GiB}$ ($8\,192\,\text{MiB}$ nos 2 workers; Control Plane isolado com taint \texttt{NoSchedule});
+          \item \textbf{Pilha PANOPTES ($k=5$):} $2\,734{,}9 \pm 128{,}5\,\text{MiB}$ = $\mathbf{33{,}39\% \pm 1{,}57\%}$ do Data Plane ($39{,}50\%$ no run inicial);
+          \item \textbf{Delta Total (S2 $-$ S1):} $+2\,975{,}4 \pm 216{,}5\,\text{MiB}$ ($\mathbf{+139{,}17\%}$; $114{,}95\%$ da RAM do workload podado).
+        \end{itemize}
+      \end{block}
+      \vspace{-0.4ex}
+      \begin{alertblock}{\footnotesize Validação Estatística \& Veredito Honesto}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Wilcoxon Pareado ($k=5$ médias):} $p = 0{,}062$ (aumento consistente em todas as 5 implantações; inclui pegada passiva do Beyla);
+          \item \textbf{Veredito:} \textbf{$H_{1,3}$ Parcialmente Suportada} --- CPU da pilha \textit{out-of-band} próxima de $15\%$, mas RAM fixa excede $30\%$ do Data Plane e CPU total dobra sem \textit{trace sampling}.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+    
+    \begin{column}{0.45\textwidth}
+      \centering
+      \includegraphics[width=\linewidth, keepaspectratio]{results/scenario2_memory_overhead.png}\par\vspace{0.5ex}
+      {\tiny\parbox{\linewidth}{\centering Distribuições RSS ($N=30$, $16\,\text{s}$); Prometheus, Loki e Tempo impõem piso fixo de $\sim 2{,}7\text{--}3{,}2\,\text{GiB}$ RAM.}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Hipótese $H_{1,1}$: Eficiência Diagnóstica ($MTTDiag$ \& RMST)}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \begin{block}{\footnotesize RMST ($300\,\text{s}$) e Mediana KM ($N=30$ ensaios pareados)}
+        \scriptsize
+        \resizebox{\linewidth}{!}{%
+        \begin{tabular}{l c c c}
+          \toprule
+          \textbf{Cenário (Seed)} & \textbf{Mediana KM} & \textbf{RMST ($300\,\text{s}$)} & \textbf{Censura} \\
+          \midrule
+          \textbf{S3 Log-Only (42 / 43)} & $>300\,\text{s}$ & $242{,}4 / 226{,}0\,\text{s}$ & $80{,}0 / 3{,}3\%^*$ \\
+          \textbf{S3-Top (42 / 43)} & $35{,}5 / 23{,}7\,\text{s}$ & $116{,}5 / 127{,}4\,\text{s}$ & $3{,}3 / 16{,}7\%$ \\
+          \textbf{S4a$'$ Tempo \texttt{self-time} (42)} & $>300\,\text{s}$ & $194{,}2\,\text{s}$ & $26{,}7\%$ \\
+          \textbf{S4c 3 Pilares s/ Corr.\ (42)} & $\mathbf{20{,}54\,\text{s}}$ & $\mathbf{59{,}32\,\text{s}}$ & $3{,}3\%$ \\
+          \rowcolor{cinRed!10}
+          \textbf{S4b PANOPTES (42 / 43)} & $\mathbf{17{,}26 / 23{,}13\,\text{s}}$ & $\mathbf{63{,}20 / 75{,}67\,\text{s}}$ & $13{,}3 / 0{,}0\%$ \\
+          \bottomrule
+        \end{tabular}%
+        }
+      \end{block}
+      \vspace{-0.8ex}
+      \begin{alertblock}{\footnotesize Testes Primários (KM/Log-Rank \& Wilcoxon Pareado)}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{4b vs.\ S3 Log (42 \& 43):} Log-Rank e Wilcoxon $\mathbf{p < 0{,}001}$; $\mathbf{\hat{A}_{12} = 0{,}803}$ $[0{,}684; 0{,}916]$ (42) e $\mathbf{0{,}772}$ $[0{,}654; 0{,}881]$ (43); sem \texttt{cpu-stress}: Log-Rank $p = 0{,}011$ (42) e $0{,}003$ (43).
+          \item \textbf{4b vs.\ S3-Top:} Margem reduzida --- Seed 42 Wilcoxon $p = 0{,}003$, Log-Rank $p = 0{,}054$, $\hat{A}_{12} = 0{,}627$; Seed 43 $p = 0{,}439$ / $0{,}319$, $\hat{A}_{12} = 0{,}517$.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+    
+    \begin{column}{0.44\textwidth}
+      \centering
+      \includegraphics[width=\linewidth, height=0.62\textheight, keepaspectratio]{results/final_mttdiag_comparison.png}
+    \end{column}
+  \end{columns}
+  \vspace{0.3ex}
+  {\centering\scriptsize \textbf{Conclusão ($H_{1,1}$):} \textbf{Aceita frente ao Vanilla Log-Only} (Seeds 42 \& 43); margem \textbf{estreitada frente ao \texttt{S3-Top}}.\par}
+  {\centering\tiny $^*$S3 Seed 43: apenas $3{,}3\%$ de timeouts, mas $21/30$ ($70\%$) de falsas atribuições prematuras por logs ambientes.\par}
+\end{frame}
+
+\begin{frame}{Hipótese $H_{1,2}$: Acurácia ($Acc$), Ablações, \texttt{S3-Top} \& \texttt{SEED=43}}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{block}{\footnotesize Desempenho Estratificado por Classe de Falha ($N=30$)}
+        \scriptsize
+        \resizebox{\linewidth}{!}{%
+        \begin{tabular}{l c c c c c}
+          \toprule
+          \textbf{Classe (Seed)} & \textbf{S3 Log} & \textbf{S3-Top} & \textbf{4a$'$} & \textbf{4c} & \textbf{4b PAN.} \\
+          \midrule
+          \texttt{cpu-stress} (42, $11$) & $0{,}0\%$ & $72{,}7\%$ & $27{,}3\%$ & $90{,}9\%$ & $\mathbf{100{,}0\%}$ \\
+          \texttt{pod-kill} (42, $9$) & $33{,}3\%$ & $100{,}0\%$ & $33{,}3\%$ & $100{,}0\%$ & $\mathbf{100{,}0\%}$ \\
+          \texttt{network-delay} (42, $10$) & $30{,}0\%$ & $30{,}0\%$ & $60{,}0\%$ & $\mathbf{70{,}0\%}$ & $\mathbf{50{,}0\%}$ \\
+          \midrule
+          \textbf{Global 42 ($N=30$)} & $20{,}0\%$ & $66{,}7\%$ & $40{,}0\%$ & $\mathbf{86{,}7\%}$ & $\mathbf{83{,}3\%}$ \\
+          \rowcolor{cinRed!10}
+          \textbf{Global 43 ($10/10/10$)} & $26{,}7\%$ & $60{,}0\%$ & --- & --- & $\mathbf{80{,}0\%}$ \\
+          \bottomrule
+        \end{tabular}%
+        }
+      \end{block}
+      \vspace{-0.8ex}
+      \begin{exampleblock}{\footnotesize Três Achados-Chave (McNemar Exato \& IC Wilson 95\%)}
+        \scriptsize
+        \begin{itemize}
+          \item \textbf{Fora da Amostra (\texttt{SEED=43}):} 4b manteve $\mathbf{80{,}0\%}$ ($[62{,}7; 90{,}5]$; vs.\ S3 Log $p < 0{,}001$ em ambas as seeds; vs.\ S3-Top $p = 0{,}063$ na 42, $p = 0{,}109$ na 43; 4c vs.\ S3-Top $p = 0{,}031$).
+          \item \textbf{Complementaridade $>$ Correlação (falha única):} \texttt{4c} ($86{,}7\%$) $\approx$ \texttt{4b} ($83{,}3\%$, McNemar $p = 1{,}000$) --- cada classe é resolvida por um pilar dominante.
+          \item \textbf{Fronteira em \texttt{network-delay} ($2000\,\text{ms}$):} $50\text{--}70\%$ vs.\ $20\text{--}30\%$ (\texttt{S3-Top}) define a vantagem do PANOPTES e seu limite atual.
         \end{itemize}
       \end{exampleblock}
     \end{column}
     
-    \begin{column}{0.42\textwidth}
+    \begin{column}{0.43\textwidth}
       \centering
-      \includegraphics[width=\linewidth, height=0.58\textheight, keepaspectratio]{results/final_accuracy_comparison.png}
+      \includegraphics[width=\linewidth, height=0.62\textheight, keepaspectratio]{results/final_accuracy_comparison.png}
     \end{column}
   \end{columns}
-  \vspace{0.3ex}
+  \vspace{0.2ex}
   \centering
-  \footnotesize \textbf{Conclusão:} $H_{0,2}$ rejeitada; \textbf{Hipótese $H_{1,2}$ Formalmente Aceita!}
+  \scriptsize \textbf{Conclusão ($H_{1,2}$):} \textbf{Aceita frente ao Vanilla Log-Only} (ambas as seeds); \textbf{ganho modesto sobre \texttt{S3-Top}}, concentrado em \texttt{network-delay}.
 \end{frame}
 
-\begin{frame}{Análise de Sobrevivência e Censura (Curvas de Kaplan-Meier)}
+\begin{frame}{Análise de Sobrevivência (Kaplan-Meier) \& Baselines}
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
-      \begin{alertblock}{\footnotesize O Fenômeno da Censura à Direita}
-        \footnotesize
+      \begin{alertblock}{\footnotesize Fragilidade do Log-Only, \texttt{S3-Retest} \& \texttt{S3-Top}}
+        \scriptsize
         \begin{itemize}
-          \item No Vanilla (S3 e S3-Stratified), \textbf{$73.33\%$ a $80.00\%$} dos ensaios sofreram censura à direita ao esgotar os $300\,\text{s}$ sem resolução.
-          \item Cegueira total em \texttt{cpu-stress} ($0/11$) e em chamadas gRPC sob \texttt{network-delay} ($3/10$, restrito a timeouts HTTP explícitos em \texttt{shipping}).
+          \item \textbf{Consistência (\texttt{S3-Retest}, Seed 42):} $23{,}3\%$ vs.\ $20{,}0\%$ ($73{,}3\text{--}80{,}0\%$ censurados; Fisher $p = 1{,}000$, MW-U $p = 0{,}655$ --- consistência, sem prova de equivalência sem TOST).
+          \item \textbf{Ruído Ambiente (\texttt{S3 Log}, Seed 43):} Censura caiu para $3{,}3\%$, mas \textbf{$21/30$ ($70\%$)} falharam por falsas atribuições prematuras em logs de \texttt{shipping}/\texttt{cart}.
+          \item \textbf{Precedência no \texttt{S3-Top}:} Avaliar \texttt{logs} antes de \texttt{top} explicou parte das perdas em \texttt{cpu-stress} ($3/11$ na 42; $4/10$ na 43).
         \end{itemize}
       \end{alertblock}
-      
-      \begin{exampleblock}{\footnotesize Curva de Sobrevivência PANOPTES}
-        \footnotesize
+      \vspace{-0.4ex}
+      \begin{exampleblock}{\footnotesize Curvas de Sobrevivência PANOPTES (4b \& 4c)}
+        \scriptsize
         \begin{itemize}
-          \item Queda acentuada da probabilidade de diagnóstico não-resolvido antes de $30\,\text{s}$;
-          \item \textbf{Teste Log-Rank:}
-            \begin{equation*}
-              \chi^2 = 23.4, \quad \mathbf{p = 1.34 \times 10^{-6}}
-            \end{equation*}
+          \item Queda abrupta antes de $40\,\text{s}$ nas duas sementes (4b vs.\ S3 Log: Log-Rank $\chi^2 = 23{,}36$ na 42 e $\chi^2 = 17{,}38$ na 43, $\mathbf{p < 0{,}001}$);
+          \item Platô residual ($13{,}3\text{--}20{,}0\%$) concentra-se quase integralmente nos atrasos silenciosos de \texttt{network-delay}.
         \end{itemize}
       \end{exampleblock}
     \end{column}
@@ -1019,97 +1040,101 @@
 % ==============================================================================
 \section{Discussão, Ameaças à Validade \& Contribuições}
 
-\begin{frame}{Ameaças à Validade \& Estratégias de Mitigação}
-  \small
-  \begin{tabularx}{\textwidth}{l p{4.5cm} X}
+\begin{frame}{Ameaças à Validade \& Limitações Explícitas}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}X}
     \toprule
-    \textbf{Dimensão} & \textbf{Ameaça Identificada} & \textbf{Mecanismo de Mitigação Implementado} \\
+    \textbf{Dimensão} & \textbf{Ameaça / Limitação Explícita} & \textbf{Mitigação Implementada ou Escopo Residual} \\
     \midrule
-    \textbf{Validade Interna} & Desvio de configuração e interferência entre ensaios (\textit{observer bias}). & Infraestrutura declarativa IaC (\texttt{ConH1}), isolamento de cgroups no K3d (\textbf{ADR-0006}), sanitização de finalizers Chaos Mesh (\textbf{ADR-0004}). \\
-    \addlinespace
-    \textbf{Validade de Construto} & Vazamento de dados (\textit{data leakage}) no algoritmo de diagnóstico. & Eliminação completa de fallbacks CLI ou leitura de manifestos de injeção (\textbf{ADR-0002}); diagnóstico estritamente via APIs HTTP de telemetria. \\
-    \addlinespace
-    \textbf{Validade de Conclusão} & Pseudorreplicação temporal e inflação de Erro Tipo I. & Janela de profiling de $16\,\text{s}$ superando os $15\,\text{s}$ do \texttt{metrics-server} (\textbf{ADR-0003}); uso de testes não-paramétricos pareados (Wilcoxon, McNemar). \\
-    \addlinespace
-    \textbf{Validade Externa} & Representatividade de microsserviços e limitações de laboratório local. & Uso de benchmark de e-commerce representativo da indústria (CNCF Astronomy Shop poliglota); replicação planejada para GCP/GKE em nuvem pública. \\
+    \textbf{Interna} & Desvio de configuração, ruído ambiente em logs, atualização K3s (\texttt{v1.34.5$\rightarrow$v1.35.5}) e remoção de probes de \texttt{monitoring}. & IaC declarativa (\texttt{ConH1}), isolamento K3d (\textbf{ADR-0006}; WSL2 sem \textit{swap-limit accounting}), sanitização Chaos Mesh (\textbf{ADR-0004}) e registro transparente dos regimes de ruído. \\
+    \addlinespace[2pt]
+    \textbf{Construto} & \textit{Data leakage}, ajuste de limiares RCA, precedência \texttt{logs$\rightarrow$top} no \texttt{S3-Top} e Beyla passivo. & Eliminação total de fallbacks CLI (\textbf{ADR-0002}); motor congelado testado fora da amostra na \texttt{SEED=43} (\textbf{ADR-0007}); precedência e Beyla passivo documentados como limites. \\
+    \addlinespace[2pt]
+    \textbf{Conclusão} & Pseudorreplicação temporal em run único e poder estatístico limitado ($N=30$) frente ao \texttt{S3-Top}. & Polling de $16\,\text{s}$ + \textbf{$k=5$ implantações independentes} (\textbf{ADR-0003}); KM/RMST, Wilcoxon/McNemar exatos, IC Wilson e $\hat{A}_{12}$ bootstrap; contraste vs.\ \texttt{S3-Top} reconhecido como subpotenciado. \\
+    \addlinespace[2pt]
+    \textbf{Externa} & App único (\textit{Astronomy Shop}), 8 pods podados (\textbf{ADR-0005}), falhas isoladas de $2000\,\text{ms}$ e 100\% tracing. & Benchmark poliglota CNCF; extensões em \textbf{GCP/GKE} com \textit{trace sampling} ($10\%$/tail), falhas compostas (\texttt{CP1}) e atrasos sub-segundo ($50\text{--}300\,\text{ms}$). \\
     \bottomrule
   \end{tabularx}
 \end{frame}
 
-\begin{frame}{Síntese das Contribuições da Tese (1/2: Arquitetura \& Artefato)}
+\begin{frame}{Síntese das Contribuições (1/2) \& Resposta para Gestores}
+  \vspace{-0.6ex}
   \begin{columns}[T]
     \begin{column}{0.49\textwidth}
-      \begin{block}{\large 1. Arquitetura PANOPTES}
-        \small
-        \textbf{Formalização Teórica \& Princípios de Controle:}
+      \begin{block}{\footnotesize 1. Arquitetura de Referência PANOPTES}
+        \scriptsize
         \begin{itemize}
-          \item Estrutura em 4 camadas funcionais desacopladas para orquestradores Kubernetes;
-          \item Fundamentação em \textbf{Princípios de Controle} (\texttt{CP1}: Vínculo Causal; \texttt{CP2}: Representação Unificada do Estado);
-          \item Definição de \textbf{Heurísticas de Contingência} (\texttt{ConH1}--\texttt{ConH3}) para imunidade ao desvio (\textit{drift}) e contenção do \textit{Efeito Observador}.
+          \item Estrutura em 4 camadas desacopladas para Kubernetes com padrões abertos CNCF;
+          \item Princípios de Controle (\texttt{CP1}: Complementaridade Multimodal / Vínculo Causal; \texttt{CP2}: Estado Unificado OTLP/K8s);
+          \item Heurísticas (\texttt{ConH1}--\texttt{ConH3}) para mitigação de \textit{drift} e controle do \textit{Observer Effect} (condicionado a \textit{sampling}).
         \end{itemize}
       \end{block}
     \end{column}
     
     \begin{column}{0.49\textwidth}
-      \begin{block}{\large 2. Artefato Open-Source IaC}
-        \small
-        \textbf{Instanciação Completa \& Governança:}
+      \begin{block}{\footnotesize 2. Artefato Open-Source \& 7 MADRs}
+        \scriptsize
         \begin{itemize}
-          \item Pilha $100\%$ reproduzível com Infrastructure as Code (Helm charts, playbooks Ansible, scripts de RCA);
-          \item Testbed K3d multi-nó com isolamento determinístico de recursos (\texttt{cgroups});
-          \item Governança metodológica estrita guiada por 6 Registros de Decisões Arquiteturais (\textbf{ADR-0001} a \textbf{ADR-0006});
-          \item Repositório e dados abertos para a comunidade científica.
+          \item Pilha reproduzível via IaC (Helm, Ansible) e 6 motores de RCA auditáveis (Apêndice C);
+          \item Testbed K3d multi-nó com cotas de CPU/RAM via \texttt{cgroups} ($4\,000\,\text{mCPU}$ / $8\,\text{GiB}$);
+          \item Governança metodológica rastreada em \textbf{7 MADRs} (\textbf{ADR-0001} a \textbf{ADR-0007}), incluindo validação \textit{out-of-sample}.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.2ex}
+  \begin{alertblock}{\footnotesize Resposta em 2 Minutos para um Gestor de Plataforma (Impacto DPROF)}
+    \scriptsize
+    Equipes em clusters pequenos cujos incidentes são crashes e saturação de CPU já obtêm $\mathbf{60\text{--}67\%}$ com \texttt{kubectl top}, status de pods e logs. Adotar o PANOPTES completo se justifica quando atrasos silenciosos de rede/RPC importam ($\mathbf{80\text{--}87\%}$), desde que se reserve $\mathbf{\sim 3\,\text{GiB}}$ \textbf{de RAM} fixa e se habilite \textbf{amostragem de traces} para evitar dobrar a CPU ($+115{,}6\%$) do workload.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Síntese das Contribuições (2/2: Evidência \& Maturidade)}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{\normalsize 3. Benchmark Empírico sob Chaos}
+        \footnotesize
+        \textbf{Avaliação Experimental Rigorosa \& Honesta:}
+        \begin{itemize}
+          \item Demonstração do \textbf{colapso do tracing inclusivo} (\texttt{4a}: $0\%$) e ganho do \texttt{self-time} isolado (\texttt{4a$'$}: $40\%$, $60\%$ em \texttt{network-delay});
+          \item Evidência de que o ganho em falhas únicas ($80{,}0\text{--}86{,}7\%$ em \texttt{4b}/\texttt{4c}, validado na \texttt{SEED=43}) decorre de \textbf{complementaridade multimodal};
+          \item Queda substancial no \textbf{RMST($300\,\text{s}$)} ($242{,}4 \rightarrow 63{,}2\,\text{s}$ na 42; $226{,}0 \rightarrow 75{,}7\,\text{s}$ na 43; $p < 0{,}001$) com custo de recursos quantificado em $k=5$ implantações.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    
+    \begin{column}{0.49\textwidth}
+      \begin{block}{\normalsize 4. Modelo de Maturidade (OMM)}
+        \footnotesize
+        \textbf{Formalização em 5 Níveis \& Agenda de Validação:}
+        \begin{itemize}
+          \item Baseado em Becker et al.\ (2009) e de Bruin et al.\ (2005), com 5 dimensões ($D_1$--$D_5$) e regra \textit{stage-gate} ($\min_k \lfloor C(D_k) \rfloor$);
+          \item \textbf{Evidência laboratorial inicial (L2--L4):} os experimentos diferenciam capacidades reais entre CLI nativo (\texttt{S3-Top}), tracing isolado (\texttt{4a$'$}) e pilha multimodal (\texttt{4b}/\texttt{4c});
+          \item \textbf{Validação formal na Fase 3 (2027):} grupo focal, survey e 2--3 organizações para endereçar o \textit{Validation Gap} (Wendler, 2012).
         \end{itemize}
       \end{block}
     \end{column}
   \end{columns}
 \end{frame}
 
-\begin{frame}{Síntese das Contribuições da Tese (2/2: Evidência \& Maturidade)}
-  \begin{columns}[T]
-    \begin{column}{0.49\textwidth}
-      \begin{block}{\large 3. Benchmark Empírico sob Chaos}
-        \small
-        \textbf{Avaliação Experimental Rigorosa:}
-        \begin{itemize}
-          \item Primeira base empírica demonstrando o \textbf{colapso do tracing monomodal isolado} sob falhas latentes ($0\%$ de acurácia);
-          \item Comprovação da superioridade da \textbf{correlação multimodal} e decomposição de self-time ($\mathbf{83.33\%}$ de acurácia vs. $20\%$ Vanilla);
-          \item Redução massiva de $\mathbf{94.24\%}$ na mediana de latência de diagnóstico ($MTTDiag = 17.27\,\text{s}$ vs. $300\,\text{s}$ Vanilla; $p < 10^{-5}$).
-        \end{itemize}
-      \end{block}
-    \end{column}
-    
-    \begin{column}{0.49\textwidth}
-      \begin{block}{\large 4. Modelo de Maturidade (OMM)}
-        \small
-        \textbf{Formalização de 5 Níveis Evolutivos:}
-        \begin{itemize}
-          \item Grounded no framework de desenvolvimento de maturidade de Becker et al. (2009);
-          \item Preenchimento da \textit{"Lacuna de Validação"} teórica na literatura de engenharia de software (Wendler, 2012);
-          \item Instrumento diagnóstico e prescritivo para avaliar e guiar a jornada de observabilidade em orquestradores de contêineres.
-        \end{itemize}
-      \end{block}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Produção Científica \& Artigos Derivados da Tese}
+\begin{frame}{Produção Científica \& Plano de Publicações DPROF}
   \vspace{-0.5ex}
   \scriptsize
-  Estratégia de publicação com escopos empíricos desacoplados (Etapa 6 da DSRM --- Comunicação):
+  Portfólio alinhado às entregas da tese e aos requisitos do Doutorado Profissional (DPROF --- Etapa 6 DSRM):
   \vspace{0.5ex}
   \renewcommand{\arraystretch}{1.15}
-  \begin{tabularx}{\textwidth}{l p{3.6cm} X l}
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.65cm} >{\raggedright\arraybackslash}p{3.55cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.35cm}}
     \toprule
-    \textbf{RQs / Cap.} & \textbf{Manuscrito} & \textbf{Escopo Metodológico \& Empírico Exclusivo} & \textbf{Alvo} \\
+    \textbf{Fase / Cap.} & \textbf{Manuscrito / Produto} & \textbf{Escopo Metodológico \& Empírico} & \textbf{Status / Janela} \\
     \midrule
-    \textbf{SRQ1, SRQ4} \newline (Cap. 3) & \textbf{Artigo 1:} \textit{Cloud-Native Observability Maturity Model (CN-OMM)} & Rapid Review PRISMA ($312 \rightarrow 10$), modelo prescritivo $5\times5$ (15 QCIs), auditoria programática de 5 perfis (\texttt{L1}--\texttt{L5}) e \textit{Maturity Overestimation Gap} ($\Delta_{\text{inflate}} = +0.93$). & \textit{IST / JSS} \\
+    \textbf{Fase 0} \newline (Cap. 3) & \textbf{Rapid Review \& Instrumentation Levels} & Síntese PRISMA ($312 \rightarrow 10$, \texttt{QA1--QA4}, $\kappa = 0{,}81$) e taxonomia de instrumentação observável em Kubernetes. & \textbf{Finalizados} \newline (Nov 2026) \\
     \addlinespace[2pt]
-    \textbf{SRQ1, SRQ2} \newline (Cap. 4, 6) & \textbf{Artigo 2:} \textit{PANOPTES Reference Architecture} & Arquitetura em 4 camadas, Princípios de Controle (\texttt{CP1}/\texttt{CP2}), 6 MADRs, verificação de mecanismos por subsistema e decomposição da pegada de recursos por camada. & \textit{JSS / FGCS} \\
+    \textbf{Fase 1} \newline (Cap. 4, 5) & \textbf{PANOPTES Architecture} (\textit{J.\ Cloud Computing}) + 2 propostas & Arquitetura de referência em 4 camadas, \texttt{CP1}/\texttt{CP2}, \texttt{ConH1}--\texttt{ConH3} e governança IaC via 7 MADRs. & Submissão \newline (Dez 26--Jan 27) \\
     \addlinespace[2pt]
-    \textbf{SRQ3} \newline (Cap. 6, 7) & \textbf{Artigo 3:} \textit{Multimodal Observability in Chaos Engineering} & Experimento controlado em duas fases ($N=30$ pareado), prova do \textit{Cascading Span Bias} ($0\%$ acc), decomposição de \textit{Self-Time} ($83.3\%$ acc) e curvas de Kaplan-Meier. & \textit{EMSE} \\
+    \textbf{Fase 2} \newline (Cap. 6, 7) & \textbf{PANOPTES Empirical Benchmark} + 2 propostas & Benchmark K3d vs.\ GKE, ablações (\texttt{S3-Top}, \texttt{4a$'$}, \texttt{4c}), curva de \textit{trace sampling} ($10\%$/tail) e falhas compostas (\texttt{CP1}). & Submissão \newline (Fev--Abr 2027) \\
     \addlinespace[2pt]
-    \textbf{SRQ2, SRQ3} \newline (Cap. 4, 6) & \textbf{Artigo 4:} \textit{Chaos Engineering in Action (Mesh vs. Litmus)} & Benchmark empírico pareado ($N=60$) comparando mecanismos de injeção de falhas no kernel Linux (Chaos Mesh vs. LitmusChaos) em K8s. & \textit{SPE / IEEE IC} \\
+    \textbf{Fase 3} \newline (Cap. 3, 8) & \textbf{OMM Practitioner Validation} & Validação prática do modelo de maturidade via grupo focal, survey e 2--3 casos organizacionais (Wendler, 2012). & Submissão \newline (Mai--Jul 2027) \\
     \bottomrule
   \end{tabularx}
 \end{frame}
@@ -1120,68 +1145,71 @@
 \section{Roadmap Pós-Qualificação \& Cronograma}
 
 \begin{frame}{Roadmap de Extensões até a Defesa Final}
-  \vspace{-1ex}
-  \small
-  Visão encadeada em cascata das 4 frentes de evolução técnica e empírica da tese:
-  \vspace{0.6ex}
+  \vspace{-1.2ex}
+  \footnotesize
+  Quatro frentes priorizadas para endereçar diretamente as limitações identificadas até a defesa final:
+  \vspace{0.4ex}
 
   % Degrau 1
   \noindent\hspace{0.00\textwidth}%
-  \begin{minipage}{0.75\textwidth}
-    \begin{block}{\scriptsize \textbf{1. Validação Externa em Nuvem Pública (Google Cloud / GKE)}}
-      \footnotesize
-      Provisionamento gerenciado via Terraform; avaliação sob CNI de nuvem real, volumes persistentes e variabilidade de rede vs. baseline K3d.
+  \begin{minipage}{0.78\textwidth}
+    \begin{block}{\scriptsize \textbf{1. Curva de Trace Sampling \& Validação Externa em GKE (Terraform)}}
+      \scriptsize
+      Avaliar \textit{head-sampling} ($10\%$) e \textit{tail-sampling} (erro/latência) no K3d e GCP/GKE sob CNI de nuvem real, quantificando a curva de Pareto entre redução de CPU e \textit{recall} em \texttt{network-delay}.
     \end{block}
   \end{minipage}
 
-  \vspace{-0.3ex}
-  \hspace{0.05\textwidth}\textcolor{cinRed}{$\boldsymbol{\searrow}$}\\[-0.5ex]
+  \vspace{-0.4ex}
+  \hspace{0.04\textwidth}\textcolor{cinRed}{$\boldsymbol{\searrow}$}\\[-0.6ex]
   % Degrau 2
-  \hspace{0.08\textwidth}%
-  \begin{minipage}{0.75\textwidth}
-    \begin{exampleblock}{\scriptsize \textbf{2. Refinamento de Detecção Sub-Limiar \& Exemplars ($p95/p99$)}}
-      \footnotesize
-      Vínculo direto de alta precisão entre histogramas Prometheus e traces do Tempo em rotas esparsas de transação (\texttt{payment}, \texttt{shipping}).
+  \hspace{0.07\textwidth}%
+  \begin{minipage}{0.78\textwidth}
+    \begin{exampleblock}{\scriptsize \textbf{2. Validação Prática do OMM com Profissionais da Indústria}}
+      \scriptsize
+      Grupo focal, survey estruturado e aplicação em 2--3 organizações para validar o OMM em campo e endereçar formalmente o \textit{Validation Gap} (Wendler, 2012).
     \end{exampleblock}
   \end{minipage}
 
-  \vspace{-0.3ex}
-  \hspace{0.13\textwidth}\textcolor{cinDarkRed}{$\boldsymbol{\searrow}$}\\[-0.5ex]
+  \vspace{-0.4ex}
+  \hspace{0.11\textwidth}\textcolor{cinDarkRed}{$\boldsymbol{\searrow}$}\\[-0.6ex]
   % Degrau 3
-  \hspace{0.16\textwidth}%
-  \begin{minipage}{0.75\textwidth}
-    \begin{block}{\scriptsize \textbf{3. Telemetria Zero-Code com eBPF no Kernel (Beyla / Cilium)}}
-      \footnotesize
-      Sondas no kernel Linux para capturar latências de socket e retransmissões TCP de forma não-invasiva, sem modificar código da aplicação.
+  \hspace{0.14\textwidth}%
+  \begin{minipage}{0.78\textwidth}
+    \begin{block}{\scriptsize \textbf{3. Latência Sub-Segundo ($50\text{--}300\,\text{ms}$) \& Telemetria eBPF Ativa}}
+      \scriptsize
+      Consumir ativamente sondas no kernel (Grafana Beyla / Cilium) e \textit{exemplars} ($p95/p99$) para superar o teto de $50\text{--}70\%$ em degradações sutis de rede.
     \end{block}
   \end{minipage}
 
-  \vspace{-0.3ex}
-  \hspace{0.21\textwidth}\textcolor{cinBlack}{$\boldsymbol{\searrow}$}\\[-0.5ex]
+  \vspace{-0.4ex}
+  \hspace{0.18\textwidth}\textcolor{cinBlack}{$\boldsymbol{\searrow}$}\\[-0.6ex]
   % Degrau 4
-  \hspace{0.24\textwidth}%
-  \begin{minipage}{0.75\textwidth}
-    \begin{alertblock}{\scriptsize \textbf{4. Fechamento do Ciclo Autonômico de Controle (OMM Nível 5)}}
-      \footnotesize
-      Acoplamento do motor de RCA a um Kubernetes Operator para executar ações de autocura (\textit{self-healing}) em malha fechada.
+  \hspace{0.21\textwidth}%
+  \begin{minipage}{0.78\textwidth}
+    \begin{alertblock}{\scriptsize \textbf{4. Falhas Compostas Simultâneas (\texttt{CP1}) \& Autocura (OMM Nível 5)}}
+      \scriptsize
+      Injetar falhas simultâneas multi-camada para diferenciar correlação causal (\texttt{CP1}) de detectores independentes (\texttt{4c}) e acoplar vereditos a um Kubernetes Operator.
     \end{alertblock}
   \end{minipage}
 \end{frame}
 
-\begin{frame}{Cronograma até a Defesa Final}
+\begin{frame}{Cronograma Datado até a Defesa Final (Nov 2026 -- Nov 2027)}
   \scriptsize
   \renewcommand{\arraystretch}{1.15}
-  \begin{tabularx}{\textwidth}{l p{3.2cm} X c}
+  \begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.3cm}}
     \toprule
-    \textbf{Fase} & \textbf{Período} & \textbf{Atividades Previstas} & \textbf{Entregável} \\
+    \textbf{Fase} & \textbf{Período} & \textbf{Marcos Técnicos \& Metodológicos} & \textbf{Saída DPROF} \\
     \midrule
-    \textbf{Fase 1} & Meses 1--2 Pós-Quali & Incorporação das recomendações da banca; execução da campanha em nuvem pública (GKE via Terraform). & Testbed GKE \& Dados \\
-    \addlinespace
-    \textbf{Fase 2} & Mês 3 & Análise comparativa cruzada (K3d local vs. GKE Cloud) e refinamento dos algoritmos de latência. & Capítulo de Resultados \\
-    \addlinespace
-    \textbf{Fase 3} & Mês 4 & Submissão e acompanhamento editorial dos 4 artigos derivados da tese em periódicos qualificados (\textit{IST}, \textit{JSS}, \textit{EMSE}, \textit{SPE}). & Artigos Submetidos \\
-    \addlinespace
-    \textbf{Fase 4} & Meses 5--6 & Revisão final do texto da tese, consolidação do pacote de replicação open-source e \textbf{Defesa Final de Doutorado}. & \textbf{Tese Defendida} \\
+    \rowcolor{cinLightGray!50}
+    \textbf{Fase 0 (OK)} & Nov 2026 & Consolidação de validade interna: \textbf{ADR-0007}, \texttt{SEED=43}, \texttt{S3-Top}, ablações \texttt{4a$'$} \& \texttt{4c} e $k=5$ replicações de overhead. & \textit{Rapid Review} \& \textit{Instrumentation} finalizados \\
+    \addlinespace[2pt]
+    \textbf{Fase 1} & Dez 2026 -- Jan 2027 & Convites e confirmação da banca (Dez 2026); \textbf{Exame de Qualificação (meados de Jan 2027)} e incorporação das recomendações. & \textit{J.\ Cloud Computing} + 2 propostas recentes \\
+    \addlinespace[2pt]
+    \textbf{Fase 2} & Fev -- Abr 2027 & Campanha em GCP/GKE (Terraform) \& K3d: \textit{trace sampling} ($10\%$/tail), falhas compostas (\texttt{CP1}), CNI de nuvem e eBPF ativo. & \textit{PANOPTES Benchmark} + 2 propostas restantes \\
+    \addlinespace[2pt]
+    \textbf{Fase 3} & Mai -- Jul 2027 & Validação prática do OMM com profissionais (grupo focal, survey e 2--3 estudos de caso organizacionais). & Artigo de Validação do OMM \\
+    \addlinespace[2pt]
+    \textbf{Fase 4} & Ago -- Nov 2027 & Síntese comparativa K3d vs.\ GKE, liberação do pacote público de replicação e \textbf{Defesa Final de Doutorado (Nov 2027)}. & \textbf{Tese DPROF Defendida} \\
     \bottomrule
   \end{tabularx}
 \end{frame}
