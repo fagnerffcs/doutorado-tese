@@ -7,10 +7,11 @@
 \begin{tabularx}{\textwidth}{|l|l|X|}
 \hline
 \textbf{Resource} & \textbf{Specification} & \textbf{Methodological Justification} \\ \hline
-Virtualization Substrate & K3d on WSL2 / Multipass (\textbf{ADR-0006}) & Eliminates Type-2 hypervisor I/O bottlenecks and cross-VM NAT proxy jitter while enforcing hard per-node Linux \texttt{cgroup} quotas. \\ \hline
-Guest / Node OS & Ubuntu 22.04 LTS / K3s Node (Linux 5.15+) & Native Linux kernel supporting \texttt{tc-netem}, cgroups v2, and eBPF telemetry. \\ \hline
-vCPU Quota & $2.0\,\text{Cores}$ (\texttt{--cpus="2.0"}) & Hard CFS quota per node guaranteeing identical compute capacity across Scenarios~1--4b. \\ \hline
-RAM \& Swap Quota & $4096\,\text{MiB}$ (\texttt{--memory="4g" --memory-swap="4g"}) & Strict memory ceiling per node with swap disabled to prevent hidden paging distortion. \\ \hline
+Virtualization Substrate & K3d \texttt{v5.9.0} over Docker \texttt{27.0.3} on WSL2 (\textbf{ADR-0006}) & Eliminates Type-2 hypervisor I/O bottlenecks and cross-VM NAT proxy jitter while enforcing per-node Linux \texttt{cgroup} quotas. \\ \hline
+Host Kernel \& Node Image & Linux \texttt{6.18.58.1-microsoft-standard-WSL2} / \texttt{rancher/k3s:v1.34.5-k3s1} (\texttt{v1.35.5-k3s1} in Phase~2) & Containerized K3s nodes sharing the native WSL2 Linux kernel with \texttt{tc-netem}, cgroups v2, and eBPF support. \\ \hline
+vCPU Quota (Per Node) & $2.0\,\text{Cores}$ (\texttt{--cpus="2.0"}) & Hard CFS quota per node guaranteeing identical compute capacity across Scenarios~1--4c. \\ \hline
+RAM Quota (Per Node) & $4096\,\text{MiB}$ (\texttt{--memory="4g"}) & Per-node RAM ceiling enforced via cgroups (note: WSL2 kernel does not expose cgroup swap-limit accounting for \texttt{--memory-swap}). \\ \hline
+Data Plane Capacity (2 Workers) & $4000\,\text{mCPU}$ / $8192\,\text{MiB}$ ($8\,\text{GiB}$) & Available capacity for workload and observability pods (\texttt{server-0} carries \texttt{NoSchedule} taint). \\ \hline
 Network Topology & Isolated Docker/CNI Bridge & Dedicated virtual bridge per cluster preventing external traffic interference. \\ \hline
 \end{tabularx}
 \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author \par\medskip

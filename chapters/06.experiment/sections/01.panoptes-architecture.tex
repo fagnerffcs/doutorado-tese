@@ -1,7 +1,7 @@
 \section{THE PANOPTES ARCHITECTURE}
 \label{sec:panoptes-architecture}
 
-The proposed reference architecture, \textbf{PANOPTES}, operationalizes the Control Principles (\texttt{CP1} -- \textit{Principle of Causal Linkage}, and \texttt{CP2} -- \textit{Principle of Unified State Representation}) and Contingency Heuristics (\texttt{ConH1}--\texttt{ConH3}) formalized in Chapter~\ref{chap:methodology}. Unlike proprietary Application Performance Monitoring (APM) platforms that rely on opaque, vendor-locked agents, PANOPTES is engineered entirely atop open-source Cloud Native Computing Foundation (CNCF) standards to elevate Kubernetes clusters to \textbf{OMM Level~4 (Correlated)}.
+The proposed reference architecture, \textbf{PANOPTES}, operationalizes the Control Principles (\texttt{CP1} and \texttt{CP2}) and Contingency Heuristics (\texttt{ConH1}--\texttt{ConH3}) formalized in Chapter~\ref{chap:methodology}. Unlike proprietary Application Performance Monitoring (APM) platforms that rely on opaque, vendor-locked agents, PANOPTES is engineered atop open-source Cloud Native Computing Foundation (CNCF) standards targeting \textbf{OMM Level~4}.
 
 \begin{figure}[htbp]
   \centering
@@ -10,9 +10,9 @@ The proposed reference architecture, \textbf{PANOPTES}, operationalizes the Cont
   \label{fig:panoptes_arch}
 \end{figure}
 
-As illustrated in Figure~\ref{fig:panoptes_arch}, the architectural topology is structured across three decoupled, semantically bound layers:
+As illustrated in Figure~\ref{fig:panoptes_arch}, the architectural topology is structured across three decoupled layers:
 \begin{enumerate}
-    \item \textbf{Signal Generation and Node-Level Collection Layer (OpenTelemetry):} Microservices instrumented via OpenTelemetry SDKs emit OTLP traces, metrics, and contextual logs enriched with W3C Trace Context identifiers (\texttt{trace\_id}, \texttt{span\_id}) and Kubernetes resource attributes (\texttt{service.name}, \texttt{k8s.pod.name}, \texttt{k8s.namespace.name}), while node-level collectors extract container \texttt{cgroup} and kubelet telemetry (\texttt{CP2}).
-    \item \textbf{Specialized Low-Overhead Storage Backends:} Rather than funneling all signals into a monolithic full-text database, the collector pipeline routesnumeric time series to \textbf{Prometheus}, label-indexed log streams to \textbf{Grafana Loki}, and distributed trace spans to object-backed \textbf{Grafana Tempo}, preserving cross-pillar correlation pointers while bounding resource consumption (\texttt{ConH3}).
-    \item \textbf{Correlation, Visualization, and Programmatic RCA Layer:} Exposes unified HTTP query endpoints (PromQL, LogQL, and TraceQL) consumed both by interactive Grafana dashboards (via metric exemplars and trace-to-log bindings) and by our deterministic Root Cause Analysis (RCA) engine (\texttt{CP1}).
+    \item \textbf{Signal Generation and Collection Layer (OpenTelemetry \& Node Agents):} Microservices instrumented via OpenTelemetry SDKs emit OTLP spans enriched with W3C Trace Context identifiers (\texttt{trace\_id}, \texttt{span\_id}) and Kubernetes resource attributes (\texttt{service.name}, \texttt{k8s.pod.name}, \texttt{k8s.namespace.name}), while node-level agents (\texttt{Promtail}, \texttt{node-exporter}, \texttt{cAdvisor}, and \texttt{Beyla}) extract container logs and kernel/cgroup telemetry (\texttt{CP2}).
+    \item \textbf{Specialized Storage Backends:} Rather than funneling all signals into a monolithic full-text database, telemetry flows route numeric time series to \textbf{Prometheus}, label-indexed log streams to \textbf{Grafana Loki}, and distributed trace spans to \textbf{Grafana Tempo} (\texttt{ConH3}).
+    \item \textbf{Query, Visualization, and Programmatic RCA Layer:} Exposes unified HTTP query endpoints (PromQL, LogQL, and Tempo APIs) consumed both by interactive Grafana dashboards and by our rule-based Root Cause Analysis (RCA) engines (\texttt{CP1}).
 \end{enumerate}

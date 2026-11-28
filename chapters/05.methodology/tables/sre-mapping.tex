@@ -5,11 +5,11 @@
 \begin{tabularx}{\textwidth}{|l|p{3cm}|X|}
 \hline
 \textbf{ID} & \textbf{SRE Problem} & \textbf{Formalization (Control Theory Grounding)} \\ \hline
-CP1 & RCA and Correlation & \textbf{Principle of Causal Linkage:} Ensures observability signals maintain temporal context for state attribution. \\ \hline
-CP2 & Single Pane of Glass & \textbf{Principle of Unified State Representation:} Integration of telemetry signals via standardized schemas (OTLP). \\ \hline
-ConH1 & Config/K8s Complexity & \textbf{Heuristic of Declarative Control:} Use operators to automate state synchronization between K8s and tools. \\ \hline
-ConH2 & IaC Change Tracking & \textbf{Heuristic of Configuration Drift:} Link state changes to infrastructure commits to minimize external disturbances. \\ \hline
-ConH3 & Load Control & \textbf{Heuristic of Adaptive Feedback:} Dynamic adjustment of sampling rates based on resource consumption (CPU/Memory). \\ \hline
+CP1 & RCA and Coverage & \textbf{Principle of Causal Linkage / Multimodal Complementarity:} Postulates integrating multiple telemetry modalities with temporal context for state attribution (evaluated by ablation in Chapter~\ref{chap:results-and-discussion}). \\ \hline
+CP2 & Single Pane of Glass & \textbf{Principle of Unified State Representation:} Integration of telemetry signals via standardized OTLP and Kubernetes label schemas. \\ \hline
+ConH1 & Config/K8s Complexity & \textbf{Heuristic of Declarative Control:} Use operators and IaC to automate state synchronization between K8s and observability backends. \\ \hline
+ConH2 & IaC Change Tracking & \textbf{Heuristic of Configuration Drift:} Link cluster and telemetry configurations to versioned IaC to minimize exogenous variance. \\ \hline
+ConH3 & Resource Footprint & \textbf{Heuristic of Bounded Overhead:} Constrain telemetry footprint via batching, label-only indexing, and (as future evolution) adaptive trace sampling. \\ \hline
 \end{tabularx}
 \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The Author (2026) \par\medskip
 \end{table}

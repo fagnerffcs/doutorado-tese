@@ -1,9 +1,8 @@
 \chapter{K3d Containerized Cluster Provisioning Scripts}
 \label{app:k3d-scripts}
 \label{appendix:a}
-\label{appendix:c}
 
-This appendix presents the shell provisioning scripts developed to instantiate the 3-node Rancher K3s clusters via K3d on WSL2 (\textbf{ADR-0006}), enforcing strict per-node hardware parity ($2.0\,\text{vCPUs}$ and $4\,\text{GiB}$ RAM with zero swap via Linux \texttt{cgroup} constraints) and kernel \texttt{inotify} tuning (\textbf{ADR-0005}).
+This appendix presents the shell provisioning scripts developed to instantiate the 3-node Rancher K3s clusters via K3d on WSL2 (\textbf{ADR-0006}), enforcing per-node CPU and RAM cgroup limits ($2.0\,\text{vCPUs}$ and $4\,\text{GiB}$ RAM; note that the WSL2 kernel does not support cgroup swap-limit accounting) and kernel \texttt{inotify} tuning (\textbf{ADR-0005}). During the $k=5$ multi-deployment overhead replications (\texttt{run-overhead-replications.sh}), the control-plane \texttt{NoSchedule} taint is applied symmetrically to both Scenario~1 and Scenario~2 clusters.
 
 \section{Scenario 1: Vanilla Kubernetes K3d Cluster}
 \label{app:shell-vanilla}

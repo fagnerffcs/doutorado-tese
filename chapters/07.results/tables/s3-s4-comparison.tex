@@ -1,17 +1,24 @@
 \begin{table}[htbp]
     \centering
-    \caption{Comparative diagnostic outcomes across Vanilla CLI (Scenario~3 and Scenario~3-Stratified), Monomodal Tracing (Scenario~4a), and PANOPTES Multimodal RCA (Scenario~4b) over $N=30$ paired trials.}
+    \caption{Comparative diagnostic outcomes across all evaluated baselines, ablations, and out-of-sample seed validation ($N=30$ paired trials per campaign).}
     \label{tab:s3_s4_comparison}
     \resizebox{\textwidth}{!}{%
-    \begin{tabular}{lcccccc}
+    \begin{tabular}{lccccc}
         \toprule
-        \textbf{Experimental Scenario} & \textbf{Success ($Acc=1$)} & \textbf{Misattributed ($Acc=0$)} & \textbf{Right-Censored ($300\,\text{s}$)} & \textbf{Median $MTTDiag$ (IQR)} & \textbf{Mean $MTTDiag \pm \text{Std}$} & \textbf{Resolved Median $MTTDiag$} \\
+        \textbf{Experimental Scenario (Seed)} & \textbf{Success ($Acc=1$)} & \textbf{95\% Wilson CI} & \textbf{Censored ($300\,\text{s}$)} & \textbf{KM Median $MTTDiag$} & \textbf{RMST ($300\,\text{s}$)} \\
         \midrule
-        \textbf{S3: Vanilla CLI Baseline} & $6/30$ ($20.00\%$) & $0/30$ ($0.00\%$) & $24/30$ ($80.00\%$) & $300.00\,\text{s}$ ($0.00\,\text{s}$) & $242.42 \pm 117.18\,\text{s}$ & $8.94\,\text{s}$ ($n=6$) \\
-        \textbf{S3-Strat: Vanilla Replicated} & $7/30$ ($23.33\%$) & $1/30$ ($3.33\%$) & $22/30$ ($73.33\%$) & $300.00\,\text{s}$ ($193.09\,\text{s}$) & $224.12 \pm 128.16\,\text{s}$ & $5.49\,\text{s}$ ($n=7$) \\
-        \textbf{S4a: Monomodal Trace RCA} & $0/30$ ($0.00\%$) & $30/30$ ($100.00\%$) & $0/30$ ($0.00\%$) & $18.66\,\text{s}$ ($7.11\,\text{s}$) & $24.43 \pm 25.37\,\text{s}$ & --- ($n=0$) \\
-        \textbf{S4b: PANOPTES Multimodal RCA} & $\mathbf{25/30}$ ($\mathbf{83.33\%}$) & $1/30$ ($3.33\%$) & $4/30$ ($13.33\%$) & $\mathbf{17.27\,\text{s}}$ ($17.08\,\text{s}$) & $\mathbf{54.52 \pm 98.41\,\text{s}}$ & $\mathbf{16.85\,\text{s}}$ ($n=25$) \\
+        \textbf{S3: Vanilla Log-Only (42)} & $6/30$ ($20.00\%$) & $[9.5\%, 37.3\%]$ & $24/30$ ($80.0\%$) & $>300\,\text{s}$ & $242.42\,\text{s}$ \\
+        \textbf{S3-Retest: Vanilla Log-Only (42)} & $7/30$ ($23.33\%$) & $[11.8\%, 40.9\%]$ & $22/30$ ($73.3\%$) & $>300\,\text{s}$ & $233.20\,\text{s}$ \\
+        \textbf{S3-Top: Vanilla + \texttt{kubectl top} (42)} & $20/30$ ($66.67\%$) & $[48.8\%, 80.8\%]$ & $1/30$ ($3.3\%$) & $35.54\,\text{s}$ & $116.51\,\text{s}$ \\
+        \textbf{S4a: Monomodal Trace Inclusive (42)} & $0/30$ ($0.00\%$) & $[0.0\%, 11.4\%]$ & $0/30$ ($0.0\%$) & $>300\,\text{s}$ & $300.00\,\text{s}$ \\
+        \textbf{S4a$'$: Tempo + \texttt{self-time} Only (42)} & $12/30$ ($40.00\%$) & $[24.6\%, 57.7\%]$ & $8/30$ ($26.7\%$) & $>300\,\text{s}$ & $194.24\,\text{s}$ \\
+        \textbf{S4c: 3 Pillars Uncorrelated (42)} & $\mathbf{26/30}$ ($\mathbf{86.67\%}$) & $[70.3\%, 94.7\%]$ & $1/30$ ($3.3\%$) & $\mathbf{20.54\,\text{s}}$ & $\mathbf{59.32\,\text{s}}$ \\
+        \textbf{S4b: PANOPTES Multimodal (42)} & $\mathbf{25/30}$ ($\mathbf{83.33\%}$) & $[66.4\%, 92.7\%]$ & $4/30$ ($13.3\%$) & $\mathbf{17.26\,\text{s}}$ & $63.20\,\text{s}$ \\
+        \midrule
+        \textbf{S3: Vanilla Log-Only (43)} & $8/30$ ($26.67\%$) & $[14.2\%, 44.4\%]$ & $1/30$ ($3.3\%$) & $>300\,\text{s}$ & $225.95\,\text{s}$ \\
+        \textbf{S3-Top: Vanilla + \texttt{kubectl top} (43)} & $18/30$ ($60.00\%$) & $[42.3\%, 75.4\%]$ & $5/30$ ($16.7\%$) & $23.70\,\text{s}$ & $127.40\,\text{s}$ \\
+        \textbf{S4b: PANOPTES Multimodal (43)} & $\mathbf{24/30}$ ($\mathbf{80.00\%}$) & $[62.7\%, 90.5\%]$ & $0/30$ ($0.0\%$) & $\mathbf{23.13\,\text{s}}$ & $\mathbf{75.67\,\text{s}}$ \\
         \bottomrule
     \end{tabular}}
-    \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author (2026) \par\medskip
+    \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author (2026). Note: KM Median and RMST treat incorrect attributions as non-converged at $300\,\text{s}$. \par\medskip
 \end{table}

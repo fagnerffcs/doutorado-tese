@@ -1,7 +1,32 @@
 \chapter{Python Orchestration and Diagnostic Scripts}
 \label{app:python-scripts}
+\label{appendix:c}
 
-This appendix provides the complete Python source code for the automated experimental runners utilized throughout the factorial evaluation: the resource overhead profilers for Scenario~1 (\texttt{run-scenario1-baseline.py}) and Scenario~2 (\texttt{run-scenario2-overhead.py}), the deterministic native CLI diagnostic harnesses for the Vanilla Kubernetes baseline in Scenario~3 (\texttt{run-scenario3-trials.py} and \texttt{run-scenario3-stratified-trials.py}), the monomodal distributed tracing diagnostic agent for Scenario~4a (\texttt{run-scenario4-trials.py}), and the PANOPTES multimodal correlated diagnostic engine for Scenario~4b (\texttt{run-scenario4-optimized-trials.py}).
+This appendix provides the formal specification for all six automated diagnostic engines and the complete Python source code for the core experimental runners utilized throughout the evaluation: the resource overhead profilers for Scenario~1 (\texttt{run-scenario1-baseline.py}) and Scenario~2 (\texttt{run-scenario2-overhead.py}), the native CLI diagnostic harnesses for Scenario~3 (\texttt{run-scenario3-trials.py} and \texttt{run-scenario3-stratified-trials.py}), the monomodal distributed tracing agent for Scenario~4a (\texttt{run-scenario4-trials.py}), and the PANOPTES multimodal diagnostic engine for Scenario~4b (\texttt{run-scenario4-optimized-trials.py}), supplemented by the Phase~2 baseline, ablation, and replication scripts indexed in Section~\ref{sec:app-phase2-scripts}.
+
+\section{Formal Specification of the Six RCA Diagnostic Engines}
+\label{sec:app-rca-spec}
+
+To ensure experimental transparency and reproducibility across treatments (\textbf{ADR-0007}), Table~\ref{tab:rca-engines-spec} specifies the exact telemetry signals consulted, decision rules, calibration thresholds, and stopping conditions implemented across Scenarios~3, 3-Top, 4a, 4a$'$, 4c, and~4b.
+
+\begin{table}[htbp]
+\centering
+\caption{Formal Specification of the Automated RCA Engines (Scenarios 3, 3-Top, 4a, 4a$'$, 4c, and 4b)}
+\label{tab:rca-engines-spec}
+\scriptsize
+\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\textwidth}{|l|p{3.0cm}|X|p{3.0cm}|p{2.4cm}|}
+\hline
+\textbf{Engine} & \textbf{Signals Consulted} & \textbf{Decision Rule} & \textbf{Thresholds} & \textbf{Stopping Condition} \\ \hline
+\textbf{S3 (Vanilla Log-Only)} & \texttt{kubectl logs --since-time=$T_0$} across \texttt{CALL\_GRAPH\_ORDER} (\texttt{frontend}, \texttt{checkout}, \texttt{cart}, \texttt{payment}, \texttt{shipping}, \texttt{currency}). & Sequential regex scan (\texttt{ERROR\_SIGNATURES}). On first match, attributes to: (1) captured service group in \texttt{TARGET\_POOL}; (2) any target name present in the log line ($\neq$ source service); or (3) the emitting service itself. & 10 static regex error signatures; no CPU or latency thresholds. & First regex match returns culprit and $MTTDiag$; otherwise polls every $4\,\text{s}$ until $T_{\max} = 300\,\text{s}$ (right-censored as \texttt{inconclusive}). \\ \hline
+\textbf{S3-Top (Vanilla Revised)} & \texttt{kubectl get pods}, \texttt{kubectl logs --since-time=$T_0$}, and \texttt{kubectl top pods} (\texttt{metrics-server}). & Checks new/missing/restarted pods first, then \texttt{ERROR\_SIGNATURES} regex log scan, then sustained CPU saturation on max-delta target ($\ge 6\,\text{s}$). & Pod restart/new pod; 10 regex signatures; CPU $\Delta \ge 120\,\text{mCPU}$ or $\ge 250\,\text{mCPU}$ for $\ge 2$ consecutive hits. & First rule satisfied returns culprit and modality; else $T_{\max} = 300\,\text{s}$. \\ \hline
+\textbf{S4a (Standard Tracing)} & Grafana Tempo HTTP API (\texttt{/api/search} and \texttt{/api/traces/\{id\}}) across \texttt{SEARCH\_POOL} for spans with $\text{start} \ge T_0$. & Searches new traces matching \texttt{minDuration=1500ms}, \texttt{error=true}, or \texttt{status=error}. Priority~1: returns the last service in \texttt{error\_services} (\texttt{status.code} = 2 or \texttt{STATUS\_CODE\_ERROR}). Priority~2: returns \texttt{longest\_service} by inclusive span duration. & Inclusive span duration $\ge 1500.0\,\text{ms}$; search query limit $= 10$ traces/query. & First trace yielding an error service or a span $\ge 1500\,\text{ms}$ returns culprit; otherwise polls every $4\,\text{s}$ until $T_{\max} = 300\,\text{s}$. \\ \hline
+\textbf{S4a$'$ (Tempo \texttt{self-time})} & Grafana Tempo HTTP API only (no Loki or Prometheus). & Exclusive $T_{\text{self}} = T_{\text{span}} - \sum T_{\text{children}}$ and L4/L7 peer attribution; error spans sorted by $T_{\text{self}}$ first, then $T_{\text{self}}$ multi-vote. & $T_{\text{self}} \ge 1500\,\text{ms}$ with $\ge 2$ votes OR $T_{\text{self}} \ge 1800\,\text{ms}$. & First error span or multi-vote match returns culprit; else $T_{\max} = 300\,\text{s}$. \\ \hline
+\textbf{S4c (3 Uncorrelated Pillars)} & Independent Loki, Prometheus, and Tempo HTTP APIs without cross-pillar pivoting or boosts. & Evaluates Loki-only ($\ge 2$ hits), Prometheus-only (pod reset $\ge 8\,\text{s}$; CPU saturation $\ge 6\,\text{s}$), and Tempo-only ($T_{\text{self}}$) independently. & Same per-pillar thresholds as S4b, without Loki$\rightarrow$Tempo pivot or Loki+PromQL/Tempo boosts. & First single-pillar detector firing returns culprit; else $T_{\max} = 300\,\text{s}$. \\ \hline
+\textbf{S4b (PANOPTES)} & Pure HTTP APIs (\textbf{ADR-0002}): Loki (\texttt{query\_range}), Prometheus (\texttt{PromQL} CPU rates, restarts, pod start times), and Tempo (\texttt{search} + \texttt{traces} with exclusive $T_{\text{self}}$ and L4/L7 peer resolution). & Evaluated per $4\,\text{s}$ cycle in priority order: (1) Loki $\rightarrow$ Tempo pivot via extracted \texttt{trace\_id}; (2) Loki critical log pattern count; (3) PromQL pod reset + Loki correlation (or PromQL alone after $8\,\text{s}$); (4) PromQL sustained CPU saturation on max-delta target ($\ge 6\,\text{s}$); (5) Tempo error span sorted by descending $T_{\text{self}}$, or Tempo $T_{\text{self}}$ multi-vote with L4/L7 peer attribution. & Loki autonomous $\ge 2$ hits; PromQL reset $\ge 0.5$ restarts or $\text{start} \ge T_0 - 1\,\text{s}$ (solo if $\ge 8\,\text{s}$); CPU $\Delta \ge 120\,\text{mCPU}$ or $\ge 250\,\text{mCPU}$ for $\ge 2$ consecutive hits ($\ge 6\,\text{s}$); Tempo $T_{\text{self}} \ge 1500\,\text{ms}$ with $\ge 2$ votes, OR $T_{\text{self}} \ge 1800\,\text{ms}$, OR Loki $\ge 1$ hit. & First rule satisfied returns culprit, modality, and audit evidence ID; otherwise polls every $4\,\text{s}$ until $T_{\max} = 300\,\text{s}$ (\texttt{NONE\_TIMEOUT}). \\ \hline
+\end{tabularx}
+\par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author, derived directly from the experimental scripts in this appendix (\textbf{ADR-0007}). \par\medskip
+\end{table}
 
 \section{Scenario 1: Vanilla Baseline Resource Profiler}
 \label{sec:app-script-scenario1}
@@ -38,7 +63,7 @@ Listing~\ref{lst:script-scenario2} implements the resource overhead profiler for
 \section{Scenario 3: Vanilla Native Diagnostic Harnesses}
 \label{sec:app-script-scenario3}
 
-Listings~\ref{lst:script-scenario3} and~\ref{lst:script-scenario3-stratified} provide the orchestration harnesses and deterministic RCA engines that query native Kubernetes CLI endpoints (\texttt{kubectl get pods}, \texttt{kubectl logs --since-time}, and \texttt{kubectl top pods}), using the paired factorial fault schedule (\textbf{ADR-0001}) and statistical right-censoring at $300\,\text{s}$.
+Listings~\ref{lst:script-scenario3} and~\ref{lst:script-scenario3-stratified} provide the orchestration harnesses and deterministic RCA engines for the initial log-only Vanilla baseline (\texttt{kubectl logs --since-time}, subsequently extended with \texttt{kubectl get pods} and \texttt{kubectl top pods} in the revised \texttt{S3-Top} runner archived in Section~\ref{sec:app-phase2-scripts}), using the paired factorial fault schedule (\textbf{ADR-0001}) and statistical right-censoring at $300\,\text{s}$.
 
 \lstinputlisting[
     language=Python,
@@ -93,3 +118,15 @@ Listing~\ref{lst:script-scenario4b} implements the full PANOPTES multimodal RCA 
     stepnumber=5,
     frame=single
 ]{chapters/06.experiment/code/python/run-scenario4-optimized-trials.py}
+
+\section{Phase 2 Validation, Ablation, and Multi-Deployment Scripts}
+\label{sec:app-phase2-scripts}
+
+To keep the printed appendix concise while preserving full reproducibility, the complementary internal-validity scripts developed for Phase~2 are archived in the experimental repository alongside the core runners above:
+\begin{itemize}
+    \item \texttt{run-scenario3-kubectl-top-trials.py}: Revised Vanilla baseline (\textbf{S3-Top}) adding \texttt{kubectl get pods} and \texttt{kubectl top pods} CPU polling across \texttt{--seed 42} and \texttt{--seed 43}.
+    \item \texttt{run-scenario4a-selftime-trials.py}: Ablation \textbf{S4a$'$} isolating Tempo exclusive \texttt{self-time} and L4/L7 peer attribution without Loki or Prometheus.
+    \item \texttt{run-scenario4c-uncorrelated-trials.py}: Ablation \textbf{S4c} combining independent single-pillar detectors (Loki, Prometheus, Tempo) without cross-pillar correlation.
+    \item \texttt{run-overhead-replications.sh} \& \texttt{analyze-overhead-replications.py}: Automated $k=5$ independent cluster deployment runner and three-perspective overhead aggregator.
+    \item \texttt{compute\_all\_stats.py}, \texttt{kaplan-meier.py}, \& \texttt{generate\_all\_plots.py}: Reproducible statistical inference (Kaplan-Meier, RMST, Log-Rank, two-sided paired Wilcoxon, exact McNemar, Wilson and bootstrap CIs) and figure generation pipelines.
+\end{itemize}

@@ -1,25 +1,24 @@
 \begin{table}[htbp]
     \centering
-    \caption{Stratified diagnostic performance breakdown by injected Chaos Mesh fault class and target microservice locus across Scenarios~3, 3-Stratified, 4a, and~4b ($N=30$ paired trials, \texttt{RANDOM\_SEED = 42}).}
+    \caption{Stratified diagnostic performance by Chaos Mesh fault class across \texttt{RANDOM\_SEED = 42} and out-of-sample \texttt{RANDOM\_SEED = 43}, with 95\% Wilson confidence intervals and bootstrap 95\% CIs for $\hat{A}_{12}$.}
     \label{tab:stratified_breakdown}
     \resizebox{\textwidth}{!}{%
-    \begin{tabular}{llccccc}
+    \begin{tabular}{lcccccc}
         \toprule
-        \textbf{Stratification Dimension} & \textbf{Stratum ($n$)} & \textbf{S3: Vanilla CLI} & \textbf{S3-Strat: Replicated} & \textbf{S4a: Monomodal Trace} & \textbf{S4b: PANOPTES Multimodal} & \textbf{Effect Size S4b vs.\ S3 ($\hat{A}_{12}$ / $\delta$)} \\
+        \textbf{Fault Class (Seed)} & \textbf{S3 Log-Only} & \textbf{S3-Top (\texttt{kubectl top})} & \textbf{S4a$'$ (\texttt{self-time})} & \textbf{S4c (Uncorrelated)} & \textbf{S4b (PANOPTES)} & \textbf{Dominant Pillar in S4b} \\
         \midrule
-        \multirow{3}{*}{\textbf{By Fault Class}} 
-        & \texttt{cpu-stress} ($n=11$) & $0/11$ ($0.0\%$, med $300.0\,\text{s}$) & $0/11$ ($0.0\%$, med $300.0\,\text{s}$) & $0/11$ ($0.0\%$, med $18.7\,\text{s}$) & $\mathbf{11/11}$ ($\mathbf{100.0\%}$, med $\mathbf{17.26\,\text{s}}$) & $\hat{A}_{12} = 1.000$ / $\delta = -1.000$ (Large) \\
-        & \texttt{pod-kill} ($n=9$) & $3/9$ ($33.3\%$, med $300.0\,\text{s}$) & $4/9$ ($44.4\%$, med $27.7\,\text{s}$) & $0/9$ ($0.0\%$, med $20.1\,\text{s}$) & $\mathbf{9/9}$ ($\mathbf{100.0\%}$, med $\mathbf{3.16\,\text{s}}$) & $\hat{A}_{12} = 0.852$ / $\delta = -0.704$ (Large) \\
-        & \texttt{network-delay} ($n=10$) & $3/10$ ($30.0\%$, med $300.0\,\text{s}$) & $3/10$ ($30.0\%$, med $300.0\,\text{s}$) & $0/10$ ($0.0\%$, med $17.8\,\text{s}$) & $\mathbf{5/10}$ ($\mathbf{50.0\%}$, med $\mathbf{37.70\,\text{s}}$) & $\hat{A}_{12} = 0.590$ / $\delta = -0.180$ (Small) \\
+        \texttt{cpu-stress} (42, $n=11$) & $0/11$ ($0.0\%$) & $8/11$ ($72.7\%$) & $3/11$ ($27.3\%$) & $10/11$ ($90.9\%$) & $\mathbf{11/11}$ ($\mathbf{100.0\%}$) & Prometheus CPU ($11/11$) \\
+        \texttt{pod-kill} (42, $n=9$) & $3/9$ ($33.3\%$) & $9/9$ ($100.0\%$) & $3/9$ ($33.3\%$) & $9/9$ ($100.0\%$) & $\mathbf{9/9}$ ($\mathbf{100.0\%}$) & Loki ($7/9$) / PromQL ($2/9$) \\
+        \texttt{network-delay} (42, $n=10$) & $3/10$ ($30.0\%$) & $3/10$ ($30.0\%$) & $6/10$ ($60.0\%$) & $7/10$ ($70.0\%$) & $\mathbf{5/10}$ ($\mathbf{50.0\%}$) & Tempo \texttt{self-time} ($5/5$) \\
         \midrule
-        \multirow{4}{*}{\textbf{By Target Service}}
-        & \texttt{cart} ($n=8$) & $3/8$ ($37.5\%$) & $3/8$ ($37.5\%$) & $0/8$ ($0.0\%$) & $\mathbf{8/8}$ ($\mathbf{100.0\%}$) & Primary Modality: PromQL + Loki + Tempo \\
-        & \texttt{currency} ($n=7$) & $0/7$ ($0.0\%$) & $0/7$ ($0.0\%$) & $0/7$ ($0.0\%$) & $\mathbf{7/7}$ ($\mathbf{100.0\%}$) & Primary Modality: PromQL + Loki + Tempo \\
-        & \texttt{payment} ($n=7$) & $0/7$ ($0.0\%$) & $0/7$ ($0.0\%$) & $0/7$ ($0.0\%$) & $\mathbf{5/7}$ ($\mathbf{71.4\%}$) & Primary Modality: PromQL ($5/5$ CPU + Kill) \\
-        & \texttt{shipping} ($n=8$) & $3/8$ ($37.5\%$) & $4/8$ ($50.0\%$) & $0/8$ ($0.0\%$) & $\mathbf{5/8}$ ($\mathbf{62.5\%}$) & Primary Modality: PromQL + Loki ($5/5$ CPU + Kill) \\
+        \textbf{Global (42, $N=30$)} & $6/30$ ($20.0\%$) & $20/30$ ($66.7\%$) & $12/30$ ($40.0\%$) & $\mathbf{26/30}$ ($\mathbf{86.7\%}$) & $\mathbf{25/30}$ ($\mathbf{83.3\%}$) & $\hat{A}_{12}=0.803$ [$0.684, 0.916$] \\
         \midrule
-        \textbf{Global Aggregate} & \textbf{All Trials ($N=30$)} & $\mathbf{6/30}$ ($\mathbf{20.00\%}$) & $\mathbf{7/30}$ ($\mathbf{23.33\%}$) & $\mathbf{0/30}$ ($\mathbf{0.00\%}$) & $\mathbf{25/30}$ ($\mathbf{83.33\%}$) & $\mathbf{\hat{A}_{12} = 0.817}$ / $\mathbf{\delta = -0.633}$ (\textbf{Large}) \\
+        \texttt{cpu-stress} (43, $n=10$) & $2/10$ ($20.0\%$) & $6/10$ ($60.0\%$) & --- & --- & $\mathbf{9/10}$ ($\mathbf{90.0\%}$) & Prometheus ($8/9$) / Tempo ($1/9$) \\
+        \texttt{pod-kill} (43, $n=10$) & $4/10$ ($40.0\%$) & $10/10$ ($100.0\%$) & --- & --- & $\mathbf{10/10}$ ($\mathbf{100.0\%}$) & PromQL ($6/10$) / Loki ($4/10$) \\
+        \texttt{network-delay} (43, $n=10$) & $2/10$ ($20.0\%$) & $2/10$ ($20.0\%$) & --- & --- & $\mathbf{5/10}$ ($\mathbf{50.0\%}$) & Tempo \texttt{self-time} ($5/5$) \\
+        \midrule
+        \textbf{Global (43, $N=30$)} & $8/30$ ($26.7\%$) & $18/30$ ($60.0\%$) & --- & --- & $\mathbf{24/30}$ ($\mathbf{80.0\%}$) & $\hat{A}_{12}=0.772$ [$0.654, 0.881$] \\
         \bottomrule
     \end{tabular}}
-    \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author (2026) \par\medskip
+    \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author (2026). Note: Reported $\hat{A}_{12}$ values compare S4b vs.\ S3 Log-Only on effective time. Against \texttt{S3-Top}, S4b yields $\hat{A}_{12}=0.627$ [$0.537, 0.733$] on Seed~42 and $0.517$ [$0.404, 0.637$] on Seed~43; excluding \texttt{cpu-stress}, S4b vs.\ S3 Log-Only yields $\hat{A}_{12}=0.719$ [$0.564, 0.868$] (Seed~42) and $0.760$ [$0.610, 0.889$] (Seed~43). \par\medskip
 \end{table}

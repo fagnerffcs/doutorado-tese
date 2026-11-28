@@ -15,7 +15,7 @@ In cloud-native environments, the ephemeral nature of containers orchestrated by
   \label{fig:rca_observability_panorama}
 \end{figure}
 
-As depicted in Figure~\ref{fig:rca_observability_panorama}, bridging the gap between a high-cardinality cloud environment and deterministic diagnosis requires a unified observability stack that correlates metrics, distributed traces, and logs. This architecture allows an algorithmic RCA agent to replace human intuition by traversing the telemetry graph and mathematically isolating the origin of the anomaly, thus mitigating the cognitive fatigue and time pressure typically placed on Site Reliability Engineers (SREs).
+As depicted in Figure~\ref{fig:rca_observability_panorama}, bridging the gap between a high-cardinality cloud environment and deterministic diagnosis requires a unified observability stack that correlates metrics, distributed traces, and logs. This architecture allows an algorithmic RCA agent to replace human intuition by traversing the telemetry graph and programmatically isolating the origin of the anomaly, thus mitigating the cognitive fatigue and time pressure typically placed on Site Reliability Engineers (SREs).
 
 \subsection{Evaluation of Modern RCA Approaches}
 
@@ -31,7 +31,7 @@ The increasing complexity of microservice ecosystems has driven the evolution of
     \item \textbf{Large Language Models (LLMs) and Agents:} Recent frameworks utilize LLMs to parse unstructured logs, trace spans, and generate diagnostic reasoning \cite{yao_2024, tang_2025, zhang_2026}. \textit{Strengths:} They excel at cross-modal semantic understanding, dramatically reducing the need for manual feature engineering \cite{zhang_2026}. \textit{Weaknesses:} LLMs suffer from limited exploration diversity, vulnerability to hallucinations, and heavy reliance on large-scale models that result in slow inference times, making them difficult to apply for sub-second, real-time remediation \cite{yao_2024, zhang_2026}.
 \end{itemize}
 
-Given the high dynamicity, scale, and multi-modal nature of Kubernetes environments, a hybrid approach that integrates Causal Inference with Reinforcement Learning has proven to be the most adequate \cite{barata_2026, wang_2024}. It overcomes the static limitations of pure graph methods and the slow inference of LLMs while maintaining mathematical determinism.
+Given the high dynamicity, scale, and multi-modal nature of Kubernetes environments, hybrid approaches combining causal graphs with machine learning or reinforcement learning have gained prominence in the literature \cite{barata_2026, wang_2024}. However, because ML/RL pipelines introduce stochastic training and exploration variance, controlled architectural benchmarks benefit from transparent, rule-based diagnostic agents.
 
 \subsection{The MRCA Framework: Metric-Level Root Cause Analysis}
 
@@ -41,16 +41,16 @@ However, in the context of this thesis—where the core objective is to evaluate
 
 Therefore, following the experimental design principles of \citeonline{wohlin_2012} and \citeonline{basili_1986}, we adopt a methodological decoupling strategy. We utilize the structural and semantic correlation principles of MRCA (such as multi-modal feature mapping and call-graph traversal) as our conceptual foundation, but we replace the complex ML model with an emulated, deterministic heuristic-based automated operator (Heuristic-Based Automated Operator) \cite{barata_2026}. 
 
-This heuristic agent is designed to execute deterministic, rule-based traversal loops over the raw telemetry interfaces. By keeping the diagnostic logic simple and identical across the experimental scenarios, we guarantee that the measured differences in Mean Time to Diagnose ($MTTDiag$) and Accuracy ($Acc$) are strictly a function of the underlying telemetry architecture's data organization (e.g., indexed TraceQL API queries in PANOPTES versus unindexed remote log-scraping in Vanilla), rather than the intelligence of a machine learning algorithm.
+This heuristic agent is designed to execute rule-based traversal loops over the telemetry interfaces native to each experimental regime under identical polling cadences and timeout ceilings. By fixing the polling protocol and using transparent heuristics rather than opaque ML models, differences in Mean Time to Diagnose ($MTTDiag$) and Accuracy ($Acc$) reflect the diagnostic information exposed by each telemetry architecture (e.g., PromQL, LogQL, and Tempo self-time spans in PANOPTES versus native \texttt{kubectl} inspection in Vanilla), rather than the training quality of a machine learning model.
 
-For completeness, the three original phases proposed in the conceptual MRCA framework \cite{wang_2024} are described below, showing how our deterministic heuristic agent maps to these phases while remaining mathematically decoupled:
+For completeness, the three original phases proposed in the conceptual MRCA framework \cite{wang_2024} are mapped below to our rule-based diagnostic agent:
 
 \begin{enumerate}
-    \item \textbf{Multi-modal Data Feature Extraction:} MRCA integrates traces, logs, and metrics to capture a comprehensive view of the system \cite{wang_2024}. In our work, this multi-modal extraction is operationalized natively by the PANOPTES telemetry pipeline (OpenTelemetry, Prometheus, Loki, Tempo), eliminating the custom extraction bottleneck.
+    \item \textbf{Multi-modal Data Feature Extraction:} MRCA integrates traces, logs, and metrics to capture a comprehensive view of the system \cite{wang_2024}. In our work, this multi-modal extraction is operationalized natively by the PANOPTES telemetry pipeline (OpenTelemetry, Prometheus, Loki, Tempo), eliminating custom extraction glue.
 
-    \item \textbf{Anomaly Detection:} While MRCA uses a VAE trained on normal time-series data \cite{wang_2024}, our emulated agent utilizes deterministic thresholds (e.g., $p95$ latency $\ge 1500\,\text{ms}$ or explicit container exit codes), which are standard in industrial SRE practices \cite{beyer_2016}, ensuring strict consistency across trials.
+    \item \textbf{Anomaly Detection:} While MRCA uses a VAE trained on normal time-series data \cite{wang_2024}, our emulated agent utilizes explicit operational thresholds (e.g., per-span latency or exclusive self-time $\ge 1500\,\text{ms}$, sustained cgroup CPU delta $\ge 120\,\text{mCPU}$, pod restart/start-time counters, and critical log patterns), which are auditable and reproducible across trials (\textbf{ADR-0007}).
 
-    \item \textbf{Root Cause Localization:} Rather than executing computationally intensive Q-learning on a causal graph \cite{wang_2024}, our agent traverses the call graph by programmatically evaluating exclusive span self-time decomposition ($T_{\text{self}} = T_{\text{span}} - \sum T_{\text{children}}$) \cite{sigelman_2010}, L4/L7 peer attribution, and corresponding container logs at the exact failure timestamps, simulating a highly systematic SRE workflow.
+    \item \textbf{Root Cause Localization:} Rather than executing Q-learning on a causal graph \cite{wang_2024}, our agent evaluates exclusive span self-time decomposition ($T_{\text{self}} = T_{\text{span}} - \sum T_{\text{children}}$) \cite{sigelman_2010}, L4/L7 peer attribution, cgroup CPU saturation, and container termination logs after $T_0$, emulating a systematic SRE workflow.
 \end{enumerate}
 
-By dynamically traversing these linkages via deterministic heuristics, this evaluation protocol provides a mathematically sound, reproducible benchmark of the telemetry architecture's efficiency, in complete alignment with experimental software engineering guidelines \cite{wohlin_2012, sjoberg_2007}.
+By operationalizing these diagnostic rules explicitly (Appendix~\ref{app:python-scripts}), this evaluation protocol provides a reproducible benchmark of the telemetry architecture's diagnostic capabilities, in alignment with experimental software engineering guidelines \cite{wohlin_2012, sjoberg_2007}.

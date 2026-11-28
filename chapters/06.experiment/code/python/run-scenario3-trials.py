@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import argparse
 import csv
 from datetime import datetime, timezone
 import json
@@ -239,13 +240,19 @@ def run_vanilla_rca_agent(t0, t0_iso):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Scenario 3: Vanilla Baseline RCA")
+    parser.add_argument("--seed", type=int, default=RANDOM_SEED, help="Factorial block schedule seed (default: 42)")
+    args = parser.parse_args()
+    seed = args.seed
+    results_file = RESULTS_FILE if seed == RANDOM_SEED else f"scenario3_diagnostic_trials_seed{seed}.csv"
+
     print("======================================================================", flush=True)
-    print("  EXPERIMENT SCENARIO 3: VANILLA BASELINE + DETERMINISTIC RCA", flush=True)
+    print(f"  EXPERIMENT SCENARIO 3: VANILLA BASELINE + DETERMINISTIC RCA (SEED={seed})", flush=True)
     print("======================================================================", flush=True)
 
-    trial_schedule = build_balanced_trial_schedule(NUM_TRIALS, seed=RANDOM_SEED)
+    trial_schedule = build_balanced_trial_schedule(NUM_TRIALS, seed=seed)
 
-    with open(RESULTS_FILE, mode="w", newline="") as f:
+    with open(results_file, mode="w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow([
             "trial_id", "scenario", "chaos_type", "ground_truth",

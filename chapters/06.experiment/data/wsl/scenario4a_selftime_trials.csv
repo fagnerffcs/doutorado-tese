@@ -1,0 +1,31 @@
+trial_id,scenario,chaos_type,ground_truth,diagnosed_target,t0_epoch,mttdiag_seconds,accuracy,censored,detection_modality,evidence_id,evidence_summary
+1,Scenario_4a_Prime_SelfTime,cpu-stress,cart,cart,1795803219.022,60.53,1,False,TEMPO_SELF_TIME,trace:4dda0d475a38d129b2762fe75a05480d/span:8/qLDCgSYjA=,l4_client_wait_self_time isolated cart self_time=2586.5ms
+2,Scenario_4a_Prime_SelfTime,pod-kill,currency,cart,1795803308.072,82.07,0,False,TEMPO_SELF_TIME,trace:271c1084836bb3ba8f68982f7b9ef186/span:jGxrcWsYpn0=,direct_self_time isolated cart self_time=2080.3ms
+3,Scenario_4a_Prime_SelfTime,network-delay,cart,cart,1795803418.194,39.74,1,False,TEMPO_SELF_TIME,trace:70f3a60baae010e261b22a684441b32a/span:w1jJupFA7/c=,l4_client_wait_self_time isolated cart self_time=2019.7ms
+4,Scenario_4a_Prime_SelfTime,cpu-stress,shipping,inconclusive,1795803486.987,300.0,0,True,NONE_TIMEOUT,,
+5,Scenario_4a_Prime_SelfTime,network-delay,currency,currency,1795803818.932,38.52,1,False,TEMPO_SELF_TIME,trace:d483e5f898c79d82d95577274c222d82/span:P4IGG7Q7eqA=,l4_client_wait_self_time isolated currency self_time=2086.7ms
+6,Scenario_4a_Prime_SelfTime,network-delay,cart,cart,1795803889.827,39.71,1,False,TEMPO_SELF_TIME,trace:78c071c735f13ba0d667da435bec447/span:HGp9UM3uPYw=,l4_client_wait_self_time isolated cart self_time=2103.1ms
+7,Scenario_4a_Prime_SelfTime,pod-kill,currency,cart,1795803961.463,78.07,0,False,TEMPO_SELF_TIME,trace:957040db418a5f377c3efeb6433a5320/span:lzUI+G2jgyg=,l4_client_wait_self_time isolated cart self_time=3994.5ms
+8,Scenario_4a_Prime_SelfTime,pod-kill,shipping,cart,1795804070.708,34.52,0,False,TEMPO_SELF_TIME,trace:a69f8c719d8a936295b67e01152477c1/span:K8caBc/aJQ0=,l4_client_wait_self_time isolated cart self_time=6593.0ms
+9,Scenario_4a_Prime_SelfTime,cpu-stress,shipping,cart,1795804136.773,31.58,0,False,TEMPO_SELF_TIME,trace:7c16f9de2a239d603b96cedcb37c3904/span:VQGn77UNrRA=,direct_self_time isolated cart self_time=1991.2ms
+10,Scenario_4a_Prime_SelfTime,pod-kill,shipping,inconclusive,1795804202.389,300.0,0,True,NONE_TIMEOUT,,
+11,Scenario_4a_Prime_SelfTime,network-delay,payment,cart,1795804545.582,265.25,0,False,TEMPO_SELF_TIME,trace:5560385aa43f11329ab6d3b5d0ec04da/span:8hzPG00IaEQ=,l4_client_wait_self_time isolated cart self_time=8998.9ms
+12,Scenario_4a_Prime_SelfTime,network-delay,shipping,inconclusive,1795804839.766,300.0,0,True,NONE_TIMEOUT,,
+13,Scenario_4a_Prime_SelfTime,cpu-stress,cart,inconclusive,1795805172.21,300.0,0,True,NONE_TIMEOUT,,
+14,Scenario_4a_Prime_SelfTime,network-delay,currency,currency,1795805507.033,37.8,1,False,TEMPO_SELF_TIME,trace:dcf0a8186bbe24cc98dec7a9b93c6459/span:Nfh3O0bSwJU=,l4_client_wait_self_time isolated currency self_time=2010.2ms
+15,Scenario_4a_Prime_SelfTime,pod-kill,payment,inconclusive,1795805579.605,300.0,0,True,NONE_TIMEOUT,,
+16,Scenario_4a_Prime_SelfTime,cpu-stress,currency,inconclusive,1795805923.465,300.0,0,True,NONE_TIMEOUT,,
+17,Scenario_4a_Prime_SelfTime,network-delay,payment,inconclusive,1795806274.557,300.0,0,True,NONE_TIMEOUT,,
+18,Scenario_4a_Prime_SelfTime,network-delay,shipping,inconclusive,1795806609.785,300.0,0,True,NONE_TIMEOUT,,
+19,Scenario_4a_Prime_SelfTime,pod-kill,cart,cart,1795806946.477,33.05,1,False,TEMPO_TRACE_ERROR,trace:1fdd4350196539d88ce6888d76617512/span:b+Kmuw4CQvA=,client_rpc_error_to_peer on frontend (grpc.oteldemo.CartService/GetCart) self=0.6ms
+20,Scenario_4a_Prime_SelfTime,pod-kill,payment,currency,1795807007.389,35.54,0,False,TEMPO_SELF_TIME,trace:952a7e45ea69ee289ac31a9aad666ac2/span:6t8h5XeOJjE=,l4_client_wait_self_time isolated currency self_time=4112.8ms
+21,Scenario_4a_Prime_SelfTime,cpu-stress,payment,currency,1795807073.275,61.76,0,False,TEMPO_SELF_TIME,trace:cc66c7145c8bb9a34930cc5b73f72fa1/span:Sn8ut/ficJQ=,l4_client_wait_self_time isolated currency self_time=3502.2ms
+22,Scenario_4a_Prime_SelfTime,cpu-stress,currency,shipping,1795807160.158,35.19,0,False,TEMPO_SELF_TIME,trace:b5a8afb9239a38878d16bbdd5611c042/span:vBQByHPpQXM=,l4_client_wait_self_time isolated shipping self_time=4313.8ms
+23,Scenario_4a_Prime_SelfTime,cpu-stress,shipping,shipping,1795807225.884,42.07,1,False,TEMPO_SELF_TIME,trace:d5e67707ad4eebf8bb945527a8e93758/span:5A98heosGIM=,l4_client_wait_self_time isolated shipping self_time=6632.3ms
+24,Scenario_4a_Prime_SelfTime,pod-kill,cart,cart,1795807297.787,22.65,1,False,TEMPO_TRACE_ERROR,trace:e5186dc32f875fe4aa0a58b0d2a1aa65/span:jjqur/9A5P8=,client_rpc_error_to_peer on frontend (grpc.oteldemo.CartService/AddItem) self=0.8ms
+25,Scenario_4a_Prime_SelfTime,pod-kill,cart,cart,1795807350.477,19.57,1,False,TEMPO_TRACE_ERROR,trace:a66d8dcc78aab46282997a042adddf13/span:h7IJQZLQuGk=,client_rpc_error_to_peer on frontend (grpc.oteldemo.CartService/GetCart) self=1.0ms
+26,Scenario_4a_Prime_SelfTime,network-delay,shipping,shipping,1795807401.191,22.74,1,False,TEMPO_TRACE_ERROR,trace:cad4e0f42a1db3516f64883ea221e5d2/span:QUdj/qWtvsA=,service_error_span on shipping (POST /get-quote) self=98.7ms
+27,Scenario_4a_Prime_SelfTime,cpu-stress,payment,currency,1795807456.191,27.54,0,False,TEMPO_SELF_TIME,trace:d1813022a8035bb83ebcc4c8ace893cf/span:oBL9fZs09ww=,l4_client_wait_self_time isolated currency self_time=3099.0ms
+28,Scenario_4a_Prime_SelfTime,network-delay,cart,cart,1795807517.201,31.34,1,False,TEMPO_SELF_TIME,trace:ee5fa742d28e6f5353308b5b37e08acc/span:dwJvF9miqqQ=,l4_client_wait_self_time isolated cart self_time=2440.7ms
+29,Scenario_4a_Prime_SelfTime,cpu-stress,payment,currency,1795807584.686,42.85,0,False,TEMPO_SELF_TIME,trace:f2ee191327f19edb92c0d4770478438/span:IMgbUc7sHls=,l4_client_wait_self_time isolated currency self_time=6401.0ms
+30,Scenario_4a_Prime_SelfTime,cpu-stress,currency,currency,1795807660.186,39.55,1,False,TEMPO_SELF_TIME,trace:cc28989d6028b5e7efab2823b7813e91/span:I5mTqqYqRak=,l4_client_wait_self_time isolated currency self_time=4479.2ms

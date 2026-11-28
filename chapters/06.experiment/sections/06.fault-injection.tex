@@ -11,13 +11,13 @@ The first campaign simulates an abrupt container runtime crash or Out-Of-Memory 
 \input{chapters/06.experiment/code/chaos-pod-kill}
 
 \subsection{Network-Level Performance Degradation (NetworkChaos)}
-The second campaign introduces severe service-to-service performance degradation by injecting synthetic Linux kernel \texttt{tc-netem} delay into the target pod's network namespace. In accordance with Chaos Mesh v2.6.3 admission webhook validation rules (\textbf{ADR-0004}), when no secondary \texttt{target} block is specified, the perturbation direction is explicitly set to \texttt{to} (\texttt{direction: to}) with a $2000\,\text{ms}$ latency and $100\,\text{ms}$ jitter. This tests distributed trace self-time decomposition in Grafana Tempo and upper-percentile ($p95$) latency detection in Prometheus under cascading upstream timeouts. The manifest is codified in Listing~\ref{code:network-chaos}.
+The second campaign introduces severe service-to-service performance degradation by injecting synthetic Linux kernel \texttt{tc-netem} delay into the target pod's network namespace. In accordance with Chaos Mesh v2.6.3 admission webhook validation rules (\textbf{ADR-0004}), when no secondary \texttt{target} block is specified, the perturbation direction is explicitly set to \texttt{to} (\texttt{direction: to}) with a $2000\,\text{ms}$ latency and $100\,\text{ms}$ jitter. This tests distributed trace exclusive \texttt{self-time} decomposition and L4/L7 peer attribution in Grafana Tempo under cascading upstream waits. The manifest is codified in Listing~\ref{code:network-chaos}.
 
 \input{chapters/06.experiment/code/chaos-network-delay}
 
 \subsection{Resource Saturation (StressChaos)}
-The third campaign simulates compute starvation and noisy-neighbor CPU throttling by spawning \texttt{stress-ng} workers inside the target container's control group (\texttt{cgroup}), saturating 2 CPU workers at $100\%$ load for $180\,\text{s}$. This profile assesses how rapidly the diagnostic engines correlate cgroup CPU saturation in Prometheus with degraded span execution or container log anomalies. The manifest is shown in Listing~\ref{code:stress-chaos}.
+The third campaign simulates compute starvation and noisy-neighbor CPU throttling by spawning \texttt{stress-ng} workers inside the target container's control group (\texttt{cgroup}), saturating 2 CPU workers at $100\%$ load for $180\,\text{s}$. This profile assesses how rapidly the diagnostic engines detect cgroup CPU saturation via Prometheus PromQL rate queries (and \texttt{kubectl top pods} in Scenario~3-Top) even when HTTP status codes and container logs remain nominal. The manifest is shown in Listing~\ref{code:stress-chaos}.
 
 \input{chapters/06.experiment/code/chaos-cpu-stress}
 
-This declarative multi-profile approach ensures that the perturbation state is deterministic, reproducible, and mathematically identical across the Vanilla and PANOPTES scenarios.
+This declarative multi-profile approach ensures that the perturbation state is reproducible and identical across the Vanilla and PANOPTES scenarios.

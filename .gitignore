@@ -8,10 +8,20 @@
 *.toc
 *.fdb_latexmk
 *.synctex.gz
+*.idx
+*.ilg
+*.ind
+*.lof
+*.lol
+*.lot
 *.pdf
 *.nav
 *.snm
 presentation/output/*
+
+# --- Python ---
+__pycache__/
+*.pyc
 
 # --- VS Code ---
 .vscode/

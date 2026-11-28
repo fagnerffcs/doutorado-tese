@@ -1,22 +1,24 @@
 \begin{table}[htbp]
     \centering
-    \caption{Steady-state resource consumption comparison between Scenario~1 (Vanilla Baseline) and Scenario~2 (PANOPTES Stack) across $N=30$ independent observations ($16\,\text{s}$ sampling interval, \textbf{ADR-0003}).}
+    \caption{Steady-state resource consumption and three-perspective overhead across $k=5$ independent cluster deployments (30 samples at $16\,\text{s}$ per deployment, \textbf{ADR-0003}; 100\% un-sampled trace forwarding).}
     \label{tab:scenarios_1_2_comparison}
     \resizebox{\textwidth}{!}{%
-    \begin{tabular}{lcccccc}
+    \begin{tabular}{lcccc}
         \toprule
-        \textbf{Experimental Dimension} & \multicolumn{3}{c}{\textbf{CPU Utilization (mCPU)}} & \multicolumn{3}{c}{\textbf{Resident Memory --- RSS (MiB)}} \\
-        \cmidrule(lr){2-4} \cmidrule(lr){5-7}
-        & \textbf{Mean $\pm$ Std} & \textbf{Median} & \textbf{IQR} & \textbf{Mean $\pm$ Std} & \textbf{Median} & \textbf{IQR} \\
+        \textbf{Experimental Dimension / Overhead Metric} & \multicolumn{2}{c}{\textbf{CPU Utilization}} & \multicolumn{2}{c}{\textbf{Resident Memory --- RSS}} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        & \textbf{Mean $\pm$ SD ($k=5$)} & \textbf{Initial Run ($N=30$)} & \textbf{Mean $\pm$ SD ($k=5$)} & \textbf{Initial Run ($N=30$)} \\
         \midrule
-        \textbf{Scenario 1: Workload Baseline ($R_{\text{S1}}$)} & $749.90 \pm 66.54$ & $749.00$ & $62.25$ & $2{,}193.13 \pm 24.43$ & $2{,}194.50$ & $32.75$ \\
+        \textbf{Scenario 1: Vanilla Baseline ($R_{\text{S1}}$)} & $920.44 \pm 127.01\,\text{mCPU}$ & $749.90 \pm 66.54\,\text{mCPU}$ & $2{,}140.02 \pm 89.81\,\text{MiB}$ & $2{,}193.13 \pm 24.43\,\text{MiB}$ \\
+        \textbf{Scenario 2: Workload ($R_{\text{workload}}$)} & $1{,}757.34 \pm 745.45\,\text{mCPU}$ & $1{,}994.43 \pm 100.50\,\text{mCPU}$ & $2{,}380.46 \pm 130.65\,\text{MiB}$ & $2{,}518.17 \pm 20.74\,\text{MiB}$ \\
+        \textbf{Scenario 2: PANOPTES Stack ($R_{\text{PANOPTES}}$)} & $221.96 \pm 33.66\,\text{mCPU}$ & $189.47 \pm 43.51\,\text{mCPU}$ & $2{,}734.94 \pm 128.45\,\text{MiB}$ & $3{,}235.73 \pm 140.52\,\text{MiB}$ \\
+        \textbf{Scenario 2: Total Cluster ($R_{\text{S2}}$)} & $1{,}979.30 \pm 764.45\,\text{mCPU}$ & $2{,}183.90 \pm 114.70\,\text{mCPU}$ & $5{,}115.40 \pm 228.59\,\text{MiB}$ & $5{,}753.90 \pm 139.61\,\text{MiB}$ \\
         \midrule
-        \textbf{Scenario 2: Workload ($R_{\text{workload}}$)} & $1{,}994.43 \pm 100.50$ & $1{,}993.50$ & $90.50$ & $2{,}518.17 \pm 20.74$ & $2{,}516.50$ & $21.75$ \\
-        \textbf{Scenario 2: PANOPTES Stack ($R_{\text{PANOPTES}}$)} & $189.47 \pm 43.51$ & $173.00$ & $25.50$ & $3{,}235.73 \pm 140.52$ & $3{,}230.00$ & $239.25$ \\
-        \textbf{Scenario 2: Total Cluster ($R_{\text{S2}}$)} & $2{,}183.90 \pm 114.70$ & $2{,}188.00$ & $106.00$ & $5{,}753.90 \pm 139.61$ & $5{,}765.00$ & $233.75$ \\
-        \midrule
-        \textbf{Proportional PANOPTES Footprint} & \multicolumn{3}{c}{$9.51\% \pm 2.14\%$ of $R_{\text{workload}}^{\text{CPU}}$ ($8.83\%$ med., $p = 6.52 \times 10^{-9}$)} & \multicolumn{3}{c}{$26.33\% \pm 1.14\%$ of $12\,\text{GiB}$ Cluster Cap. ($p = 9.31 \times 10^{-10}$)} \\
+        \textbf{1. Stack $\div$ Baseline S1 ($R_{\text{PANOPTES}} / R_{\text{S1}}$)} & $24.20\% \pm 2.67\%$ & $25.27\%$ & $127.90\% \pm 6.42\%$ & $147.54\%$ \\
+        \textbf{2. Total S2 $-$ Total S1 (Operator Cost)} & $+1{,}058.86\,\text{mCPU}$ ($+115.61\%$) & $+1{,}434.00\,\text{mCPU}$ ($+191.23\%$) & $+2{,}975.39\,\text{MiB}$ ($+139.17\%$) & $+3{,}560.77\,\text{MiB}$ ($+162.36\%$) \\
+        \textbf{3. Stack $\div$ Workload S2 ($R_{\text{PANOPTES}} / R_{\text{workload}}$)} & $14.48\% \pm 5.99\%$ & $9.51\%$ & $114.95\% \pm 2.86\%$ & $128.50\%$ \\
+        \textbf{4. Stack $\div$ Worker RAM ($8\,\text{GiB}$ Data Plane)} & --- & --- & $33.39\% \pm 1.57\%$ & $39.50\%$ \\
         \bottomrule
     \end{tabular}}
-    \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author (2026) \par\medskip
+    \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author (2026), across $k=5$ independent cluster deployments and initial run ($N=30$). \par\medskip
 \end{table}

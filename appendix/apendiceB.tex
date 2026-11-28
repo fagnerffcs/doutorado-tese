@@ -3,7 +3,7 @@
 
 This appendix presents the Ansible playbooks developed to automate the deterministic deployment of the experimental environment, ensuring the reproducibility of the scenarios evaluated in this thesis.
 
-\section{Baseline Deployment Playbook (deploy-baseline.yml)}
+\section{Baseline Deployment Playbook (deploy-vanilla.yml)}
 \label{sec:playbook-baseline}
 
 The following code presents the automated tasks for instantiating the target application (\textit{Astronomy Shop}) and the fault injection tool (\textit{Chaos Mesh}) in the vanilla Kubernetes cluster (Scenario 1). The injection of the \texttt{KUBECONFIG} environment variable was stipulated to ensure the correct authentication of the Helm package manager with the K3s API.
@@ -17,12 +17,10 @@ Building upon the baseline, the following playbook defines the Infrastructure as
 
 \lstinputlisting[language=bash, caption={Ansible playbook for the automated deployment of the PANOPTES Observability Scenario.}, label={lst:deploy-panoptes}]{chapters/06.experiment/code/infra/ansible/deploy-panoptes.yml}
 
-\section{PANOPTES-Collector Configuration}
+\section{PANOPTES-Collector Reference Template}
 \label{sec:panoptes-collector-conf}
 
-The \textit{panoptes-collector.yml} file defines the OpenTelemetry Collector configuration, which serves as the core telemetry processing hub for the PANOPTES architecture. Conceptually, this file instantiates the \textit{Principle of Unified State Representation} (CP2), as it defines the pipeline through which heterogeneous telemetry signals---traces, metrics, and logs---are normalized into a standardized OTLP (OpenTelemetry Protocol) format.
-
-This configuration specifies the receivers, processors (e.g., batching for resource efficiency), and exporters (e.g., Tempo for traces and Prometheus for metrics). By acting as the central controller in our feedback-loop model, this artifact ensures that the telemetry pipeline remains stable under load, fulfilling the requirements set by the \textit{Heuristic of Adaptive Feedback} (ConH3).
+The standalone \textit{panoptes-collector.yml} template (\texttt{v1beta1}) illustrates the extended OpenTelemetry Collector pipeline supporting both traces (to Tempo) and Prometheus metrics (\texttt{:8889}). During automated provisioning, \texttt{deploy-panoptes.yml} applies the streamlined inline \texttt{v1alpha1} manifest routing 100\% un-sampled OTLP traces through the \texttt{batch} processor to Grafana Tempo, while Prometheus scrapes node and kubelet metrics directly via \texttt{kube-prometheus-stack}.
 
 \lstinputlisting[language=bash, caption={PANOPTES OpenTelemetry Collector configuration.}, label={lst:panoptes-collector}]{chapters/06.experiment/code/infra/k8s/panoptes-collector.yml}
 
