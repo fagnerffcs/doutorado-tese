@@ -1,7 +1,7 @@
 \subsection{Automated Orchestration Lifecycle}
 \label{subsec:automated-orchestration-lifecycle}
 
-To ensure experimental replicability and eliminate operator fatigue and clock desynchronization, the complete lifecycle across all experimental groups is governed by out-of-band Python and Bash automation scripts (\texttt{run-scenario1-baseline.py}, \texttt{run-scenario2-overhead.py}, \texttt{run-overhead-replications.sh}, \texttt{run-scenario3-trials.py}, \texttt{run-scenario3-stratified-trials.py}, \texttt{run-scenario3-kubectl-top-trials.py}, \texttt{run-scenario4-trials.py}, \texttt{run-scenario4a-selftime-trials.py}, \texttt{run-scenario4c-uncorrelated-trials.py}, and \texttt{run-scenario4-optimized-trials.py}), with built-in HTTP readiness health checks prior to every trial.
+To ensure experimental replicability and eliminate operator fatigue and clock desynchronization, the complete lifecycle across all experimental groups is governed by out-of-band Python and Bash automation scripts (indexed in Appendix~\ref{app:python-scripts}, covering resource profiling in Scenarios~1--2, the $k=5$ overhead replication harness, and all diagnostic engines across Scenarios~3, 3-Retest, 3-Top, 4a, 4a$'$, 4c, and~4b), with built-in HTTP readiness health checks prior to every trial.
 
 The fault-diagnosis orchestration pipeline executes a deterministic state machine for each trial $i \in \{1, \dots, 30\}$:
 \begin{enumerate}

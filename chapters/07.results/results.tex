@@ -1,9 +1,9 @@
 \chapter{Results and Discussion}
 \label{chap:results-and-discussion}
 
-This chapter presents the empirical findings obtained from the $2 \times 2$ factorial experimental design. The evaluation is structured across two core dimensions: steady-state resource overhead (Scenarios~1 and 2) and fault-diagnostic performance under injected degradation (Scenarios~3 and the dual-phase Scenario 4a and 4b). 
+This chapter presents the empirical findings obtained from our $2 \times 2$ factorial base extended with fair native baselines, architectural ablations, out-of-sample validation, and multi-deployment overhead replications. The evaluation is structured across two core dimensions: steady-state resource overhead (Scenarios~1 and~2 across $k=5$ independent deployments plus the initial run) and fault-diagnostic performance under injected degradation (Scenarios~3, 3-Retest, 3-Top, and~4a--4c across \texttt{SEED=42} and \texttt{SEED=43}).
 
-To ensure strict scientific replicability, eliminate human operator bias, and mitigate environmental desynchronization (such as clock drift), the entire data collection process was governed by deterministic out-of-band orchestration scripts implemented in Python.
+To ensure scientific replicability, eliminate human operator bias, and mitigate environmental desynchronization (such as clock drift), the entire data collection process was governed by automated out-of-band orchestration scripts implemented in Python and Bash.
 
 \input{chapters/07.results/sections/01.data-collection}
 \input{chapters/07.results/sections/02.overhead-evaluation}

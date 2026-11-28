@@ -6,7 +6,7 @@ To evaluate the conceptual blueprint presented in Section~\ref{sec:panoptes-arch
 \subsection{Signal Generation, Collection, and Trace Sampling}
 Telemetry ingestion is decoupled across specialized collectors rather than a single monolithic agent:
 \begin{itemize}
-    \item \textbf{Application Traces (OpenTelemetry Collector):} Deployed via \texttt{open-telemetry/opentelemetry-operator} as the \texttt{panoptes-collector} Custom Resource (\texttt{otel/opentelemetry-collector-k8s}). It exposes OTLP gRPC (\texttt{:4317}) and HTTP (\texttt{:4318}) endpoints, intercepts default \texttt{otel-demo} collector DNS traffic via an \texttt{ExternalName} service, and forwards spans using only the \texttt{batch} processor---preserving \textbf{100\% un-sampled trace forwarding} (no head-based or tail-based sampling drops) to Grafana Tempo.
+    \item \textbf{Application Traces (OpenTelemetry Collector):} Deployed via the \texttt{open-telemetry/\allowbreak opentelemetry-operator} chart as the \texttt{panoptes-collector} Custom Resource (\texttt{otel/\allowbreak opentelemetry-collector-k8s}). It exposes OTLP gRPC (\texttt{:4317}) and HTTP (\texttt{:4318}) endpoints, intercepts default \texttt{otel-demo} collector DNS traffic via an \texttt{ExternalName} service, and forwards spans using only the \texttt{batch} processor---preserving \textbf{100\% un-sampled trace forwarding} (no head-based or tail-based sampling drops) to Grafana Tempo.
     \item \textbf{Container Logs (Promtail):} Deployed as a DaemonSet (\texttt{grafana/promtail}) on worker nodes to tail container stdout/stderr streams from \texttt{/var/log/pods} and push them to Loki (\texttt{http://loki:3100/loki/api/v1/push}).
     \item \textbf{Host and Kubernetes Metrics (Prometheus Stack):} \texttt{prometheus-node-exporter} (with host root filesystem mount disabled and container runtime mount-points excluded) and \texttt{kube-state-metrics} ($50\,\text{mCPU}$ / $128\,\text{MiB}$ requests) expose node-level cgroup and Kubernetes object state metrics.
     \item \textbf{eBPF Network Telemetry (Grafana Beyla):} Deployed via \texttt{grafana/beyla} in \texttt{deploy-panoptes.yml} targeting \texttt{otel-demo} ($10\,\text{s}$ interval, exporting to \texttt{panoptes-collector:4318}). Its runtime footprint is included in the $k=5$ overhead replications, although the Scenario~4b RCA engine does not yet consume Beyla signals (reserved for future sub-second latency work).
@@ -30,18 +30,18 @@ Grafana (bundled in \texttt{kube-prometheus-stack}, exposed via \texttt{NodePort
 \caption{PANOPTES Component Specifications, Helm Charts, and Cluster Node Placement}
 \label{tab:panoptes-components}
 \scriptsize
-\renewcommand{\arraystretch}{1.05}
-\begin{tabularx}{\textwidth}{|l|l|l|X|}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash}p{3.9cm}|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}X|}
 \hline
 \textbf{Component} & \textbf{Helm Chart / Version} & \textbf{Workload Mode} & \textbf{Node Placement \& Key Configuration} \\ \hline
-Prometheus \& Grafana & \texttt{kube-prometheus-stack-92.10.1} (\texttt{v0.94.1}) & StatefulSet / Deployment & \texttt{agent-1} (Prometheus, Grafana, Alertmanager), \texttt{agent-0} (Operator, \texttt{kube-state-metrics}); $15\,\text{s}$ scrape, remote-write, \texttt{NodePort 32000}. \\ \hline
+Prometheus \& Grafana & \texttt{kube-prometheus-stack-\allowbreak 92.10.1} (\texttt{v0.94.1}) & StatefulSet / Deployment & \texttt{agent-1} (Prometheus, Grafana, Alertmanager), \texttt{agent-0} (Operator, \texttt{kube-state-metrics}); $15\,\text{s}$ scrape, remote-write, \texttt{NodePort 32000}. \\ \hline
 Node Exporter & Bundled in \texttt{kube-prometheus-stack} & DaemonSet & \texttt{server-0}, \texttt{agent-0}, \texttt{agent-1}; cgroup/runtime mounts filtered. \\ \hline
 Loki & \texttt{grafana/loki-7.3.0} (\texttt{3.6.12}) & StatefulSet (\texttt{SingleBinary}) & \texttt{agent-0}; local filesystem storage, caches disabled. \\ \hline
 Promtail & \texttt{grafana/promtail-6.17.1} (\texttt{3.5.1}) & DaemonSet & \texttt{server-0}, \texttt{agent-0}, \texttt{agent-1}; pushes \texttt{/var/log/pods} to Loki. \\ \hline
 Tempo & \texttt{grafana/tempo-1.24.4} (\texttt{2.9.0}) & StatefulSet & \texttt{agent-0}; $10\,\text{GiB}$ \texttt{local-path} PVC, \texttt{metricsGenerator} active. \\ \hline
-OTel Collector & \texttt{opentelemetry-operator-0.126.1} (\texttt{0.161.0}) & Deployment (\texttt{panoptes-collector}) & Operator on \texttt{agent-0}, collector on \texttt{agent-1}; 100\% un-sampled OTLP forwarding (\texttt{batch} only). \\ \hline
+OTel Collector & \texttt{opentelemetry-operator-\allowbreak 0.126.1} (\texttt{0.161.0}) & Deployment (\texttt{panoptes-\allowbreak collector}) & Operator on \texttt{agent-0}, collector on \texttt{agent-1}; 100\% un-sampled OTLP forwarding (\texttt{batch} only). \\ \hline
 Grafana Beyla & \texttt{grafana/beyla} & DaemonSet & Workers (\texttt{agent-0/1}); eBPF discovery on \texttt{otel-demo}, $10\,\text{s}$ interval. \\ \hline
-Chaos Mesh & \texttt{chaos-mesh/chaos-mesh-2.6.3} (\texttt{2.6.3}) & Deployment + DaemonSet & Controller \& \texttt{chaos-daemon} on workers (\texttt{containerd}). \\ \hline
+Chaos Mesh & \texttt{chaos-mesh/chaos-mesh-\allowbreak 2.6.3} (\texttt{2.6.3}) & Deployment + DaemonSet & Controller \& \texttt{chaos-daemon} on workers (\texttt{containerd}). \\ \hline
 \end{tabularx}
 \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author, derived from \texttt{deploy-panoptes.yml} (Appendix~\ref{appendix:b}). \par\medskip
 \end{table}
