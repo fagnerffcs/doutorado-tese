@@ -1,0 +1,10 @@
+block_id,description,profile,gcp_env_label,planned_builds,planned_hours,planned_usd_freetier,planned_usd_no_freetier,actual_builds,actual_hours,actual_usd,variance_usd,variance_pct,notes
+B1,Overhead k=5 (5x S1 + 5x S2 - ADR-0003),A,b1-overhead-k5,10,4.60,3.02,3.48,,,,,,Includes ~5 GiB/build Cloud NAT pull estimate
+B2,Baselines Vanilla (S3 Log-Only + S3-Top Seeds 42 & 43),A,b2-vanilla,1,5.80,1.20,1.78,,,,,,Assumes conservative 2.15h per S3 Log-Only seed
+B3,PANOPTES 4b + Ablations 4a' & 4c (Seeds 42 & 43),A,b3-panoptes-4b,1,3.40,0.87,1.21,,,,,,Single cluster shared across 4b/4a'/4c
+B4,Trace-Sampling Pareto Curve (head_10pct + tail_latency_error),A,b4-sampling,0,3.00,0.56,0.86,,,,,,Reuses B3 cluster via OTel Collector rollout
+B5,Dedicated Observability Pool + Unpruned Astronomy Shop,B,b5-dedicated,1,2.50,1.21,1.46,,,,,,2x e2-standard-4 + 1x e2-standard-2
+B6,GKE Dataplane V2 (Cilium eBPF) + Active Beyla,A,b6-cilium-ebpf,1,2.00,0.61,0.81,,,,,,enable_dataplane_v2=true
+B7,Compound Multi-Fault Trials (CP1 vs 4c),A,b7-compound,1,2.00,0.61,0.81,,,,,,Simultaneous 2-tier faults
+B8,Debug / Dry-Runs / Retries (+30% Engineering Buffer),A/B,b8-debug,4,7.00,2.42,3.12,,,,,,30% contingency margin
+TOTAL,Full Phase 2 Campaign Budget (us-central1),A/B,all-panoptes,19,30.30,10.50,13.53,,,,,,Fill actuals from GCP Billing Reports grouped by label environment
