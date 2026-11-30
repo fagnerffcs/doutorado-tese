@@ -7,9 +7,11 @@
     KUBECONFIG: "{{ lookup('env', 'HOME') }}/.kube/config"
   vars:
     kubeconfig_path: "{{ lookup('env', 'HOME') }}/.kube/config"
+    k8s_substrate: "k3d"
     app_namespace: "otel-demo"
     chaos_namespace: "chaos-mesh"
     monitoring_namespace: "monitoring"
+    chaos_mesh_socket_path: "/run/k3s/containerd/containerd.sock"
 
   tasks:
     - name: Assert PANOPTES monitoring namespace is absent (Anti-Affinity / Clean Slate)
@@ -71,7 +73,7 @@
         values:
           chaosDaemon:
             runtime: containerd
-            socketPath: /run/k3s/containerd/containerd.sock
+            socketPath: "{{ chaos_mesh_socket_path }}"
           webhook:
             CRDs:
               install: true

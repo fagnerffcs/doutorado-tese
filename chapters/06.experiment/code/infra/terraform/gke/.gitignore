@@ -1,0 +1,15 @@
+# Terraform local working directory and state files
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfplan
+
+# Local credentials/variables containing project IDs or workstation IPs
+terraform.tfvars
+*.auto.tfvars
+
+# Auto-generated Ansible runtime bridge
+generated/

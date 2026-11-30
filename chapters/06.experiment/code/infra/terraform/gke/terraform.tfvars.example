@@ -1,0 +1,56 @@
+# ==============================================================================
+# PANOPTES — GKE External Validity Testbed (Phase 2)
+# Copy this file to terraform.tfvars and set project_id + your workstation IP.
+# ==============================================================================
+
+project_id   = "seu-gcp-project-id"
+region       = "us-central1"
+zone         = "us-central1-a"
+cluster_name = "panoptes-gke-cluster"
+environment  = "experiment"
+
+# Restrict Kubernetes API access to your workstation IP (find via: curl -s ifconfig.me)
+master_authorized_cidr_blocks = [
+  {
+    cidr_block   = "203.0.113.10/32"
+    display_name = "researcher-workstation"
+  }
+]
+
+# Keep GCP's built-in Logging/Monitoring/GMP disabled so cloud agents do not
+# contaminate PANOPTES H1,3 CPU/RAM overhead measurements.
+disable_gcp_managed_observability = true
+
+# UBUNTU_CONTAINERD is strongly recommended for Chaos Mesh (tc-netem/stress-ng)
+# and Grafana Beyla eBPF telemetry.
+node_image_type = "UBUNTU_CONTAINERD"
+
+# Keep false during controlled benchmark/chaos trials (set true only for cheap dry-runs).
+use_spot_vms        = false
+deletion_protection = false
+
+# ==============================================================================
+# EXPERIMENTAL PROFILES (Choose one configuration below)
+# ==============================================================================
+
+# --- Profile A (Default): K3d-Parity Co-Located (2 workers, standard VPC-native CNI) ---
+workload_node_count                 = 2
+workload_machine_type               = "e2-standard-2" # 2 vCPU, 8 GiB RAM per node
+workload_disk_size_gb               = 50
+workload_disk_type                  = "pd-balanced"
+enable_dedicated_observability_pool = false
+enable_dataplane_v2                 = false
+trace_sampling_policy               = "none"
+
+# --- Profile B: Dedicated Observability Pool + Full Unpruned Astronomy Shop (ADR-0005 fix) ---
+# workload_node_count                 = 2
+# workload_machine_type               = "e2-standard-4" # 4 vCPU, 16 GiB RAM per node
+# enable_dedicated_observability_pool = true
+# observability_node_count            = 1
+# observability_machine_type          = "e2-standard-2" # Dedicated ~8 GiB node for Prom/Loki/Tempo
+# taint_observability_pool            = true
+# trace_sampling_policy               = "head_10pct"    # Options: none | head_10pct | tail_latency_error
+
+# --- Profile C: GKE Dataplane V2 (Cilium eBPF CNI) + Active eBPF Campaign ---
+# enable_dataplane_v2                 = true
+# trace_sampling_policy               = "tail_latency_error"

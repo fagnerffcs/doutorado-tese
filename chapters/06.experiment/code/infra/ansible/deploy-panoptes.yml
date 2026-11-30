@@ -3,9 +3,21 @@
   hosts: localhost
   connection: local
   vars:
+    k8s_substrate: "k3d"
     monitoring_namespace: "monitoring"
     app_namespace: "otel-demo"
     chaos_namespace: "chaos-mesh"
+    chaos_mesh_socket_path: "/run/k3s/containerd/containerd.sock"
+    tempo_storage_class: "local-path"
+    grafana_service_type: "NodePort"
+    grafana_node_port: 32000
+    dedicated_observability_pool: false
+    observability_node_selector: {}
+    observability_toleration_enabled: false
+    observability_tolerations: "{{ [{'key': 'panoptes.io/role', 'operator': 'Equal', 'value': 'observability', 'effect': 'NoSchedule'}] if (dedicated_observability_pool | bool and observability_toleration_enabled | bool) else [] }}"
+    trace_sampling_policy: "none"
+    otel_collector_contrib_image: "otel/opentelemetry-collector-contrib:0.114.0"
+    strip_monitoring_probes: true
 
   tasks:
     - name: Ensure required namespaces exist
@@ -68,8 +80,23 @@
                     enabled: true
                     label: grafana_dashboard
                 service:
-                  type: NodePort
-                  nodePort: 32000
+                  type: {{ grafana_service_type }}
+                {%- if grafana_service_type == 'NodePort' %}
+                  nodePort: {{ grafana_node_port }}
+                {%- endif %}
+                {%- if dedicated_observability_pool | bool and observability_node_selector | length > 0 %}
+                nodeSelector:
+                {%- for k, v in observability_node_selector.items() %}
+                  {{ k }}: "{{ v }}"
+                {%- endfor %}
+                {%- endif %}
+                {%- if observability_tolerations | length > 0 %}
+                tolerations:
+                  - key: "panoptes.io/role"
+                    operator: "Equal"
+                    value: "observability"
+                    effect: "NoSchedule"
+                {%- endif %}
                 enabled: true
                 additionalDataSources:
                   - name: Loki
@@ -125,6 +152,19 @@
                   scrapeInterval: 15s
                   enableRemoteWriteReceiver: true
                   serviceMonitorSelectorNilUsesHelmValues: false
+                {%- if dedicated_observability_pool | bool and observability_node_selector | length > 0 %}
+                  nodeSelector:
+                {%- for k, v in observability_node_selector.items() %}
+                    {{ k }}: "{{ v }}"
+                {%- endfor %}
+                {%- endif %}
+                {%- if observability_tolerations | length > 0 %}
+                  tolerations:
+                    - key: "panoptes.io/role"
+                      operator: "Equal"
+                      value: "observability"
+                      effect: "NoSchedule"
+                {%- endif %}
                   resources:
                     requests:
                       cpu: 100m
@@ -132,6 +172,21 @@
                     limits:
                       cpu: 1000m
                       memory: 2Gi
+              {%- if dedicated_observability_pool | bool and observability_node_selector | length > 0 %}
+              alertmanager:
+                alertmanagerSpec:
+                  nodeSelector:
+                {%- for k, v in observability_node_selector.items() %}
+                    {{ k }}: "{{ v }}"
+                {%- endfor %}
+                {%- if observability_tolerations | length > 0 %}
+                  tolerations:
+                    - key: "panoptes.io/role"
+                      operator: "Equal"
+                      value: "observability"
+                      effect: "NoSchedule"
+                {%- endif %}
+              {%- endif %}
               prometheus-node-exporter:
                 hostRootFsMount:
                   enabled: false
@@ -169,7 +224,7 @@
                 storage:
                   type: filesystem
                 useTestSchema: true
-              singleBinary: { replicas: 1 }
+              singleBinary: "{{ {'replicas': 1} | combine({'nodeSelector': observability_node_selector} if (dedicated_observability_pool | bool and observability_node_selector | length > 0) else {}) | combine({'tolerations': observability_tolerations} if (observability_tolerations | length > 0) else {}) }}"
               read: { replicas: 0 }
               write: { replicas: 0 }
               backend: { replicas: 0 }
@@ -187,6 +242,8 @@
             wait: false
             timeout: "10m"
             values:
+              tolerations:
+                - operator: Exists
               config:
                 clients:
                   - url: http://loki:3100/loki/api/v1/push
@@ -199,9 +256,11 @@
             wait: false
             timeout: "10m"
             values:
+              nodeSelector: "{{ observability_node_selector if (dedicated_observability_pool | bool) else {} }}"
+              tolerations: "{{ observability_tolerations }}"
               persistence:
                 enabled: true
-                storageClass: "local-path"
+                storageClass: "{{ tempo_storage_class }}"
                 size: 10Gi
               tempo:
                 memBallastSizeMbs: 0
@@ -291,6 +350,22 @@
                 name: panoptes-collector
                 namespace: monitoring
               spec:
+              {%- if trace_sampling_policy != 'none' %}
+                image: {{ otel_collector_contrib_image }}
+              {%- endif %}
+              {%- if dedicated_observability_pool | bool and observability_node_selector | length > 0 %}
+                nodeSelector:
+              {%- for k, v in observability_node_selector.items() %}
+                  {{ k }}: "{{ v }}"
+              {%- endfor %}
+              {%- endif %}
+              {%- if observability_tolerations | length > 0 %}
+                tolerations:
+                  - key: "panoptes.io/role"
+                    operator: "Equal"
+                    value: "observability"
+                    effect: "NoSchedule"
+              {%- endif %}
                 config: |
                   receivers:
                     otlp:
@@ -300,6 +375,28 @@
                           endpoint: 0.0.0.0:4318
                   processors:
                     batch: {}
+                  {%- if trace_sampling_policy == 'head_10pct' %}
+                    probabilistic_sampler:
+                      sampling_percentage: 10
+                  {%- elif trace_sampling_policy == 'tail_latency_error' %}
+                    tail_sampling:
+                      decision_wait: 10s
+                      num_traces: 50000
+                      expected_new_traces_per_sec: 100
+                      policies:
+                        - name: errors-policy
+                          type: status_code
+                          status_code:
+                            status_codes: [ERROR]
+                        - name: high-latency-policy
+                          type: latency
+                          latency:
+                            threshold_ms: 500
+                        - name: baseline-probabilistic
+                          type: probabilistic
+                          probabilistic:
+                            sampling_percentage: 10
+                  {%- endif %}
                   exporters:
                     otlp/tempo:
                       endpoint: "tempo.monitoring.svc.cluster.local:4317"
@@ -312,7 +409,13 @@
                     pipelines:
                       traces:
                         receivers: [otlp]
+                      {%- if trace_sampling_policy == 'head_10pct' %}
+                        processors: [probabilistic_sampler, batch]
+                      {%- elif trace_sampling_policy == 'tail_latency_error' %}
+                        processors: [tail_sampling, batch]
+                      {%- else %}
                         processors: [batch]
+                      {%- endif %}
                         exporters: [otlp/tempo]
             mode: '0644'
 
@@ -362,6 +465,7 @@
                 BEYLA_METRICS_INTERVAL: "10s"
 
         - name: Strip liveness and readiness probes from ALL monitoring workloads (Universal Safety Patch)
+          when: strip_monitoring_probes | bool
           shell: |
             for kind in deployment statefulset daemonset; do
               for name in $(kubectl get $kind -n {{ monitoring_namespace }} -o jsonpath='{.items[*].metadata.name}'); do
@@ -438,7 +542,7 @@
                   pauseImage: "registry.k8s.io/pause:3.9"
               chaosDaemon:
                 runtime: containerd
-                socketPath: /run/k3s/containerd/containerd.sock
+                socketPath: "{{ chaos_mesh_socket_path }}"
               dashboard:
                 create: false
               dnsServer:
