@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+    \centering
+    \caption{Practical Kubernetes observability configuration guidance derived from PANOPTES empirical findings (DPROF decision matrix).}
+    \label{tab:practitioner-guidance}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}X @{}}
+        \toprule
+        \textbf{Dominant Incident Profile} & \textbf{Recommended Configuration} & \textbf{Expected Resource Cost (Small Cluster)} & \textbf{Empirical Coverage \& Residual Blind Spots} \\
+        \midrule
+        Pod crashes, OOMKills, and CPU saturation & Native \texttt{kubectl top} + \texttt{get pods} + centralized logs (\texttt{S3-Top} / Prometheus + Loki) & Low CPU ($<10\%$); no in-band OTLP trace serialization; $\sim 1.5\text{--}2.0\,\text{GiB}$ RAM & $60\text{--}67\%$ overall ($100\%$ \texttt{pod-kill}, $60\text{--}73\%$ \texttt{cpu-stress}); blind to silent gRPC network delays ($20\text{--}30\%$). \\
+        \addlinespace
+        Silent RPC/network latency + crashes + CPU saturation (small cluster) & Full PANOPTES (OTel + Prometheus + Loki + Tempo \texttt{self-time}) \textbf{with head/tail trace sampling} & Budget $\sim 2.7\text{--}3.2\,\text{GiB}$ fixed RAM (dedicated node preferred); sampling required to avoid $+115.6\%$ CPU & $80\text{--}87\%$ overall ($90\text{--}100\%$ CPU, $100\%$ crash, $50\text{--}70\%$ severe $2000\,\text{ms}$ delay); sub-second delays ($50\text{--}300\,\text{ms}$) still limited. \\
+        \addlinespace
+        Sub-second tail latency or compound simultaneous multi-faults & PANOPTES + active eBPF kernel telemetry (Beyla/Cilium) + cross-pillar causal engine (\texttt{CP1}) & Dedicated observability node pool + kernel eBPF DaemonSet & Target of Phase~2 post-qualification campaign (K3d/GKE Pareto sampling curve and compound-fault trials). \\
+        \bottomrule
+    \end{tabularx}
+    \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author (2026) \par\medskip
+\end{table}
