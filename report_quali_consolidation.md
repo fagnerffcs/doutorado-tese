@@ -94,7 +94,7 @@
 
 # Report das correções dos problemas apontados no arquivo 2026-11-27 - Feedback Capítulos 6-7-8.pdf
 
-> **Síntese Executiva (Rodada 2 — Consolidação Pré-Qualificação, 28/11/2026):** Todos os **23 apontamentos** (9 `[ALTO]`, 10 `[MÉDIO]`, 4 `[BAIXO]`) e as **3 perguntas centrais** do parecer de 27/11/2026 foram tratados integralmente com evidência experimental (execução das campanhas da Fase 2: `SEED=43`, `S3-Top`, `4a'`, `4c` e $k=5$ implantações independentes de overhead) e revisão transversal dos **Capítulos 1 a 8, Resumo/Abstract, Lista de Siglas, Referências e Apêndices A–C** (commit `43c158a` em `main`; `main.pdf` compilado com 234 páginas e zero referências/citações indefinidas).
+> **Síntese Executiva (Rodada 2 — Consolidação Pré-Qualificação, 28/11/2026):** Todos os **23 apontamentos** (9 `[ALTO]`, 10 `[MÉDIO]`, 4 `[BAIXO]`) e as **3 perguntas centrais** do parecer de 27/11/2026 foram integralmente tratados por meio de novos experimentos de validação interna e revisão transversal de toda a tese (Capítulos 1 a 8, elementos pré-textuais, referências e apêndices), com os documentos finais devidamente recompilados e auditados.
 
 ### Capítulo 6: Experiment Environment and Architecture
 
