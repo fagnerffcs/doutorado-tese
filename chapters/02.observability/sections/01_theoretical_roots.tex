@@ -1,7 +1,7 @@
 \section{Observability Timeline}
 \label{sec:obs-time}
 
-Looking at the definition of observability throughout history, it is possible to see that, from its conception in 1959 to modern times, the concern with data collection and inferring the state of applications from it has not changed; what has changed is the form and means by which this is done. However, as shown in Figure~\ref{fig:obs-time}, six major shifts have occurred since Kalman introduced the term, as demonstrated in Table~\ref{tab:obs-evo}.
+Looking at the definition of observability throughout history, it is possible to see that, from its conception in 1959 to modern times, the concern with data collection and inferring the state of applications from it has not changed; what has changed is the form and means by which this is done. However, as shown in Figure~\ref{fig:obs-timeline}, six major shifts have occurred since Kalman introduced the term, as demonstrated in Table~\ref{tab:obs-evo}.
 
 \input{chapters/02.observability/figures/fig-obs-timeline}
 
@@ -16,12 +16,6 @@ According to~\citeonline{kosinska_2023}, observability in distributed systems is
     \item \textbf{Events ($E$):} Represent discrete, immutable state-change notifications emitted by the orchestration platform or runtime environment \cite{hartikainen_2024, bhatia_2025}, such as pod scheduling decisions, container OOM terminations, or configuration rollouts.
 \end{itemize}
 
-\begin{figure}[ht]
-    \centering
-    \caption{Observability Pillars}
-    \label{fig:obs-pillars}
-    \includegraphics[width=0.75\linewidth]{images/observability/observability-pillars.png}
-    \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} Created by author (2026) \par\medskip
-\end{figure}
+\input{chapters/02.observability/figures/fig-obs-pillars}
 
 Whenever a complex system needs to be regulated, an instrumentation subsystem must be in place to extract these signals. Formally, an instrument is a mechanism designed to measure a specific physical or computational quantity \cite{ribbens_2013}, while telemetry---derived from the Greek roots \textit{tele} (remote) and \textit{metron} (measure)---is the technology that enables data acquired in one runtime locus to be transmitted and analyzed in another \cite{dondelinger_2013}. In cloud-native environments, the abundance and heterogeneity of telemetry across application, platform, and kernel layers require a fundamental analytical shift beyond conventional monitoring, as examined in the following section.

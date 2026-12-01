@@ -1,0 +1,204 @@
+\begin{figure}[htbp]
+\centering
+\caption{The Three Foundational Pillars of Observability: Metrics, Logs, and Traces.}
+\label{fig:obs-pillars}
+\resizebox{0.92\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily,
+    pillar/.style={
+        rectangle,
+        rounded corners=4pt,
+        minimum width=4.05cm,
+        minimum height=4.45cm,
+        draw=#1!75!black,
+        fill=#1!8,
+        line width=0.9pt
+    },
+    pillarhdr/.style={
+        rectangle,
+        rounded corners=3pt,
+        minimum width=3.55cm,
+        minimum height=0.62cm,
+        fill=#1!80!black,
+        text=white,
+        font=\sffamily\bfseries\small,
+        align=center
+    },
+    rolebadge/.style={
+        rectangle,
+        rounded corners=2.5pt,
+        fill=white,
+        draw=#1!55!black,
+        line width=0.5pt,
+        font=\sffamily\bfseries\fontsize{6.8}{8}\selectfont,
+        text=#1!60!black,
+        inner xsep=5pt,
+        inner ysep=2.5pt
+    },
+    qpill/.style={
+        rectangle,
+        rounded corners=2pt,
+        fill=#1!16,
+        text=#1!65!black,
+        font=\sffamily\itshape\bfseries\fontsize{6.8}{8}\selectfont,
+        inner xsep=6pt,
+        inner ysep=2.5pt
+    }
+]
+
+% ------------------------------------------------------------------------------
+% Top Synthesis Banner (Entablature / Roof)
+% ------------------------------------------------------------------------------
+\node[
+    rectangle,
+    rounded corners=5pt,
+    minimum width=13.55cm,
+    minimum height=1.25cm,
+    fill=blue!72!black,
+    draw=blue!85!black,
+    line width=1pt,
+    text=white,
+    align=center
+] (roof) at (0, 3.65) {
+    {\bfseries\large OBSERVABILITY}\\[2pt]
+    {\footnotesize Unified System State Inference \& Automated Root Cause Analysis}
+};
+
+% ------------------------------------------------------------------------------
+% Three Foundational Pillars: Metrics, Logs, Traces
+% ------------------------------------------------------------------------------
+\node[pillar=teal]   (p1) at (-4.75, 0.25) {};
+\node[pillar=orange] (p2) at (0.00,  0.25) {};
+\node[pillar=violet] (p3) at (4.75,  0.25) {};
+
+% Pillar Headers
+\node[pillarhdr=teal]   (h1) at (-4.75, 1.98) {METRICS ($M$)};
+\node[pillarhdr=orange] (h2) at (0.00,  1.98) {LOGS ($L$)};
+\node[pillarhdr=violet] (h3) at (4.75,  1.98) {TRACES ($T$)};
+
+% --- Vector Icon 1: Metrics (Time-Series Chart + Threshold) ---
+\begin{scope}[shift={(-4.75, 0.92)}]
+    % Axes
+    \draw[teal!70!black, line width=1pt, -{Stealth[length=1.6mm, width=1.2mm]}] (-0.80, -0.42) -- (-0.80, 0.48);
+    \draw[teal!70!black, line width=1pt, -{Stealth[length=1.6mm, width=1.2mm]}] (-0.80, -0.42) -- (0.88, -0.42);
+    % Threshold dashed line
+    \draw[red!65!black, dashed, line width=0.65pt] (-0.75, 0.22) -- (0.78, 0.22);
+    % Series curve + data dots
+    \draw[teal!85!black, line width=1.25pt] (-0.65, -0.22) -- (-0.30, 0.05) -- (0.02, -0.10) -- (0.38, 0.30) -- (0.70, 0.14);
+    \foreach \x/\y in {-0.65/-0.22, -0.30/0.05, 0.02/-0.10, 0.38/0.30, 0.70/0.14} {
+        \fill[orange!85!red] (\x, \y) circle (1.7pt);
+    }
+\end{scope}
+
+% --- Vector Icon 2: Logs (Structured Log Lines + Magnifier) ---
+\begin{scope}[shift={(0.00, 0.92)}]
+    % Document outline
+    \draw[orange!75!black, fill=white, rounded corners=2pt, line width=0.9pt] (-0.62, -0.44) rectangle (0.42, 0.48);
+    % Log lines
+    \draw[orange!80!black, line width=1.1pt] (-0.45, 0.28) -- (0.24, 0.28);
+    \draw[darkgray!65,     line width=0.8pt] (-0.45, 0.10) -- (0.20, 0.10);
+    \draw[red!70!black,    line width=1.1pt] (-0.45, -0.08) -- (0.14, -0.08);
+    \draw[darkgray!65,     line width=0.8pt] (-0.45, -0.26) -- (0.04, -0.26);
+    % Magnifying glass
+    \draw[orange!85!black, fill=orange!15, line width=1.1pt] (0.42, -0.10) circle (0.25);
+    \draw[orange!85!black, line width=1.5pt, line cap=round] (0.60, -0.28) -- (0.80, -0.46);
+\end{scope}
+
+% --- Vector Icon 3: Traces (Distributed Span Waterfall) ---
+\begin{scope}[shift={(4.75, 0.92)}]
+    % Root span
+    \draw[violet!80!black, fill=violet!30, rounded corners=1.2pt, line width=0.8pt] (-0.82, 0.24) rectangle (0.82, 0.42);
+    % Child span 1
+    \draw[violet!75!black, fill=violet!20, rounded corners=1.2pt, line width=0.75pt] (-0.52, -0.02) rectangle (0.12, 0.14);
+    % Child span 2 (bottleneck highlighted)
+    \draw[orange!85!red,   fill=orange!35, rounded corners=1.2pt, line width=0.85pt] (-0.12, -0.24) rectangle (0.68, -0.08);
+    % Leaf span
+    \draw[violet!75!black, fill=violet!20, rounded corners=1.2pt, line width=0.75pt] (0.18, -0.44) rectangle (0.78, -0.30);
+    % Causal vertical guides
+    \draw[darkgray!55, line width=0.6pt] (-0.52, 0.24) -- (-0.52, 0.14);
+    \draw[darkgray!55, line width=0.6pt] (-0.12, -0.02) -- (-0.12, -0.08);
+    \draw[darkgray!55, line width=0.6pt] (0.18, -0.24) -- (0.18, -0.30);
+\end{scope}
+
+% Role Badges
+\node[rolebadge=teal]   at (-4.75, 0.08) {Aggregated Numeric Series};
+\node[rolebadge=orange] at (0.00,  0.08) {Discrete Forensic Records};
+\node[rolebadge=violet] at (4.75,  0.08) {End-to-End Causal Paths};
+
+% Pillar Body Descriptions
+\node[text width=3.75cm, align=center, font=\sffamily\fontsize{7.2}{9.2}\selectfont, text=black!85] at (-4.75, -0.78) {
+    Counters, Gauges, Histograms\\
+    CPU/RAM Load, $p95$ Latency\\
+    (\texttt{Prometheus / PromQL})
+};
+
+\node[text width=3.75cm, align=center, font=\sffamily\fontsize{7.2}{9.2}\selectfont, text=black!85] at (0.00, -0.78) {
+    Timestamped Events \& Errors\\
+    Error Context \& Stack Traces\\
+    (\texttt{Loki / LogQL})
+};
+
+\node[text width=3.75cm, align=center, font=\sffamily\fontsize{7.2}{9.2}\selectfont, text=black!85] at (4.75, -0.78) {
+    Span DAGs (\texttt{trace\_id}, \texttt{span\_id})\\
+    Exclusive \texttt{self-time} Latency\\
+    (\texttt{Tempo / OpenTelemetry})
+};
+
+% Epistemic Questions
+\node[qpill=teal]   at (-4.75, -1.62) {``What \& How Much?''};
+\node[qpill=orange] at (0.00,  -1.62) {``What Happened?''};
+\node[qpill=violet] at (4.75,  -1.62) {``Where \& Why?''};
+
+% ------------------------------------------------------------------------------
+% Semantic Correlation Connectors (Pillars <-> Roof & Cross-Pillar)
+% ------------------------------------------------------------------------------
+\foreach \p in {p1, p2, p3} {
+    \draw[-{Stealth[length=2.4mm, width=1.8mm]}, line width=1pt, draw=blue!70!black] (\p.north) -- (\p.north |- roof.south);
+}
+
+\draw[{Stealth[length=1.8mm, width=1.4mm]}-{Stealth[length=1.8mm, width=1.4mm]}, line width=0.85pt, dashed, draw=darkgray!80] (p1.east) -- (p2.west);
+\draw[{Stealth[length=1.8mm, width=1.4mm]}-{Stealth[length=1.8mm, width=1.4mm]}, line width=0.85pt, dashed, draw=darkgray!80] (p2.east) -- (p3.west);
+
+% Semantic Context Strip
+\node[
+    rectangle,
+    rounded corners=3pt,
+    minimum width=13.55cm,
+    minimum height=0.58cm,
+    fill=gray!14,
+    draw=gray!60,
+    line width=0.7pt,
+    font=\sffamily\bfseries\fontsize{7.2}{8.5}\selectfont,
+    text=darkgray
+] (context) at (0, -2.72) {
+    Shared Semantic Context (OTLP \& Kubernetes Labels: \texttt{service.name}, \texttt{k8s.pod.name}, \texttt{trace\_id})
+};
+
+% ------------------------------------------------------------------------------
+% Bottom Foundation Plinth (Modern Cloud-Native Systems)
+% ------------------------------------------------------------------------------
+\node[
+    rectangle,
+    rounded corners=5pt,
+    minimum width=13.55cm,
+    minimum height=0.98cm,
+    fill=blue!10,
+    draw=blue!70!black,
+    line width=1pt,
+    text=blue!80!black,
+    align=center
+] (base) at (0, -3.92) {
+    {\bfseries\small MODERN CLOUD-NATIVE SYSTEMS}\\[1pt]
+    {\fontsize{7.2}{8.5}\selectfont Distributed Microservices, Kubernetes Workloads \& Platform Events ($E$)}
+};
+
+% Connectors from Base -> Context -> Pillars (anchored to exact box boundaries)
+\foreach \p in {p1, p2, p3} {
+    \draw[-{Stealth[length=2.2mm, width=1.6mm]}, line width=0.9pt, draw=darkgray!75] (\p |- base.north) -- (\p |- context.south);
+    \draw[-{Stealth[length=2.2mm, width=1.6mm]}, line width=0.9pt, draw=darkgray!75] (\p |- context.north) -- (\p.south);
+}
+
+\end{tikzpicture}%
+}
+\par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} Created by author (2026) \par\medskip
+\end{figure}
