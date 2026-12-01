@@ -3,13 +3,7 @@
 
 Understanding the four telemetry modalities ($M, L, T, E$) requires establishing a rigorous theoretical and operational boundary between traditional \textit{monitoring} and modern \textit{observability}. Although frequently conflated in industry parlance, they represent fundamentally distinct paradigms along the system control loop, as illustrated in Figure~\ref{fig:obs-vs-mon}.
 
-\begin{figure}[ht]
-    \centering
-    \caption{Observability vs Monitoring}
-    \label{fig:obs-vs-mon}
-    \includegraphics[width=0.75\linewidth]{images/observability/monitoring-vs-observability.png}
-    \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} Created by author (2026) \par\medskip
-\end{figure}
+\input{chapters/02.observability/figures/fig-obs-vs-mon.tex}
 
 Monitoring is a reactive verification paradigm that tracks a system's health using predefined sets of metrics and static threshold rules to detect anticipated failure modes (the ``known unknowns''). It functions essentially as an alarm signaling that a symptom has breached a Service Level Indicator (SLI). However, in dynamic, microservice-oriented architectures, static monitoring overlooks emergent, non-linear interaction faults because those failure modes do not match any pre-configured alert signature.
 
