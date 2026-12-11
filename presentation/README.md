@@ -1,6 +1,6 @@
 # Apresentação de Qualificação de Doutorado (LaTeX Beamer)
 
-Este diretório contém a apresentação de slides para o **Exame de Qualificação de Doutorado** de **Fagner Fernandes Candido da Silva** no Programa de Pós-Graduação em Ciência da Computação (PPGCC) do Centro de Informática (CIn) da Universidade Federal de Pernambuco (UFPE).
+Este diretório contém a apresentação de slides para o **Exame de Qualificação de Doutorado Profissional (DPROF)** de **Fagner Fernandes Candido da Silva** no Programa de Pós-Graduação Profissional em Ciência da Computação do Centro de Informática (CIn) da Universidade Federal de Pernambuco (UFPE).
 
 **Título da Tese:** *PANOPTES: An Open-Source Reference Architecture for Observability in Kubernetes Ecosystems*  
 **Orientador:** Prof. Dr. Vinícius Cardoso Garcia  

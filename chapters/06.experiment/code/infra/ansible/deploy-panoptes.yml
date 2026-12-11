@@ -350,7 +350,7 @@
                 name: panoptes-collector
                 namespace: monitoring
               spec:
-              {%- if trace_sampling_policy != 'none' %}
+              {%- if trace_sampling_policy == 'tail_latency_error' %}
                 image: {{ otel_collector_contrib_image }}
               {%- endif %}
               {%- if dedicated_observability_pool | bool and observability_node_selector | length > 0 %}
@@ -375,10 +375,7 @@
                           endpoint: 0.0.0.0:4318
                   processors:
                     batch: {}
-                  {%- if trace_sampling_policy == 'head_10pct' %}
-                    probabilistic_sampler:
-                      sampling_percentage: 10
-                  {%- elif trace_sampling_policy == 'tail_latency_error' %}
+                  {%- if trace_sampling_policy == 'tail_latency_error' %}
                     tail_sampling:
                       decision_wait: 10s
                       num_traces: 50000
@@ -409,9 +406,7 @@
                     pipelines:
                       traces:
                         receivers: [otlp]
-                      {%- if trace_sampling_policy == 'head_10pct' %}
-                        processors: [probabilistic_sampler, batch]
-                      {%- elif trace_sampling_policy == 'tail_latency_error' %}
+                      {%- if trace_sampling_policy == 'tail_latency_error' %}
                         processors: [tail_sampling, batch]
                       {%- else %}
                         processors: [batch]
@@ -497,12 +492,37 @@
                 enabled: false
               opentelemetry-collector:
                 enabled: false
+              default:
+                envOverrides:
+                  - name: OTEL_TRACES_SAMPLER
+                    value: "{{ 'parentbased_traceidratio' if trace_sampling_policy == 'head_10pct' else 'parentbased_always_on' }}"
+                  - name: OTEL_TRACES_SAMPLER_ARG
+                    value: "{{ '0.10' if trace_sampling_policy == 'head_10pct' else '1.0' }}"
               global:
                 collector:
                   endpoint: "panoptes-collector-collector.monitoring:4317"
                 env:
                   - name: OTEL_EXPORTER_OTLP_ENDPOINT
                     value: "http://panoptes-collector-collector.monitoring:4317"
+                  - name: OTEL_TRACES_SAMPLER
+                    value: "{{ 'parentbased_traceidratio' if trace_sampling_policy == 'head_10pct' else 'parentbased_always_on' }}"
+                  - name: OTEL_TRACES_SAMPLER_ARG
+                    value: "{{ '0.10' if trace_sampling_policy == 'head_10pct' else '1.0' }}"
+
+        - name: Enforce SDK-level head sampling policy across all application deployments
+          when: trace_sampling_policy != 'none' or k8s_substrate == 'gke'
+          shell: |
+            SAMPLER="{{ 'parentbased_traceidratio' if trace_sampling_policy == 'head_10pct' else 'parentbased_always_on' }}"
+            SAMPLER_ARG="{{ '0.10' if trace_sampling_policy == 'head_10pct' else '1.0' }}"
+            kubectl set env deployment --all -n {{ app_namespace }} \
+              OTEL_TRACES_SAMPLER="${SAMPLER}" \
+              OTEL_TRACES_SAMPLER_ARG="${SAMPLER_ARG}"
+            for dep in $(kubectl get deployment -n {{ app_namespace }} -o jsonpath='{range .items[?(@.spec.replicas>0)]}{.metadata.name}{" "}{end}'); do
+              kubectl rollout status deployment/"${dep}" -n {{ app_namespace }} --timeout=180s || true
+            done
+          args:
+            executable: /bin/bash
+          changed_when: true
 
         - name: Intercept DNS requests to the default collector
           kubernetes.core.k8s:

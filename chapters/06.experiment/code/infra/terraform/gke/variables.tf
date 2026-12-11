@@ -205,7 +205,7 @@ variable "deletion_protection" {
 # Phase 2 Experiment Metadata (Exported to Ansible Extra-Vars)
 # ------------------------------------------------------------------------------
 variable "trace_sampling_policy" {
-  description = "Phase 2 OTel Collector trace-sampling policy exported to Ansible overrides (none = 100% baseline; head_10pct = 10% probabilistic; tail_latency_error = error + latency tail-sampling)."
+  description = "Phase 2 trace-sampling policy exported to Ansible overrides (none = 100% baseline; head_10pct = 10% SDK-level parentbased_traceidratio cutting in-band OTLP CPU; tail_latency_error = 100% SDK export + Collector error/latency tail-sampling)."
   type        = string
   default     = "none"
 

@@ -5,7 +5,8 @@
 > **Orientador:** Prof. Dr. Vinícius Cardoso Garcia  
 > **Coorientador:** Prof. Dr. Jackson Raniel Florêncio da Silva  
 > **Instituição:** Centro de Informática (CIn) — Universidade Federal de Pernambuco (UFPE)  
-> **Área:** Engenharia de Software e Linguagens de Programação (PPGCC — DPROF)  
+> **Programa:** Pós-Graduação Profissional em Ciência da Computação (Doutorado Profissional — DPROF)  
+> **Área de Concentração:** Engenharia de Software e Linguagens de Programação  
 > **Previsão da Qualificação:** Meados de Janeiro de 2027  
 > **Objetivo deste documento:** Explicar detalhadamente, slide por slide, todo o conteúdo atualizado da apresentação de qualificação em linguagem acessível e rigorosamente alinhada à versão consolidada da tese.
 
@@ -44,7 +45,7 @@ Se um **gerente de engenharia de plataforma** perguntar o que esta pesquisa entr
   * **Eventos ($E$):** Mudanças estruturais do orquestrador (ex.: pod morto/reiniciado).
 * **Chaos Engineering:** Injeção controlada de falhas (`cpu-stress`, `network-delay`, `pod-kill`) para testar a eficácia diagnóstica sob estresse real.
 * **MTTDiag & RMST($300\,\text{s}$):** Tempo até o diagnóstico correto. Como muitos ensaios nos baselines atingem o teto de $300\,\text{s}$ (censura à direita), usamos análise de sobrevivência **Kaplan-Meier** e **RMST** (*Restricted Mean Survival Time* até $300\,\text{s}$) como métrica primária.
-* **Self-Time ($T_{\text{self}}$):** Tempo exclusivo gasto por um microsserviço, descontando o tempo que ele apenas aguardou respostas de chamadas filhas ($T_{\text{self}} = T_{\text{span}} - \sum T_{\text{children}}$).
+* **Self-Time ($T_{\text{self}}$) Seguro para Concorrência:** Tempo exclusivo gasto por um microsserviço após descontar a **união dos intervalos temporais** dos spans filhos sobrepostos ($T_{\text{self}}(s_i) = \max(0, D(s_i) - |\mathcal{U}_{\text{children}}(s_i)|)$), impedindo tempos negativos em chamadas paralelas/assíncronas.
 
 ---
 
@@ -77,15 +78,12 @@ Se um **gerente de engenharia de plataforma** perguntar o que esta pesquisa entr
 ---
 
 ### Slide 05: Mapeamento da Observabilidade para Sistemas Cloud-Native
-* **O que está na tela:** Mapeamento conceitual de $x(t)$ (estado interno), $u(t)$ (entradas/perturbações) e $y(t) = \mathcal{O} = \{M, L, T, E\}$, destacando o risco de ações cegas de orquestração e o objetivo do PANOPTES (integrar sinais com custo operacional quantificado).
+* **O que está na tela:** Mapeamento conceitual de $x(t)$ (estado interno), $u(t)$ (entradas/perturbações) e $y(t) = \mathcal{O} = \{M, L, T, E\}$, explicando explicitamente como **Eventos ($E$)** do Control Plane são projetados como séries estruturadas via `kube-state-metrics` (Prometheus) e streams de container (Loki), sem exigir um 4º banco de dados dedicado.
 
 ---
 
-### Slide 06: O Diagnóstico Padrão do Kubernetes e suas Limitações
-* **O que está na tela:** Limitações da CLI nativa (`kubectl logs/describe/top`), três pontos cegos críticos e a evidência empírica comparando os dois baselines nativos:
-  * **`S3 Log-Only`:** $20{,}0\text{--}26{,}7\%$ de acurácia ($73\text{--}80\%$ censurados em cluster limpo; $0/11$ em `cpu-stress`);
-  * **`S3-Top` (`kubectl top + get + logs`):** sobe para $60{,}0\text{--}66{,}7\%$ (recupera `pod-kill` e grande parte de `cpu-stress`);
-  * **Gargalo estrutural restante:** apenas $20\text{--}30\%$ em `network-delay` silencioso (gRPC).
+### Slide 06: O Diagnóstico Nativo do Kubernetes e seus Pontos Cegos
+* **O que está na tela:** Análise conceitual e estrutural das ferramentas CLI nativas (`kubectl get`, `kubectl top`, `kubectl logs`) — sem antecipar códigos experimentais antes da metodologia — destacando os três pontos cegos estruturais: degradação silenciosa de rede gRPC, ausência de `trace_id` inter-serviços e volatilidade/ruído de logs locais.
 
 ---
 
@@ -94,18 +92,18 @@ Se um **gerente de engenharia de plataforma** perguntar o que esta pesquisa entr
 
 ---
 
-### Slide 08: Lacunas Arquiteturais & A Missão do PANOPTES
-* **O que está na tela:** As 3 lacunas (silos, integração manual, Efeito Observador) e a missão do PANOPTES: harmonizar componentes CNCF via IaC reproduzível, aplicar `CP1`/`CP2` (complementaridade multimodal + *self-time* via APIs HTTP OTLP) e avaliar `ConH1`–`ConH3` expondo com transparência o custo de CPU/RAM (100% tracing vs. amostragem).
+### Slide 08: Lacunas Arquiteturais & O Diferencial do PANOPTES
+* **O que está na tela:** Por que empilhar Helm charts (stack LGTM padrão) não basta (*Cascading Span Bias*, falta de blueprint DSR auditável com MADRs e cegueira sobre o multiplicador OTLP *in-band*) e o **ineditismo de doutorado** do PANOPTES (`CP1`/`CP2`, `ConH1`–`ConH3`, 7 MADRs, *self-time* concorrente *zero-training*, decomposição de custo em $k=5$ deploys e modelo OMM).
 
 ---
 
 ### Slide 09: Perguntas de Pesquisa (RQs)
-* **O que está na tela:** Pergunta Principal (**MRQ**) e quatro secundárias (**SRQ1** requisitos, **SRQ2** integração vs. overhead, **SRQ3** eficácia diagnóstica sob Chaos, **SRQ4** maturidade OMM).
+* **O que está na tela:** Questão Principal (**MRQ**) e quatro secundárias neutras e falseáveis: **SRQ1** requisitos de $\{M, L, T, E\}$, **SRQ2** *trade-off* entre integração OTLP e envelope operacional de CPU/RAM (sem pressupor ausência de sobrecarga), **SRQ3** eficácia diagnóstica frente a baselines e ablações, e **SRQ4** maturidade OMM.
 
 ---
 
-### Slide 10: Objetivos da Pesquisa (Geral e Específicos)
-* **O que está na tela:** Objetivo Geral e quatro Objetivos Específicos (**SO1** a **SO4**), alinhados diretamente às SRQs.
+### Slide 10: Declaração de Tese (*Thesis Statement*) & Objetivos
+* **O que está na tela:** A **Declaração de Tese (*Thesis Statement*)** explícita e falseável no topo, seguida do Objetivo Geral e dos quatro Objetivos Específicos (**SO1** a **SO4**) alinhados 1-para-1 às SRQs (**SO1** requisitos $\leftrightarrow$ SRQ1; **SO2** arquitetura/IaC/overhead $\leftrightarrow$ SRQ2; **SO3** Chaos/ablações $\leftrightarrow$ SRQ3; **SO4** Rapid Review & OMM $\leftrightarrow$ SRQ4).
 
 ---
 
@@ -130,23 +128,18 @@ Se um **gerente de engenharia de plataforma** perguntar o que esta pesquisa entr
 ---
 
 ### Slide 14: Estado da Arte: Protocolo da Rapid Review Sistemática
-* **O que está na tela:** Diretrizes de Cartaxo et al. (2018), gestão no *Parsifal*, 4 bases ($N=312$, 2018–2025) e funil PRISMA chegando a **10 estudos primários** (8 diretos + 2 via *snowballing* com $\text{QA} = 3{,}5$), usando rubrica `QA1–QA4` com corte global $\text{QA} \ge 3{,}0/4{,}0$ e concordância inter-avaliadores de $91{,}3\%$ ($\kappa = 0{,}81$).
+* **O que está na tela:** Diretrizes de Cartaxo et al. (2018), gestão no *Parsifal*, 4 bases ($N=312$, 2018–Out 2025), funil PRISMA chegando aos **10 estudos primários nomeados** (Usman 2022 a Wei 2025; corte `QA1–QA4` $\ge 3{,}0/4{,}0$, $\kappa = 0{,}81$), esclarecendo que o Cap. 7 complementa essa revisão com a literatura geral de RCA em microsserviços.
 
 ---
 
-### Slide 15: Estado da Arte: Lacunas da Literatura & Contribuições
-* **O que está na tela:** A *Lacuna de Validação* (Wendler, 2012) e a resposta honesta desta tese: OMM com **evidência laboratorial inicial (L2–L4)** e validação prática pós-qualificação; arquitetura PANOPTES mirando Nível 4 com custo quantificado; e avaliação pareada com ablações, baseline justo (`S3-Top`) e semente inédita (`SEED=43`).
+### Slide 15: Posicionamento no Estado da Arte & Lacunas Endereçadas
+* **O que está na tela:** **Quadro comparativo direto** posicionando o PANOPTES frente às 4 vertentes da literatura: (1) Revisões & Taxonomias (Usman 22, Kosińska 23, Faseeha 25, Wei 25), (2) Stacks K8s & Edge (Bruno 23, Araujo 24, Hartikainen 24), (3) RCA Multimodal/ML offline (Nezha 23, Han 24, MRCA 24, RCAEval/Pham 25) e (4) Modelos de Maturidade (Duarte 13, Patel 25, Wendler 2012). Deixa cristalino o diferencial: **IaC aberta + RCA *online zero-training* + custo *in-band/out-of-band* em $k=5$ deploys + OMM**.
 
 ---
 
 ### Slide 16: O Modelo de Maturidade de Observabilidade (OMM)
-* **O que está na tela:** Matriz $5 \times 5$ (Becker et al., 2009; De Bruin et al., 2005) com **5 dimensões ($D_1$–$D_5$, 15 QCIs)** e função *stage-gate* não-compensatória ($\text{Level}_{\text{eff}} = \min_k \lfloor C(D_k) \rfloor$):
-  * **L1 (Opaque):** Sem instrumentação ($\mathcal{O}(t)=\emptyset$).
-  * **L2 (Reactive):** CLI nativa (`kubectl logs/get/top`) — $20\text{--}27\%$ (logs), $60\text{--}67\%$ (`S3-Top`), cego em rede gRPC.
-  * **L3 (Fragmented):** Silos sem integração — sofre *Cascading Span Bias* ($0\%$ inclusivo; $40\%$ em `4a'`).
-  * **L4 (Correlated — Alvo PANOPTES):** Complementaridade multimodal + `self-time` ($80\text{--}87\%$ acc; RMST $59\text{--}76\,\text{s}$; gargalo atual em $D_5$ sem *sampling*).
-  * **L5 (Autonomous):** AIOps/self-healing em malha fechada (roadmap).
-* **Nota importante:** Evite dizer "Validação Tipo 3 concluída" ou "preenchemos a lacuna de Wendler" — a evidência atual é **laboratorial inicial (L2–L4)**, com validação formal junto a profissionais na **Fase 3 (2027)**.
+* **O que está na tela:** Matriz $5 \times 5$ (Becker et al., 2009; De Bruin et al., 2005) definindo explicitamente os **15 QCIs (*Quantitative Capability Indicators*, $c_{k.j} \in [1, 5]$, $C(D_k) = \frac{1}{3}\sum_{j=1}^3 c_{k.j}$)** nas 5 dimensões ($D_1$–$D_5$) e a regra *stage-gate* não-compensatória ($\text{Level}_{\text{eff}} = \min_k \lfloor C(D_k) \rfloor$).
+* **Ponto forte para a banca:** O PANOPTES opera em **Nível 4 nas dimensões $D_1\text{--}D_4$**, enquanto a própria regra *stage-gate* sinaliza corretamente o **gargalo em $D_5$** sob 100% *tracing* sem amostragem em cluster de $8\,\text{GiB}$ — comprovando na prática a utilidade diagnóstica e prescritiva do OMM!
 
 ---
 
@@ -180,51 +173,45 @@ Se um **gerente de engenharia de plataforma** perguntar o que esta pesquisa entr
 
 ---
 
-### Slide 21: Protocolo de Injeção de Falhas (Chaos Mesh)
-* **O que está na tela:** Três classes de falhas (`cpu-stress`, `network-delay` de $2000\,\text{ms}$, `pod-kill`), duas sementes pareadas (`SEED=42`: $11/10/9$ e `SEED=43`: $10/10/10$), censura em $300\,\text{s}$, *cooldown* de $20\,\text{s}$, auditoria JSONL e especificação formal dos 6 motores no Apêndice C.
+### Slide 21: Protocolo Chaos Mesh & Especificação dos 6 Motores de RCA
+* **O que está na tela:** Abre a "caixa-preta" dos motores diretamente na apresentação (sem esconder tudo no Apêndice C): resume as 3 perturbações (`cpu-stress`, `network-delay` de $2000\,\text{ms}$, `pod-kill`) e traz a **tabela formal dos 6 motores** (`S3 Log`, `S3-Top`, `S4a`, `S4a'`, `S4c`, `S4b`) com fontes consultadas, ordem exata de precedência a cada ciclo de $4\,\text{s}$ e limiares calibrados (`ADR-0007`), registrando explicitamente a precedência `logs -> top` no `S3-Top`.
 
 ---
 
-### Slide 22: O Viés de Duração em Cascata: Por que o Tracing Isolado Falhou?
-* **O que está na tela:** Explicação do colapso do Cenário `4a` ($0{,}00\%$ — duração inclusiva culpa o gateway `frontend`) e a escada de melhora com `self-time` ($T_{\text{self}} = T_{\text{span}} - \sum T_c$):
-  * Apenas Tempo + `self-time` (**`4a'`**): sobe de $0\%$ para **$40{,}0\%$** ($60\%$ em `network-delay`);
-  * Combinando os 3 pilares (**`4c`/`4b`**): atinge **$80{,}0\%\text{--}86{,}7\%$**.
+### Slide 22: O Viés de Duração em Cascata & Decomposição *Self-Time*
+* **O que está na tela:** Explicação do colapso do Cenário `4a` ($0{,}00\%$) e a **fórmula exata segura para concorrência** implementada em `calculate_exclusive_self_time`:
+  $$T_{\text{self}}(s_i) = \max\!\Big(0,\; D(s_i) - \big|\mathcal{U}_{\text{children}}(s_i)\big|\Big)$$
+  onde os intervalos temporais sobrepostos dos filhos são fundidos ($\mathcal{U}_{\text{children}}$) antes da subtração, evitando $T_{\text{self}} < 0$ em chamadas paralelas/assíncronas (`4a'` sobe para **$40{,}0\%$** / $60\%$ em rede; `4c`/`4b` atingem **$80{,}0\%\text{--}86{,}7\%$**).
 
 ---
 
 ### Slide 23: Hipótese $H_{1,3}$: Sobrecarga de CPU ($k=5$ Implantações)
-* **O que está na tela:** As **3 perspectivas de overhead de CPU** sob 100% de traces sem amostragem ($k=5$ implantações independentes vs. execução inicial):
-  * `Stack ÷ Workload S2`: **$14{,}48\% \pm 5{,}99\%$** ($9{,}51\%$ no run inicial);
+* **O que está na tela:** Tabela das **3 perspectivas de overhead de CPU** sob 100% de traces + **novo gráfico das $k=5$ implantações independentes (`k5_cpu_overhead.png`)**:
+  * `Stack ÷ Workload S2`: **$14{,}48\% \pm 5{,}99\%$** ($9{,}51\%$ inicial);
   * `Stack ÷ Baseline S1`: **$24{,}20\% \pm 2{,}67\%$** ($25{,}27\%$ inicial);
-  * **`Total S2 − S1` (Custo Real ao Operador):** **$+1\,058{,}9\,\text{mCPU}$ ($+115{,}6\%$)** ($+191{,}2\%$ inicial), porque a serialização OTLP dobra a CPU dentro dos próprios pods da aplicação ($920{,}4 \rightarrow 1\,757{,}3\,\text{mCPU}$).
-* **Nota estatística:** Variância relevante do Locust entre implantações ($\text{SD} = 745{,}5\,\text{mCPU}$); Wilcoxon pareado nas $k=5$ médias: $p = 0{,}062$ (mínimo exato para $n=5$).
+  * **`Total S2 − S1` (Custo Operador):** **$+1\,058{,}9\,\text{mCPU}$ ($+115{,}6\%$)**, impulsionado pela serialização OTLP *in-band* ($920{,}4 \rightarrow 1\,757{,}3\,\text{mCPU}$).
+* **Nota estatística rigorosa:** A hipótese $H_{1,3}$ é avaliada diretamente contra o teto $\theta_{\text{CPU}} \le 15\%$; o Wilcoxon ($p = 0{,}062$, mínimo matemático para $k=5$) atesta apenas a direção unânime do aumento (`S2 > S1` nos $5/5$ clusters).
 
 ---
 
 ### Slide 24: Hipótese $H_{1,3}$: Pegada de RAM & Veredito (Parcialmente Suportada)
-* **O que está na tela:** Normalização correta sobre o Data Plane útil de **$8\,\text{GiB}$** (2 workers):
-  * Pilha PANOPTES ($k=5$): $2\,734{,}9 \pm 128{,}5\,\text{MiB}$ = **$33{,}39\% \pm 1{,}57\%$** do Data Plane ($39{,}50\%$ no run inicial);
-  * Delta Total (`S2 − S1`): $+2\,975{,}4 \pm 216{,}5\,\text{MiB}$ (**$+139{,}17\%$**; $114{,}95\%$ da RAM do workload podado).
-* **Veredito honesto:** **$H_{1,3}$ Parcialmente Suportada** — a CPU *out-of-band* da pilha fica próxima de $15\%$, mas a RAM fixa excede o teto de $30\%$ e a CPU total dobra sem *trace sampling*.
+* **O que está na tela:** Normalização sobre o Data Plane útil de **$8\,\text{GiB}$** (2 workers) + **novo gráfico `k5_memory_overhead.png` com a linha tracejada do teto de $30\%$ ($2\,458\,\text{MiB}$)**:
+  * Pilha PANOPTES ($k=5$): $2\,734{,}9 \pm 128{,}5\,\text{MiB}$ = **$33{,}39\% \pm 1{,}57\%$** do Data Plane (acima dos $30\%$ em $5/5$ clusters; inclui pegada passiva do `Beyla` como limite superior conservador).
+* **Veredito honesto:** **$H_{1,3}$ Parcialmente Suportada**.
 
 ---
 
 ### Slide 25: Hipótese $H_{1,1}$: Eficiência Diagnóstica ($MTTDiag$ & RMST)
-* **O que está na tela:** Comparativo de **Mediana KM** e **RMST($300\,\text{s}$)** nas Seeds 42 e 43, acompanhado do boxplot completo de 8 regimes (`final_mttdiag_comparison.png`):
-  * `S3 Log-Only`: RMST $242{,}4\,\text{s}$ (42) / $226{,}0\,\text{s}$ (43);
-  * `S3-Top`: Mediana $35{,}5 / 23{,}7\,\text{s}$, RMST $116{,}5 / 127{,}4\,\text{s}$;
-  * `4a'`: RMST $194{,}2\,\text{s}$; `4c`: Mediana $20{,}54\,\text{s}$, RMST $59{,}32\,\text{s}$;
-  * **`4b` PANOPTES:** Mediana **$17{,}26 / 23{,}13\,\text{s}$**, RMST **$63{,}20 / 75{,}67\,\text{s}$**.
-* **Testes:** Frente ao `S3 Log-Only`, Log-Rank e Wilcoxon $p < 0{,}001$ em ambas as seeds ($\hat{A}_{12} = 0{,}803$ e $0{,}772$; significativo mesmo removendo `cpu-stress`). Frente ao `S3-Top`, a margem se estreita (Seed 42 Wilcoxon $p = 0{,}003$, Log-Rank $p = 0{,}054$, $\hat{A}_{12} = 0{,}627$; Seed 43 $p = 0{,}439$ / $0{,}319$, $\hat{A}_{12} = 0{,}517$).
-* **Importante:** Não apresente mais "$-94{,}24\%$ na mediana" — esse número dependia do teto arbitrário de $300\,\text{s}$; use **RMST($300\,\text{s}$)** e mediana KM!
+* **O que está na tela:** Comparativo de **Mediana KM**, **RMST($300\,\text{s}$)** e coluna explícita **`Não Resolv. (Timeout)`** (eliminando qualquer ambiguidade entre *timeout* em $300\,\text{s}$ e *falsa atribuição prematura*, ambos não resolvidos com $T_{\text{eff}} = 300\,\text{s}$ no KM):
+  * `S3 Log-Only`: RMST $242{,}4 / 226{,}0\,\text{s}$; `S3-Top`: RMST $116{,}5 / 127{,}4\,\text{s}$; **`4b` PANOPTES:** Mediana **$17{,}26 / 23{,}13\,\text{s}$**, RMST **$63{,}20 / 75{,}67\,\text{s}$**.
+* **Veredito estatístico sem eufemismos:** **Confirmada vs. `S3 Log-Only`** ($p < 0{,}001$ nas duas seeds); **não rejeita $H_0$ vs. `S3-Top` na validação `SEED=43`** (Log-Rank $p = 0{,}319$, Wilcoxon $p = 0{,}439$, $\hat{A}_{12} = 0{,}517$).
 
 ---
 
 ### Slide 26: Hipótese $H_{1,2}$: Acurácia ($Acc$), Ablações, `S3-Top` & `SEED=43`
-* **O que está na tela:** Tabela estratificada completa e gráfico de barras de todos os 10 cenários (`final_accuracy_comparison.png`):
-  * **Generalização *out-of-sample* (`SEED=43`):** `4b` manteve **$80{,}0\%$** (`[62,7; 90,5]`; McNemar $p < 0{,}001$ vs. `S3 Log` nas duas seeds; vs. `S3-Top` $p = 0{,}063$ na 42 e $p = 0{,}109$ na 43; `4c` vs. `S3-Top` $p = 0{,}031$).
-  * **Complementaridade > Correlação (em falhas únicas):** `4c` (**$86{,}7\%$**) empatou com `4b` (**$83{,}3\%$**, McNemar $p = 1{,}000$) porque cada classe é resolvida por um pilar dominante.
-  * **Fronteira em `network-delay` ($2000\,\text{ms}$):** $50\text{--}70\%$ vs. $20\text{--}30\%$ (`S3-Top`) é a principal vantagem real do PANOPTES e seu limite atual.
+* **O que está na tela:** Tabela estratificada completa + gráfico dos 10 regimes (`final_accuracy_comparison.png`):
+  * **Veredito transparente:** **Confirmada vs. `S3 Log-Only`** ($p < 0{,}001$); **não significativa a $\alpha = 0{,}05$ vs. `S3-Top` para `4b` em $N=30$** (McNemar $p = 0{,}063$ na 42; $p = 0{,}109$ na 43; `4c` vs. `S3-Top` $p = 0{,}031$).
+  * **Por que `4c` fez $70\%$ e `4b` fez $50\%$ em `network-delay`?** Ambos isolaram os **exatos mesmos $5/5$ atrasos gRPC** (`cart` e `currency`) via `TEMPO_SELF_TIME` (McNemar $p = 1{,}000$); os $+2$ acertos de `4c` vieram de log/restart HTTP intermitente em `shipping`!
 
 ---
 
@@ -252,25 +239,25 @@ Se um **gerente de engenharia de plataforma** perguntar o que esta pesquisa entr
 ---
 
 ### Slide 31: Produção Científica & Plano de Publicações DPROF
-* **O que está na tela:** Portfólio real alinhado à Tabela do Capítulo 8:
-  * **Fase 0 (Nov 2026 — Finalizados):** *Rapid Review* & *Instrumentation Levels*;
-  * **Fase 1 (Dez 2026 – Jan 2027):** *PANOPTES Architecture* (*Journal of Cloud Computing*) + 2 propostas recentes;
-  * **Fase 2 (Fev – Abr 2027):** *PANOPTES Empirical Benchmark* (K3d + GKE, *sampling* e falhas compostas) + 2 propostas restantes;
-  * **Fase 3 (Mai – Jul 2027):** *OMM Practitioner Validation* (grupo focal, survey e 2–3 casos organizacionais).
+* **O que está na tela:** Portfólio concreto e temático (sem placeholders genéricos):
+  * **Fase 0 (Nov 2026 — Finalizados):** *1. Rapid Review em K8s* (SBCARS) & *2. Taxonomia de Instrumentação*;
+  * **Fase 1 (Dez 2026 – Jan 2027):** *3. PANOPTES Reference Architecture* (*Journal of Cloud Computing*) + estudos sobre *In-Band OTLP Tax* e *Cascading Span Bias*;
+  * **Fase 2 (Fev – Abr 2027):** *4. PANOPTES Benchmark (K3d vs. GKE)* + recortes sobre *Trace Sampling ($10\%$/tail)* e *Falhas Compostas / eBPF sub-segundo*;
+  * **Fase 3 (Mai – Jul 2027):** *5. Validação Prática do OMM* (após aprovação no **CEP/UFPE**).
 
 ---
 
-### Slide 32: Roadmap de Extensões até a Defesa Final
-* **O que está na tela:** 4 frentes em ordem de prioridade:
-  1. **Curva de *Trace Sampling* ($10\%$ head vs. tail) & Validação Externa em GKE (Terraform);**
-  2. **Validação Prática do OMM com Profissionais da Indústria** (grupo focal, survey, 2–3 organizações);
-  3. **Latência Sub-Segundo ($50\text{--}300\,\text{ms}$) & Telemetria eBPF Ativa** (Beyla / Cilium + *exemplars*);
-  4. **Falhas Compostas Simultâneas (`CP1`) & Autocura (OMM Nível 5)**.
+### Slide 32: Roadmap Focalizado até a Defesa Final (Consolidação do Nível 4)
+* **O que está na tela:** 4 entregas exequíveis em 9 meses para consolidar plenamente o **Nível 4** (posicionando **Autocura / Operator Nível 5** como visão pós-doutorado):
+  1. **Curva de *Trace Sampling* ($10\%$ head vs. tail) & Validação Efêmera em GKE (Terraform)** (sem `Beyla` passivo no baseline e com `S3-Top` corrigido: `top -> logs`);
+  2. **Falhas Compostas Simultâneas para Testar Vínculo Causal (`CP1`)** (`4b` vs. `4c`);
+  3. **Latência Sub-Segundo ($50\text{--}300\,\text{ms}$) com Telemetria eBPF Ativa** (Beyla / Cilium);
+  4. **Validação Prática do OMM com Profissionais da Indústria** (sob protocolo aprovado no **CEP/UFPE**).
 
 ---
 
 ### Slide 33: Cronograma Datado até a Defesa Final (Nov 2026 – Nov 2027)
-* **O que está na tela:** Fases 0 a 4 ancoradas em datas reais: **Fase 0 concluída em Nov 2026**, convites da banca em Dez 2026, **Exame de Qualificação em meados de Jan 2027**, campanha GKE/*sampling* em Fev–Abr 2027, validação prática do OMM em Mai–Jul 2027 e **Defesa Final em Nov 2027**.
+* **O que está na tela:** Fases 0 a 4 com marcos técnicos, éticos e de publicação: inclui explicitamente a **submissão ao CEP/UFPE (Plataforma Brasil) já na Fase 1 (Dez 2026 – Jan 2027)** para viabilizar o grupo focal, survey e casos organizacionais da Fase 3 (Mai–Jul 2027) antes da **Defesa Final DPROF em Nov 2027**.
 
 ---
 
@@ -404,9 +391,25 @@ Aqui o desfecho de cada ensaio é **binário** ($Acc \in \{0, 1\}$: errou ou ace
 * **Como responder:**
   > *"Concordamos plenamente: na versão consolidada da tese deixamos explícito que Kalman (1959) é usado como **metáfora arquitetural de projeto**, e não como prova algébrica de teoria de controle. A metáfora ajuda a separar monitoramento sintomático (*known unknowns*) de observabilidade estruturada para inferir causas internas de falhas latentes (*unknown unknowns*)."*
 
-### Pergunta 5: *"O Modelo de Maturidade (OMM) já está validado?"*
+### Pergunta 5: *"O Modelo de Maturidade (OMM) já está validado? E como fica o Comitê de Ética (CEP)?"*
 * **Como responder:**
-  > *"Ainda não em campo organizacional — e assumimos isso de forma transparente. Os experimentos controlados fornecem **evidência laboratorial inicial** distinguindo os Níveis 2, 3 e 4 em capacidade diagnóstica. A validação formal do OMM junto a praticantes — via grupo focal, survey estruturado e aplicação em 2 a 3 organizações, endereçando o *Validation Gap* de Wendler (2012) — está planejada como a Fase 3 do nosso cronograma (Maio a Julho de 2027)."*
+  > *"Ainda não em campo organizacional — e assumimos isso de forma transparente. Os experimentos controlados fornecem **evidência laboratorial inicial** distinguindo os Níveis 2, 3 e 4 em capacidade diagnóstica (inclusive mostrando como a regra *stage-gate* não-compensatória $\min_k \lfloor C(D_k) \rfloor$ aponta corretamente o gargalo em $D_5$ quando se roda 100% tracing sem amostragem). Para a validação formal com praticantes na Fase 3 (Maio–Julho de 2027), já antecipamos a submissão do protocolo ao **CEP/UFPE (Plataforma Brasil)** na Fase 1, garantindo tempo hábil de tramitação ética antes do grupo focal, survey e aplicação em 2–3 organizações."*
+
+### Pergunta 6: *"Qual é o ineditismo de doutorado além de integrar a stack LGTM padrão (OTel + Prometheus + Loki + Tempo) via Helm?"*
+* **Como responder:**
+  > *"Integrar charts da CNCF é apenas o meio de instanciação; a contribuição de doutorado (DSR + DPROF) está em quatro entregas de conhecimento que a stack LGTM bruta não fornece: (1) formalização e prova empírica do *Cascading Span Bias* ($0\%$ no tracing inclusivo) resolvido por decomposição *zero-training* de *self-time* com união de intervalos concorrentes (sem exigir treino histórico offline de GNN/ML como Nezha ou MRCA); (2) isolamento experimental entre complementaridade multimodal (`4c`) e correlação cruzada (`4b`); (3) decomposição multi-implantação ($k=5$) separando o multiplicador OTLP *in-band* dentro dos pods ($+115{,}6\%$ CPU) do piso fixo *out-of-band* de RAM ($33{,}4\%$); e (4) o modelo prescritivo $5\times 5$ do OMM com 15 QCIs e regra *stage-gate*."*
+
+### Pergunta 7: *"Por que `4b` acertou $50\%$ ($5/10$) em `network-delay` enquanto `4c` acertou $70\%$ ($7/10$) na `SEED=42`?"*
+* **Como responder:**
+  > *"Auditando os JSONLs linha a linha, verificamos que `4a'`, `4c` e `4b` isolaram **exatamente os mesmos 5 atrasos silenciosos de gRPC** (`cart` e `currency`, ensaios 3, 5, 6, 14 e 28) via `TEMPO_SELF_TIME` (McNemar $p = 1{,}000$, sem diferença estatística). A diferença de 2 ensaios ocorreu exclusivamente em `shipping` (chamado com menor frequência nas jornadas de checkout do Locust), onde na execução de `4c` houve disparo intermitente de erro HTTP em log e um restart de container capturado pelo detector isolado."*
+
+### Pergunta 8: *"Onde está o 4º sinal — Eventos ($E$) — se a arquitetura usa apenas 3 backends (Prometheus, Loki e Tempo)?"*
+* **Como responder:**
+  > *"Eventos estruturais do Control Plane do Kubernetes ($E$ — criação, término abrupto, *restarts* e transições de pods) não exigem um quarto banco de dados dedicado: no PANOPTES eles são projetados em séries temporais estruturadas via `kube-state-metrics` dentro do Prometheus (consultados via PromQL `kube_pod_container_status_restarts_total` e `container_start_time_seconds`) e complementados pelos fluxos de container no Loki."*
+
+### Pergunta 9: *"Sua fórmula de *Self-Time* gera valores negativos quando um microsserviço faz chamadas filhas em paralelo?"*
+* **Como responder:**
+  > *"Não! Tanto na equação do Slide 22 quanto na função Python `calculate_exclusive_self_time` do motor de RCA, nós ordenamos e fundimos todos os intervalos temporais sobrepostos dos spans filhos ($\mathcal{U}_{\text{children}}$) limitados à janela do pai antes de subtrair de $D(s_i)$, aplicando ainda $\max(0, \dots)$. Assim, chamadas paralelas (*fan-out* concorrente) nunca são contadas em dobro nem produzem *self-time* negativo."*
 
 ---
-*Documento atualizado e sincronizado com a versão consolidada da tese e os 34 slides da apresentação de qualificação (Janeiro de 2027).*
+*Documento atualizado e sincronizado com a versão blindada da tese e os 34 slides da apresentação de qualificação DPROF CIn-UFPE (Janeiro de 2027).*

@@ -12,9 +12,9 @@ Considering this scenario, this study aims to investigate how to tackle this com
 
 To provide a comprehensive answer to this overarching question, four Secondary Research Questions (SRQs) have been delineated:
 
-\textbf{SRQ1:} \textit{What are the minimum architectural requirements and open-source components needed to compose a complete observability layer (Metrics, Logs, and Tracing) in Kubernetes orchestrators?}
+\textbf{SRQ1:} \textit{What are the minimum architectural requirements and open-source components needed to compose a complete observability layer ($\mathcal{O} = \{M, L, T, E\}$, encompassing Metrics, Logs, Distributed Traces, and Control-Plane Events projected via cluster-state metrics and container streams) in Kubernetes orchestrators?}
 
-\textbf{SRQ2:} \textit{How can we instantiate a reference architecture using open-source tools that ensures semantic integration between the pillars of observability without excessively burdening cluster resources?}
+\textbf{SRQ2:} \textit{What is the architectural trade-off between open-source multimodal semantic integration (OTLP) and the operational resource envelope (in-band application CPU overhead and out-of-band fixed storage memory) across Kubernetes cluster nodes?}
 
 \textbf{SRQ3:} \textit{What is the impact of the proposed architecture on the effectiveness of fault detection and root-cause diagnosis compared to a standard (Vanilla Baseline) Kubernetes installation?}
 

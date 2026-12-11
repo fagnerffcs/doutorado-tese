@@ -187,11 +187,12 @@ Saídas salvas localmente em `${DATA_DIR}`:
 Para medir o trade-off da Fase 2 sem precisar destruir o cluster entre políticas de amostragem:
 
 1. Altere `trace_sampling_policy` em `terraform.tfvars` para `"head_10pct"` e rode `terraform apply -auto-approve` (atualiza apenas o arquivo local `generated/gke-ansible-vars.yml` e a label do cluster, em segundos!).
-2. Reaplique o playbook (atualiza o `panoptes-collector` para usar `probabilistic_sampler` a 10%):
+2. Reaplique o playbook (injeta `OTEL_TRACES_SAMPLER=parentbased_traceidratio` a `0.10` diretamente nos SDKs dos pods do `otel-demo` para cortar a serialização OTLP *in-band*, mantendo `batch` no `panoptes-collector` sem dupla amostragem):
    ```bash
    cd "${ANSIBLE_DIR}"
    ansible-playbook deploy-panoptes.yml -e @"${GKE_VARS}"
    kubectl rollout status deployment/panoptes-collector-collector -n monitoring --timeout=120s
+   kubectl get deployment frontend -n otel-demo -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="OTEL_TRACES_SAMPLER")]}'; echo
    ```
 3. Crie nova subpasta local e colete S2 + S4b:
    ```bash
@@ -201,7 +202,7 @@ Para medir o trade-off da Fase 2 sem precisar destruir o cluster entre política
    python3 "${PYTHON_DIR}/run-scenario2-overhead.py"
    python3 "${PYTHON_DIR}/run-scenario4-optimized-trials.py" --seed 42
    ```
-4. Repita com `trace_sampling_policy = "tail_latency_error"` salvando em `chapters/06.experiment/data/gke/sampling_tail/`.
+4. Repita com `trace_sampling_policy = "tail_latency_error"` salvando em `chapters/06.experiment/data/gke/sampling_tail/` (o playbook restaura automaticamente `parentbased_always_on` nos SDKs da aplicação e ativa `tail_sampling` no `panoptes-collector`).
 
 ---
 
