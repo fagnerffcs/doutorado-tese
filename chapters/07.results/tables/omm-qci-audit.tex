@@ -1,0 +1,41 @@
+\begin{table}[htbp]
+    \centering
+    \caption{Illustrative laboratory audit of the 15 OMM Quantitative Capability Indicators ($\text{QCI}_{1.1}$--$\text{QCI}_{5.3}$, scored on $c_{k.j} \in [1.0, 5.0]$) across \textbf{S3-Top}, \textbf{S4a$'$}, and the un-sampled \textbf{S4b (PANOPTES)} testbed under Equation~(\ref{eq:omm_stage_gate_scoring}).}
+    \label{tab:omm-qci-audit}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.10}
+    \begin{tabularx}{\textwidth}{@{} l l >{\raggedright\arraybackslash}X c c c @{}}
+        \toprule
+        \textbf{Dim.} & \textbf{QCI} & \textbf{Measured Laboratory Evidence / Operational Audit Basis} & \textbf{S3-Top} & \textbf{S4a$'$} & \textbf{S4b (Lab)} \\
+        \midrule
+        \multirow{4}{*}{\textbf{$D_1$}} & $d_{1.1}$ & Signal coverage across active pods ($M, L, E$ in CLI; $T$-only in 4a$'$; $M, L, T, E$ in 4b) & $2.0$ & $2.0$ & $4.0$ \\
+         & $d_{1.2}$ & OTLP / W3C standardization ($0\%$ in CLI vs.\ $100\%$ OTLP SDK/Collector parity) & $1.0$ & $4.0$ & $4.0$ \\
+         & $d_{1.3}$ & Kernel/runtime depth (\texttt{metrics-server} vs.\ \texttt{cAdvisor}/\texttt{node-exporter}; eBPF inactive in RCA) & $2.0$ & $1.0$ & $3.0$ \\
+         & \multicolumn{2}{r}{\textit{Dimensional Mean $C(D_1)$:}} & \textit{1.67} & \textit{2.33} & \textbf{\textit{3.67}} \\
+        \midrule
+        \multirow{4}{*}{\textbf{$D_2$}} & $d_{2.1}$ & Automatic Kubernetes topological enrichment (\texttt{namespace}, \texttt{pod}, \texttt{service.name}) & $2.0$ & $4.0$ & $4.0$ \\
+         & $d_{2.2}$ & Cross-pillar coupling (JSON \texttt{trace\_id} in Loki and Tempo \texttt{metricsGenerator} exemplars) & $1.0$ & $2.0$ & $4.0$ \\
+         & $d_{2.3}$ & Concurrency-safe exclusive span \texttt{self-time} isolation ($T_{\text{self}}(s_i)$, Equation~\ref{eq:omm_exclusive_selftime}) & $1.0$ & $4.0$ & $4.0$ \\
+         & \multicolumn{2}{r}{\textit{Dimensional Mean $C(D_2)$:}} & \textit{1.33} & \textit{3.33} & \textbf{\textit{4.00}} \\
+        \midrule
+        \multirow{4}{*}{\textbf{$D_3$}} & $d_{3.1}$ & Automated HTTP API detection without imperative \texttt{kubectl} polling (\textbf{ADR-0002}) & $2.0$ & $2.0$ & $4.0$ \\
+         & $d_{3.2}$ & Automated root-cause accuracy ($Acc \ge 80\%$) and KM median latency ($\le 30\,\text{s}$) & $3.0$ & $2.0$ & $4.0$ \\
+         & $d_{3.3}$ & Immunity to upstream \textit{Cascading Span Bias} ($0\%$ cascade misattribution vs.\ $100\%$ in 4a) & $2.0$ & $4.0$ & $4.0$ \\
+         & \multicolumn{2}{r}{\textit{Dimensional Mean $C(D_3)$:}} & \textit{2.33} & \textit{2.67} & \textbf{\textit{4.00}} \\
+        \midrule
+        \multirow{4}{*}{\textbf{$D_4$}} & $d_{4.1}$ & Production SLI/SLO error-budget governance (unconfigured in controlled laboratory testbed) & $1.0$ & $1.0$ & $1.0$ \\
+         & $d_{4.2}$ & Declarative Chaos Mesh CRD verification (episodic benchmark campaigns, non-CI/CD) & $3.0$ & $3.0$ & $3.0$ \\
+         & $d_{4.3}$ & Closed-loop autonomous remediation / rollback gates (Level~5 scope; out of scope) & $1.0$ & $1.0$ & $1.0$ \\
+         & \multicolumn{2}{r}{\textit{Dimensional Mean $C(D_4)$ (Organizational / Governance Bottleneck):}} & \textit{1.67} & \textit{1.67} & \textit{1.67} \\
+        \midrule
+        \multirow{4}{*}{\textbf{$D_5$}} & $d_{5.1}$ & Probe-Effect budget ($\Omega$): core stack meets $\le 15\%$ CPU / $\le 30\%$ RAM, but 100\% OTLP adds $+97.5\%$ ($+157.7\%/\text{RPS}$) total CPU & $4.0$ & $2.0$ & $2.0$ \\
+         & $d_{5.2}$ & Adaptive / tail-based trace sampling (\texttt{trace\_sampling\_policy: none} in Phase~0 benchmark) & $1.0$ & $1.0$ & $1.0$ \\
+         & $d_{5.3}$ & Index-free / label-only persistence (Tempo blocks \& Loki chunks vs.\ ephemeral node logs) & $2.0$ & $4.0$ & $4.0$ \\
+         & \multicolumn{2}{r}{\textit{Dimensional Mean $C(D_5)$ (Instrumentation-Economics Bottleneck):}} & \textit{2.33} & \textit{2.33} & \textit{2.33} \\
+        \midrule
+        \multicolumn{3}{@{}l}{\textbf{Non-Compensatory Stage-Gate} $\text{Level}_{\text{eff}}(\mathcal{S}) = \min_{k \in \{1..5\}} \lfloor C(D_k) \rfloor$} & $\mathbf{1}$ & $\mathbf{1}$ & $\mathbf{1}$ \\
+        \multicolumn{3}{@{}l}{\textbf{Euclidean Maturity Progression Index} $\mathcal{I}(\mathcal{S}) \in [0, 1]$ (Equation~\ref{eq:omm_stage_gate_scoring})} & $\mathbf{0.210}$ & $\mathbf{0.352}$ & $\mathbf{0.476}$ \\
+        \bottomrule
+    \end{tabularx}
+    \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author (2026). Note: Illustrates why laboratory configurations are not assigned certified Level~2--4 organizational labels despite S4b achieving Level~4 technical targets in $D_2$ ($4.00$) and $D_3$ ($4.00$). \par\medskip
+\end{table}

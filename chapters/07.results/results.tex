@@ -1,7 +1,7 @@
 \chapter{Results and Discussion}
 \label{chap:results-and-discussion}
 
-This chapter presents the empirical findings obtained from our $2 \times 2$ factorial base extended with fair native baselines, architectural ablations, out-of-sample validation, and multi-deployment overhead replications. The evaluation is structured across two core dimensions: steady-state resource overhead (Scenarios~1 and~2 across $k=5$ independent deployments plus the initial run) and fault-diagnostic performance under injected degradation (Scenarios~3, 3-Retest, 3-Top, and~4a--4c across \texttt{SEED=42} and \texttt{SEED=43}).
+This chapter presents the empirical findings obtained from our $2 \times 2$ factorial design anchored on a fair native Kubernetes CLI comparator (\textbf{Scenario~3-Top}, \textbf{ADR-0008}) and extended with engine-rule and modality ablations (\textbf{S3 Log-Only}, \textbf{4a}, \textbf{4a$'$}, \textbf{4c}), out-of-sample seed validation (\texttt{RANDOM\_SEED = 43}), and multi-deployment overhead replications ($k=5$). The evaluation is structured across two core dimensions: descriptive steady-state resource overhead characterization (Scenarios~1 and~2 across $k=5$ independent deployments plus the initial run, evaluating $H_{1,3}$) and confirmatory fault-diagnostic inference under injected degradation (contrasting PANOPTES \textbf{4b} primarily against \textbf{S3-Top} across \texttt{SEED=42} and \texttt{SEED=43} for $H_{1,1}$ and $H_{1,2}$).
 
 To ensure scientific replicability, eliminate human operator bias, and mitigate environmental desynchronization (such as clock drift), the entire data collection process was governed by automated out-of-band orchestration scripts implemented in Python and Bash.
 

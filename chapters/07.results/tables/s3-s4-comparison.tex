@@ -7,18 +7,18 @@
         \toprule
         \textbf{Experimental Scenario (Seed)} & \textbf{Success ($Acc=1$)} & \textbf{95\% Wilson CI} & \textbf{Censored ($300\,\text{s}$)} & \textbf{KM Median $MTTDiag$} & \textbf{RMST ($300\,\text{s}$)} \\
         \midrule
-        \textbf{S3: Vanilla Log-Only (42)} & $6/30$ ($20.00\%$) & $[9.5\%, 37.3\%]$ & $24/30$ ($80.0\%$) & $>300\,\text{s}$ & $242.42\,\text{s}$ \\
-        \textbf{S3-Retest: Vanilla Log-Only (42)} & $7/30$ ($23.33\%$) & $[11.8\%, 40.9\%]$ & $22/30$ ($73.3\%$) & $>300\,\text{s}$ & $233.20\,\text{s}$ \\
-        \textbf{S3-Top: Vanilla + \texttt{kubectl top} (42)} & $20/30$ ($66.67\%$) & $[48.8\%, 80.8\%]$ & $1/30$ ($3.3\%$) & $35.54\,\text{s}$ & $116.51\,\text{s}$ \\
+        \textbf{S3: Vanilla Log-Only (42, Hist.\ Ref.)} & $6/30$ ($20.00\%$) & $[9.5\%, 37.3\%]$ & $24/30$ ($80.0\%$) & $>300\,\text{s}$ & $242.42\,\text{s}$ \\
+        \textbf{S3-Retest: Vanilla Log-Only (42, Hist.\ Ref.)} & $7/30$ ($23.33\%$) & $[11.8\%, 40.9\%]$ & $22/30$ ($73.3\%$) & $>300\,\text{s}$ & $233.20\,\text{s}$ \\
+        \textbf{S3-Top: Primary Native CLI (42, ADR-0008)} & $23/30$ ($76.67\%$) & $[59.1\%, 88.2\%]$ & $7/30$ ($23.3\%$) & $26.47\,\text{s}$ & $84.36\,\text{s}$ \\
         \textbf{S4a: Monomodal Trace Inclusive (42)} & $0/30$ ($0.00\%$) & $[0.0\%, 11.4\%]$ & $0/30$ ($0.0\%$) & $>300\,\text{s}$ & $300.00\,\text{s}$ \\
         \textbf{S4a$'$: Tempo + \texttt{self-time} Only (42)} & $12/30$ ($40.00\%$) & $[24.6\%, 57.7\%]$ & $8/30$ ($26.7\%$) & $>300\,\text{s}$ & $194.24\,\text{s}$ \\
         \textbf{S4c: 3 Pillars Uncorrelated (42)} & $\mathbf{26/30}$ ($\mathbf{86.67\%}$) & $[70.3\%, 94.7\%]$ & $1/30$ ($3.3\%$) & $\mathbf{20.54\,\text{s}}$ & $\mathbf{59.32\,\text{s}}$ \\
         \textbf{S4b: PANOPTES Multimodal (42)} & $\mathbf{25/30}$ ($\mathbf{83.33\%}$) & $[66.4\%, 92.7\%]$ & $4/30$ ($13.3\%$) & $\mathbf{17.26\,\text{s}}$ & $63.20\,\text{s}$ \\
         \midrule
-        \textbf{S3: Vanilla Log-Only (43)} & $8/30$ ($26.67\%$) & $[14.2\%, 44.4\%]$ & $1/30$ ($3.3\%$) & $>300\,\text{s}$ & $225.95\,\text{s}$ \\
-        \textbf{S3-Top: Vanilla + \texttt{kubectl top} (43)} & $18/30$ ($60.00\%$) & $[42.3\%, 75.4\%]$ & $5/30$ ($16.7\%$) & $23.70\,\text{s}$ & $127.40\,\text{s}$ \\
+        \textbf{S3: Vanilla Log-Only (43, Hist.\ Ref.)} & $8/30$ ($26.67\%$) & $[14.2\%, 44.4\%]$ & $1/30$ ($3.3\%$) & $>300\,\text{s}$ & $225.95\,\text{s}$ \\
+        \textbf{S3-Top: Primary Native CLI (43, ADR-0008)} & $22/30$ ($73.33\%$) & $[55.6\%, 85.8\%]$ & $8/30$ ($26.7\%$) & $25.55\,\text{s}$ & $93.29\,\text{s}$ \\
         \textbf{S4b: PANOPTES Multimodal (43)} & $\mathbf{24/30}$ ($\mathbf{80.00\%}$) & $[62.7\%, 90.5\%]$ & $0/30$ ($0.0\%$) & $\mathbf{23.13\,\text{s}}$ & $\mathbf{75.67\,\text{s}}$ \\
         \bottomrule
     \end{tabular}}
-    \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author (2026). Note: KM Median and RMST treat incorrect attributions as non-converged at $300\,\text{s}$. \par\medskip
+    \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author (2026). Note: KM Median and RMST treat incorrect attributions as non-converged at $300\,\text{s}$. Pre-intervention log-first \texttt{S3-Top} runs (\textbf{ADR-0008}) yielded $20/30$ ($66.67\%$, $\text{RMST}=116.51\,\text{s}$) on Seed~42 and $18/30$ ($60.00\%$, $\text{RMST}=127.40\,\text{s}$) on Seed~43. \par\medskip
 \end{table}

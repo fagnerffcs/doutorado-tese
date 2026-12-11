@@ -1,31 +1,35 @@
-\subsection{Observer Effect, Storage Footprint, and Hypothesis \texorpdfstring{$H_{1,3}$}{H1,3} Evaluation}
+\subsection{Observer Effect, Throughput Normalization, and Hypothesis \texorpdfstring{$H_{1,3}$}{H1,3} Evaluation}
 
 Evaluating instrumentation overhead requires separating in-band application serialization costs from out-of-band backend storage costs~\cite{jain_1991, gregg_2020}:
 
 \begin{enumerate}
-    \item \textbf{In-Band OTLP Export Cost (Operator Finding):} Under the default \texttt{otel-demo} configuration with \textbf{100\% un-sampled trace forwarding} (\texttt{batch} processor only), activating live OTLP export raises total cluster CPU by $+1{,}058.86 \pm 734.22\,\text{mCPU}$ ($+115.61\% \pm 79.10\%$) across $k=5$ deployments (reaching $+191.23\%$ in the initial run) and increases total RAM by $+2{,}975.39 \pm 216.53\,\text{MiB}$ ($+139.17\% \pm 10.84\%$). Most of this CPU increase occurs inside the application pods themselves ($R_{\text{workload}}$ rises from $920.44\,\text{mCPU}$ in S1 to $1{,}757.34\,\text{mCPU}$ in S2) due to continuous gRPC span serialization, whereas S1 fast-fails OTLP export. For practitioners, this $2.15\times$ total CPU multiplier is the true cost of enabling 100\% tracing on a small cluster.
-    
-    \item \textbf{Out-of-Band PANOPTES Stack ($R_{\text{PANOPTES}}$) and $H_{1,3}$ Boundaries:} Across the $k=5$ independent deployments, the \texttt{monitoring} namespace consumed $221.96 \pm 33.66\,\text{mCPU}$ and $2{,}734.94 \pm 128.45\,\text{MiB}$ RAM:
+    \item \textbf{Out-of-Band Core PANOPTES Stack ($R_{\text{PANOPTES}}$) and $H_{1,3}$ Envelope Compliance:} Across all $k=5$ independent deployments (without passive \texttt{grafana/beyla} DaemonSets), the \texttt{monitoring} namespace (Prometheus, Loki, Tempo, Promtail, OTel Gateway Collector, Grafana, \texttt{kube-state-metrics}, and \texttt{node-exporter}) consumed a highly stable $\mathbf{101.23 \pm 7.22\,\text{mCPU}}$ (range $[93.5, 112.6]\,\text{mCPU}$) and $\mathbf{1{,}641.17 \pm 85.50\,\text{MiB}}$ RSS (range $[1{,}559.0, 1{,}738.3]\,\text{MiB}$):
     \begin{itemize}
-        \item \textit{CPU Bound ($\theta_{\text{CPU}} \le 15\%$):} Relative to the instrumented workload ($R_{\text{workload}}$), the PANOPTES stack averages $\mathbf{14.48\% \pm 5.99\%}$ ($9.51\%$ in the initial run), remaining just under the $15\%$ bound, though reaching $\mathbf{24.20\% \pm 2.67\%}$ when normalized against the uninstrumented S1 baseline.
-        \item \textit{Memory Bound ($\theta_{\text{RAM}} \le 30\%$ of Data Plane):} When normalized against the actual $8\,\text{GiB}$ ($8{,}192\,\text{MiB}$) worker-node Data Plane capacity (excluding the \texttt{NoSchedule}-tainted control plane), the fixed storage working set of Prometheus, Loki, and Tempo consumes $\mathbf{33.39\% \pm 1.57\%}$ across the $k=5$ deployments ($39.50\%$ in the initial run) and $114.95\% \pm 2.86\%$ of the pruned workload memory. Thus, \textbf{$H_{1,3}$ is only partially supported}: the out-of-band stack's dynamic CPU stays near the $15\%$ threshold, but its fixed RAM footprint exceeds the $30\%$ worker-node ceiling and total CPU more than doubles when in-band OTLP instrumentation is included.
+        \item \textit{CPU Bound ($\theta_{\text{CPU}} \le 15\%$):} Relative to the instrumented workload ($R_{\text{workload}}$), out-of-band stack CPU averaged $\mathbf{10.46\% \pm 5.35\%}$ (range $[4.58\%, 14.99\%]$, satisfying $\le 15\%$ in all $5/5$ deployments) and $\mathbf{14.04\% \pm 0.99\%}$ relative to the uninstrumented S1 baseline.
+        \item \textit{Memory Bound ($\theta_{\text{RAM}} \le 30\%$ of Data Plane):} Normalized against the usable $8\,\text{GiB}$ ($8{,}192\,\text{MiB}$) worker-node Data Plane capacity (excluding the \texttt{NoSchedule}-tainted control plane), the core PANOPTES working set occupied $\mathbf{20.03\% \pm 1.04\%}$ (range $[19.03\%, 21.22\%]$, strictly below the $30\% = 2{,}457.6\,\text{MiB}$ ceiling in all $5/5$ deployments). Contrasting this clean baseline against our preserved preliminary $k=5$ campaign that co-deployed passive \texttt{grafana/beyla} eBPF DaemonSets ($2{,}734.94 \pm 128.45\,\text{MiB}$, or $33.39\%$ of $8\,\text{GiB}$) isolates the passive eBPF DaemonSet footprint at $+1{,}093.8\,\text{MiB}$ ($+13.35\%$ of worker RAM) and $+120.7\,\text{mCPU}$.
+    \end{itemize}
+
+    \item \textbf{In-Band OTLP Export Cost and Throughput-Normalized Bimodality ($\text{mCPU}/\text{RPS}$):} Including in-band application instrumentation, total cluster consumption ($R_{\text{S2}} - R_{\text{S1}}$) rose by $+691.91 \pm 869.45\,\text{mCPU}$ ($+97.52\% \pm 122.16\%$) and $+1{,}914.55 \pm 166.03\,\text{MiB}$ ($+92.06\% \pm 15.32\%$). Separating the closed-loop Locust \texttt{load-generator} pod ($489.93\,\text{mCPU}$ in S1 vs.\ $462.32\,\text{mCPU}$ in S2) from the application microservices and normalizing by concurrent Locust throughput (\texttt{:8089/stats/requests}) exposes a striking \textbf{bimodal in-band regime} under 100\% un-sampled tracing:
+    \begin{itemize}
+        \item In \textbf{3 of 5 deployments} (Replications~1, 3, and~5), S2 maintained S1-equivalent request rates ($1.03\text{--}1.20\,\text{req/s}$ vs.\ $1.06\text{--}1.20\,\text{req/s}$ in S1) with minimal total CPU delta ($+17.1$ to $+127.5\,\text{mCPU}$, or $+2.3\%$ to $+17.5\%$; RPS-normalized total cost $644.5\text{--}780.5$ vs.\ $647.6\,\text{mCPU}/\text{RPS}$ in S1).
+        \item In \textbf{2 of 5 deployments} (Replications~2 and~4), application-only microservice CPU surged from $231.2\,\text{mCPU}$ to $1{,}667\text{--}1{,}949\,\text{mCPU}$ under continuous OTLP span serialization and runtime GC contention on $4\,\text{GiB}$ nodes, which simultaneously throttled closed-loop Locust throughput down to $0.74\text{--}0.80\,\text{req/s}$ and elevated throughput-normalized cluster cost to $2{,}855.7\text{--}3{,}206.1\,\text{mCPU}/\text{RPS}$ (raising the $k=5$ normalized mean to $1{,}645.39\,\text{mCPU}/\text{RPS}$, or $+157.68\%$).
     \end{itemize}
 \end{enumerate}
 
-A two-sided paired Wilcoxon test across the $k=5$ deployment means ($p = 0.062$ for both CPU and RAM, the exact minimum $p$-value for $n=5$ pairs) reflects the consistent direction of resource increase across deployments rather than statistical equivalence to zero. Notably, workload CPU in Scenario~2 varied substantially across independent deployments (from $937.2\,\text{mCPU}$ in Replication~2 to $2{,}750.5\,\text{mCPU}$ in Replication~3, $\text{SD} = 745.45\,\text{mCPU}$), reflecting sensitivity of synthetic Locust \texttt{load-generator} throughput to post-provisioning pod startup timing and confirming why multi-deployment replication is essential over single-run sampling; additionally, the $k=5$ replications include the passive footprint of \texttt{grafana/beyla} deployed by \texttt{deploy-panoptes.yml}. Figures~\ref{fig:scenario2_cpu_overhead} and~\ref{fig:scenario2_memory_overhead} illustrate the initial $N=30$ sample distributions.
+This throughput-normalized decomposition falsifies the hypothesis that S2 CPU variance stemmed from higher synthetic traffic volume; rather, while the \textbf{out-of-band core PANOPTES stack satisfies both $H_{1,3}$ operational thresholds across $5/5$ deployments} ($10.46\%$ CPU, $20.03\%$ Data Plane RAM), \textbf{100\% un-sampled in-band OTLP export introduces bimodal application CPU contention} ($+97.52\%$ raw / $+157.68\%$ per RPS), rendering head- or tail-based trace sampling indispensable in production (\textbf{Descriptive Verdict on $H_{1,3}$: Out-of-Band Stack Bounds Satisfied; Full Operator Envelope Partially Supported Pending Trace Sampling}). Figures~\ref{fig:scenario2_cpu_overhead} and~\ref{fig:scenario2_memory_overhead} illustrate the deployment-level mean distributions across the $k=5$ independent cluster deployments.
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.78\textwidth]{images/results/scenario2_cpu_overhead.png}
-    \caption{Steady-state CPU utilization distributions across Scenarios~1 and~2 (initial run, $N=30$, $16\,\text{s}$ interval).}
+    \includegraphics[width=0.80\textwidth]{images/results/k5_cpu_overhead_en.png}
+    \caption{Deployment-level mean steady-state CPU utilization across Scenarios~1 and~2 ($k=5$ independent cluster deployments, 30 samples at $16\,\text{s}$ per deployment; 100\% un-sampled tracing, passive \texttt{Beyla} isolated).}
     \label{fig:scenario2_cpu_overhead}
     \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author (2026) \par\medskip
 \end{figure}
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.78\textwidth]{images/results/scenario2_memory_overhead.png}
-    \caption{Steady-state resident memory (RSS) distributions across Scenarios~1 and~2 (initial run, $N=30$, $16\,\text{s}$ interval).}
+    \includegraphics[width=0.80\textwidth]{images/results/k5_memory_overhead_en.png}
+    \caption{Deployment-level mean resident memory (RSS) distributions across Scenarios~1 and~2 ($k=5$ independent cluster deployments, showing core PANOPTES stack compliance below the $30\%$ Data Plane ceiling of $2{,}458\,\text{MiB}$).}
     \label{fig:scenario2_memory_overhead}
     \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author (2026) \par\medskip
 \end{figure}

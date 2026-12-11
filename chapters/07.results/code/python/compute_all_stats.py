@@ -142,22 +142,30 @@ def compare_pair(label, rows_a, rows_b, exclude_cpu=False):
 
 
 def main():
-    print("=== 1. OVERHEAD REPLICATIONS (k=5) ===")
+    print("=== 1. OVERHEAD REPLICATIONS (k=5, DESCRIPTIVE + LOCUST RPS) ===")
     s1_files = sorted(glob.glob(os.path.join(REP_DIR, "scenario1_rep*.csv")))
     s2_files = sorted(glob.glob(os.path.join(REP_DIR, "scenario2_rep*.csv")))
-    s1_cpu, s1_ram, s2_tot_cpu, s2_tot_ram, s2_stack_cpu, s2_stack_ram = [], [], [], [], [], []
+    s1_cpu, s1_ram, s2_w_cpu, s2_w_ram, s2_tot_cpu, s2_tot_ram, s2_stack_cpu, s2_stack_ram = [], [], [], [], [], [], [], []
+    s1_rps, s2_rps = [], []
     for p1, p2 in zip(s1_files, s2_files):
         r1 = list(csv.DictReader(open(p1)))
         r2 = list(csv.DictReader(open(p2)))
         s1_cpu.append(statistics.mean(float(x["total_cpu_millicores"]) for x in r1))
         s1_ram.append(statistics.mean(float(x["total_memory_mib"]) for x in r1))
+        s2_w_cpu.append(statistics.mean(float(x["workload_cpu_millicores"]) for x in r2))
+        s2_w_ram.append(statistics.mean(float(x["workload_memory_mib"]) for x in r2))
         s2_tot_cpu.append(statistics.mean(float(x["total_cluster_cpu_millicores"]) for x in r2))
         s2_tot_ram.append(statistics.mean(float(x["total_cluster_memory_mib"]) for x in r2))
         s2_stack_cpu.append(statistics.mean(float(x["panoptes_cpu_millicores"]) for x in r2))
         s2_stack_ram.append(statistics.mean(float(x["panoptes_memory_mib"]) for x in r2))
-    w_cpu_p = stats.wilcoxon(s2_tot_cpu, s1_cpu, alternative="two-sided").pvalue
-    w_ram_p = stats.wilcoxon(s2_tot_ram, s1_ram, alternative="two-sided").pvalue
-    print(f"k={len(s1_cpu)} paired Wilcoxon (S2_total vs S1): CPU p = {w_cpu_p:.3f}, RAM p = {w_ram_p:.3f}")
+        if "locust_rps" in r1[0] and "locust_rps" in r2[0]:
+            s1_rps.append(statistics.mean(float(x["locust_rps"]) for x in r1))
+            s2_rps.append(statistics.mean(float(x["locust_rps"]) for x in r2))
+    print(f"k={len(s1_cpu)} Stack/Workload CPU: {statistics.mean(100*p/w for p,w in zip(s2_stack_cpu,s2_w_cpu)):.2f}% | Stack/8GiB RAM: {statistics.mean(100*p/8192.0 for p in s2_stack_ram):.2f}%")
+    if s1_rps and s2_rps:
+        c1_rps = [c/r for c,r in zip(s1_cpu,s1_rps)]
+        c2_rps = [c/r for c,r in zip(s2_tot_cpu,s2_rps)]
+        print(f"Locust RPS: S1={statistics.mean(s1_rps):.2f} req/s ({statistics.mean(c1_rps):.2f} mCPU/RPS) | S2={statistics.mean(s2_rps):.2f} req/s ({statistics.mean(c2_rps):.2f} mCPU/RPS)")
 
     print("\n=== 2. RCA SCENARIO SUMMARIES ===")
     s3_log_42 = load_rows("scenario3_diagnostic_trials.csv")
@@ -199,6 +207,19 @@ def main():
     compare_pair("S3_log_43 vs S4b_43 (no cpu-stress)", s3_log_43, s4b_43, exclude_cpu=True)
     compare_pair("S3_top_43 vs S4b_43 (all)", s3_top_43, s4b_43, exclude_cpu=False)
     compare_pair("S3_top_43 vs S4b_43 (no cpu-stress)", s3_top_43, s4b_43, exclude_cpu=True)
+
+    lf42_path = os.path.join(DATA_DIR, "scenario3_kubectl_top_trials_logfirst.csv")
+    lf43_path = os.path.join(DATA_DIR, "scenario3_kubectl_top_trials_seed43_logfirst.csv")
+    if os.path.exists(lf42_path) and os.path.exists(lf43_path):
+        print("\n=== 4. ADR-0008 BEFORE/AFTER S3-TOP PRECEDENCE (LOGS->TOP vs TOP->LOGS) ===")
+        s3_lf_42 = load_rows("scenario3_kubectl_top_trials_logfirst.csv")
+        s3_lf_43 = load_rows("scenario3_kubectl_top_trials_seed43_logfirst.csv")
+        summarize_scenario("S3-Top BEFORE logs->top (42)", s3_lf_42)
+        summarize_scenario("S3-Top AFTER  top->logs (42)", s3_top_42)
+        compare_pair("S3-Top_logfirst_42 vs S3-Top_topfirst_42", s3_lf_42, s3_top_42, exclude_cpu=False)
+        summarize_scenario("S3-Top BEFORE logs->top (43)", s3_lf_43)
+        summarize_scenario("S3-Top AFTER  top->logs (43)", s3_top_43)
+        compare_pair("S3-Top_logfirst_43 vs S3-Top_topfirst_43", s3_lf_43, s3_top_43, exclude_cpu=False)
 
 
 if __name__ == "__main__":

@@ -21,22 +21,24 @@ def load_eff(filename):
 
 
 datasets = [
-    ("S3 Log-Only (Seed 42, Acc=20.0%)", "scenario3_diagnostic_trials.csv", "#7f8c8d", "--", 2.0),
-    ("S3 Log-Only (Seed 43, Acc=26.7%)", "scenario3_diagnostic_trials_seed43.csv", "#34495e", "-", 2.0),
-    ("S4a' Tempo Self-Time (Seed 42, Acc=40.0%)", "scenario4a_selftime_trials.csv", "#e67e22", ":", 2.4),
-    ("S3-Top kubectl top (Seed 43, Acc=60.0%)", "scenario3_kubectl_top_trials_seed43.csv", "#9b59b6", "--", 2.0),
-    ("S3-Top kubectl top (Seed 42, Acc=66.7%)", "scenario3_kubectl_top_trials.csv", "#3498db", "-.", 2.2),
-    ("S4b PANOPTES (Seed 43, Acc=80.0%)", "scenario4b_optimized_trials_seed43.csv", "#1e8449", "--", 2.5),
-    ("S4b PANOPTES (Seed 42, Acc=83.3%)", "scenario4b_optimized_trials.csv", "#27ae60", "-", 2.8),
-    ("S4c Uncorrelated 3-Pillar (Seed 42, Acc=86.7%)", "scenario4c_uncorrelated_trials.csv", "#2980b9", "-", 2.4),
+    ("S3 Log-Only (Seed 42", "scenario3_diagnostic_trials.csv", "#7f8c8d", "--", 2.0),
+    ("S3 Log-Only (Seed 43", "scenario3_diagnostic_trials_seed43.csv", "#34495e", "-", 2.0),
+    ("S4a' Tempo Self-Time (Seed 42", "scenario4a_selftime_trials.csv", "#e67e22", ":", 2.4),
+    ("S3-Top kubectl top (Seed 43", "scenario3_kubectl_top_trials_seed43.csv", "#9b59b6", "--", 2.0),
+    ("S3-Top kubectl top (Seed 42", "scenario3_kubectl_top_trials.csv", "#3498db", "-.", 2.2),
+    ("S4b PANOPTES (Seed 43", "scenario4b_optimized_trials_seed43.csv", "#1e8449", "--", 2.5),
+    ("S4b PANOPTES (Seed 42", "scenario4b_optimized_trials.csv", "#27ae60", "-", 2.8),
+    ("S4c Uncorrelated 3-Pillar (Seed 42", "scenario4c_uncorrelated_trials.csv", "#2980b9", "-", 2.4),
 ]
 
 sns.set_theme(style="whitegrid")
 plt.figure(figsize=(10.5, 6.2))
 ax = plt.gca()
 
-for label, fname, color, ls, lw in datasets:
+for prefix, fname, color, ls, lw in datasets:
     df = load_eff(fname)
+    acc_pct = 100.0 * df["event"].mean()
+    label = f"{prefix}, Acc={acc_pct:.1f}%)"
     kmf = KaplanMeierFitter()
     kmf.fit(durations=df["eff_time"], event_observed=df["event"], label=label)
     kmf.plot_survival_function(ax=ax, color=color, linestyle=ls, linewidth=lw, ci_show=False)

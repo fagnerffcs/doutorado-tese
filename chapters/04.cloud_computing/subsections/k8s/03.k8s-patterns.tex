@@ -2,11 +2,11 @@
 
 Data collection in a Kubernetes cluster can be implemented through different architectural patterns, each with specific advantages:
 
-\textbf{DaemonSet (Agent per Node):} This is the most efficient pattern for collecting infrastructure logs and metrics. An agent (such as Fluentd or OpenTelemetry Collector) is deployed on each node of the cluster. It reads logs directly from the `/var/log/containers` directory (or `stdout`/`stderr` streams from Docker/containerd) and collects host metrics, enriching the data with Kubernetes metadata (such as namespace, pod name, labels) \cite{wilkins_2019, creane_2022, dubey_2021}.
+\textbf{DaemonSet (Agent per Node):} Node-local agents (\texttt{Promtail} for container log tailing from \texttt{/var/log/pods} and \texttt{node-exporter} for host counters) run once per node, enriching telemetry with Kubernetes metadata without per-pod duplication~\cite{wilkins_2019, creane_2022, dubey_2021}.
 
-\textbf{Sidecar:} A sidecar container is deployed in the same Pod as the application. Although it consumes more resources, it helps convert logs from legacy applications or service mesh proxies that collect detailed network metrics \cite{burns_2019,ibryam_2019}.
+\textbf{Sidecar:} Co-locating an agent or service-mesh proxy inside every application Pod captures fine-grained L7 traffic~\cite{burns_2019, ibryam_2019}, but multiplies resident memory linearly with Pod count; PANOPTES therefore avoids sidecar collectors on memory-constrained nodes (\texttt{ConH3}).
 
-\textbf{Operators (Kubernetes Operators):} The Operator pattern is widely used to manage the observability lifecycle. For example, the Prometheus Operator \cite{operator_hub_2026} or the OpenTelemetry Operator \cite{otel_operator_2026} automates configuration injection, agent management, and service discovery for metric scraping \cite{dobies_2020,flanders_2024}.
+\textbf{Operators and Centralized Gateway:} Kubernetes Operators (\texttt{Prometheus Operator}~\cite{operator_hub_2026} and \texttt{OpenTelemetry Operator}~\cite{otel_operator_2026}) reconcile declarative CRDs (\texttt{ServiceMonitor}, \texttt{OpenTelemetryCollector})~\cite{dobies_2020, flanders_2024}, allowing PANOPTES to pair lightweight node DaemonSets with a single centralized OTLP Gateway Deployment (\texttt{panoptes-collector}).
 
 \subsubsection{Processing and Storage Layer}
 Once telemetry data is collected, it must be processed and persisted effectively. In a default Kubernetes installation, data is ephemeral: metrics in the Metrics Server are in-memory \cite{muschko_2020}, and node logs are rotated. To achieve the "Storage" stage of the pipeline, the architecture must utilize Kubernetes persistence primitives.

@@ -17,7 +17,7 @@ For this thesis, Chaos Engineering serves a dual purpose:
 
 \subsection{Chaos in Kubernetes: Chaos Mesh}
 
-While early tools like Netflix's Chaos Monkey operated on virtual machines, the Kubernetes ecosystem requires cloud-native fault injection. For this research, we utilize Chaos Mesh, a CNCF project that acts as a Kubernetes Operator \cite{chaos_mesh_2025}.
+While early tools like Netflix's Chaos Monkey operated at the virtual-machine level, Kubernetes requires container- and network-namespace fault injection. Among CNCF chaos platforms (such as LitmusChaos and Chaos Mesh), we selected \textbf{Chaos Mesh} (\texttt{v2.6.3}) \cite{chaos_mesh_2025} for three technical reasons relevant to controlled benchmarking: (i)~its privileged node-level \texttt{chaos-daemon} DaemonSet directly manipulates target container Linux namespaces (\texttt{tc-netem} for network delay, \texttt{stress-ng} inside pod \texttt{cgroups} for CPU saturation, and \texttt{containerd} socket signals for pod termination) without altering application images or injecting sidecars; (ii)~unlike LitmusChaos's per-experiment runner-pod architecture, Chaos Mesh reconciles declarative CRDs in-place with minimal scheduling jitter, allowing precise $T_0$ timestamping; and (iii)~it supports exact pod-instance selectors (\textbf{ADR-0004}), preventing collateral perturbation of backing caches.
 
 Chaos Mesh allows the definition of experiments as code (YAML manifests), covering various fault types:
 \begin{itemize}

@@ -18,6 +18,7 @@
     trace_sampling_policy: "none"
     otel_collector_contrib_image: "otel/opentelemetry-collector-contrib:0.114.0"
     strip_monitoring_probes: true
+    enable_beyla: true
 
   tasks:
     - name: Ensure required namespaces exist
@@ -81,22 +82,22 @@
                     label: grafana_dashboard
                 service:
                   type: {{ grafana_service_type }}
-                {%- if grafana_service_type == 'NodePort' %}
+              {% if grafana_service_type == 'NodePort' %}
                   nodePort: {{ grafana_node_port }}
-                {%- endif %}
-                {%- if dedicated_observability_pool | bool and observability_node_selector | length > 0 %}
+              {% endif %}
+              {% if dedicated_observability_pool | bool and observability_node_selector | length > 0 %}
                 nodeSelector:
-                {%- for k, v in observability_node_selector.items() %}
+              {% for k, v in observability_node_selector.items() %}
                   {{ k }}: "{{ v }}"
-                {%- endfor %}
-                {%- endif %}
-                {%- if observability_tolerations | length > 0 %}
+              {% endfor %}
+              {% endif %}
+              {% if observability_tolerations | length > 0 %}
                 tolerations:
                   - key: "panoptes.io/role"
                     operator: "Equal"
                     value: "observability"
                     effect: "NoSchedule"
-                {%- endif %}
+              {% endif %}
                 enabled: true
                 additionalDataSources:
                   - name: Loki
@@ -152,19 +153,19 @@
                   scrapeInterval: 15s
                   enableRemoteWriteReceiver: true
                   serviceMonitorSelectorNilUsesHelmValues: false
-                {%- if dedicated_observability_pool | bool and observability_node_selector | length > 0 %}
+              {% if dedicated_observability_pool | bool and observability_node_selector | length > 0 %}
                   nodeSelector:
-                {%- for k, v in observability_node_selector.items() %}
+              {% for k, v in observability_node_selector.items() %}
                     {{ k }}: "{{ v }}"
-                {%- endfor %}
-                {%- endif %}
-                {%- if observability_tolerations | length > 0 %}
+              {% endfor %}
+              {% endif %}
+              {% if observability_tolerations | length > 0 %}
                   tolerations:
                     - key: "panoptes.io/role"
                       operator: "Equal"
                       value: "observability"
                       effect: "NoSchedule"
-                {%- endif %}
+              {% endif %}
                   resources:
                     requests:
                       cpu: 100m
@@ -172,21 +173,21 @@
                     limits:
                       cpu: 1000m
                       memory: 2Gi
-              {%- if dedicated_observability_pool | bool and observability_node_selector | length > 0 %}
+              {% if dedicated_observability_pool | bool and observability_node_selector | length > 0 %}
               alertmanager:
                 alertmanagerSpec:
                   nodeSelector:
-                {%- for k, v in observability_node_selector.items() %}
+              {% for k, v in observability_node_selector.items() %}
                     {{ k }}: "{{ v }}"
-                {%- endfor %}
-                {%- if observability_tolerations | length > 0 %}
+              {% endfor %}
+              {% if observability_tolerations | length > 0 %}
                   tolerations:
                     - key: "panoptes.io/role"
                       operator: "Equal"
                       value: "observability"
                       effect: "NoSchedule"
-                {%- endif %}
-              {%- endif %}
+              {% endif %}
+              {% endif %}
               prometheus-node-exporter:
                 hostRootFsMount:
                   enabled: false
@@ -350,22 +351,22 @@
                 name: panoptes-collector
                 namespace: monitoring
               spec:
-              {%- if trace_sampling_policy == 'tail_latency_error' %}
+              {% if trace_sampling_policy == 'tail_latency_error' %}
                 image: {{ otel_collector_contrib_image }}
-              {%- endif %}
-              {%- if dedicated_observability_pool | bool and observability_node_selector | length > 0 %}
+              {% endif %}
+              {% if dedicated_observability_pool | bool and observability_node_selector | length > 0 %}
                 nodeSelector:
-              {%- for k, v in observability_node_selector.items() %}
+              {% for k, v in observability_node_selector.items() %}
                   {{ k }}: "{{ v }}"
-              {%- endfor %}
-              {%- endif %}
-              {%- if observability_tolerations | length > 0 %}
+              {% endfor %}
+              {% endif %}
+              {% if observability_tolerations | length > 0 %}
                 tolerations:
                   - key: "panoptes.io/role"
                     operator: "Equal"
                     value: "observability"
                     effect: "NoSchedule"
-              {%- endif %}
+              {% endif %}
                 config: |
                   receivers:
                     otlp:
@@ -375,7 +376,7 @@
                           endpoint: 0.0.0.0:4318
                   processors:
                     batch: {}
-                  {%- if trace_sampling_policy == 'tail_latency_error' %}
+              {% if trace_sampling_policy == 'tail_latency_error' %}
                     tail_sampling:
                       decision_wait: 10s
                       num_traces: 50000
@@ -393,7 +394,7 @@
                           type: probabilistic
                           probabilistic:
                             sampling_percentage: 10
-                  {%- endif %}
+              {% endif %}
                   exporters:
                     otlp/tempo:
                       endpoint: "tempo.monitoring.svc.cluster.local:4317"
@@ -406,11 +407,11 @@
                     pipelines:
                       traces:
                         receivers: [otlp]
-                      {%- if trace_sampling_policy == 'tail_latency_error' %}
+              {% if trace_sampling_policy == 'tail_latency_error' %}
                         processors: [tail_sampling, batch]
-                      {%- else %}
+              {% else %}
                         processors: [batch]
-                      {%- endif %}
+              {% endif %}
                         exporters: [otlp/tempo]
             mode: '0644'
 
@@ -438,6 +439,7 @@
                   interval: 30s
 
         - name: Install Grafana Beyla (eBPF Network Telemetry)
+          when: enable_beyla | default(true) | bool
           kubernetes.core.helm:
             name: beyla
             chart_ref: grafana/beyla

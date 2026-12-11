@@ -1,24 +1,31 @@
 \begin{table}[htbp]
     \centering
-    \caption{Steady-state resource consumption and three-perspective overhead across $k=5$ independent cluster deployments (30 samples at $16\,\text{s}$ per deployment, \textbf{ADR-0003}; 100\% un-sampled trace forwarding).}
+    \caption{Steady-state resource consumption, Locust throughput normalization ($\text{mCPU}/\text{RPS}$), and three-perspective overhead across $k=5$ independent cluster deployments (30 samples at $16\,\text{s}$ per deployment, \textbf{ADR-0003}; 100\% un-sampled trace forwarding, passive \texttt{Beyla} isolated).}
     \label{tab:scenarios_1_2_comparison}
     \resizebox{\textwidth}{!}{%
     \begin{tabular}{lcccc}
         \toprule
         \textbf{Experimental Dimension / Overhead Metric} & \multicolumn{2}{c}{\textbf{CPU Utilization}} & \multicolumn{2}{c}{\textbf{Resident Memory --- RSS}} \\
         \cmidrule(lr){2-3} \cmidrule(lr){4-5}
-        & \textbf{Mean $\pm$ SD ($k=5$)} & \textbf{Initial Run ($N=30$)} & \textbf{Mean $\pm$ SD ($k=5$)} & \textbf{Initial Run ($N=30$)} \\
+        & \textbf{Mean $\pm$ SD ($k=5$)} & \textbf{Min--Max Range ($k=5$)} & \textbf{Mean $\pm$ SD ($k=5$)} & \textbf{Min--Max Range ($k=5$)} \\
         \midrule
-        \textbf{Scenario 1: Vanilla Baseline ($R_{\text{S1}}$)} & $920.44 \pm 127.01\,\text{mCPU}$ & $749.90 \pm 66.54\,\text{mCPU}$ & $2{,}140.02 \pm 89.81\,\text{MiB}$ & $2{,}193.13 \pm 24.43\,\text{MiB}$ \\
-        \textbf{Scenario 2: Workload ($R_{\text{workload}}$)} & $1{,}757.34 \pm 745.45\,\text{mCPU}$ & $1{,}994.43 \pm 100.50\,\text{mCPU}$ & $2{,}380.46 \pm 130.65\,\text{MiB}$ & $2{,}518.17 \pm 20.74\,\text{MiB}$ \\
-        \textbf{Scenario 2: PANOPTES Stack ($R_{\text{PANOPTES}}$)} & $221.96 \pm 33.66\,\text{mCPU}$ & $189.47 \pm 43.51\,\text{mCPU}$ & $2{,}734.94 \pm 128.45\,\text{MiB}$ & $3{,}235.73 \pm 140.52\,\text{MiB}$ \\
-        \textbf{Scenario 2: Total Cluster ($R_{\text{S2}}$)} & $1{,}979.30 \pm 764.45\,\text{mCPU}$ & $2{,}183.90 \pm 114.70\,\text{mCPU}$ & $5{,}115.40 \pm 228.59\,\text{MiB}$ & $5{,}753.90 \pm 139.61\,\text{MiB}$ \\
+        \textbf{Scenario 1: Vanilla Baseline ($R_{\text{S1}}$, App + Locust)} & $721.15 \pm 25.82\,\text{mCPU}$ & $[689.3, 758.7]\,\text{mCPU}$ & $2{,}102.83 \pm 176.06\,\text{MiB}$ & $[1{,}899.8, 2{,}358.0]\,\text{MiB}$ \\
+        \quad $\hookrightarrow$ \textit{S1 Application Pods Only (excl.\ Locust)} & $231.23 \pm 5.84\,\text{mCPU}$ & $[225.5, 238.3]\,\text{mCPU}$ & $1{,}453.20 \pm 173.85\,\text{MiB}$ & $[1{,}249.6, 1{,}712.8]\,\text{MiB}$ \\
+        \quad $\hookrightarrow$ \textit{S1 Locust \texttt{load-generator} Pod} & $489.93 \pm 22.26\,\text{mCPU}$ & $[461.1, 522.0]\,\text{mCPU}$ & $649.63 \pm 5.95\,\text{MiB}$ & $[645.2, 659.7]\,\text{MiB}$ \\
+        \textbf{Scenario 2: Workload ($R_{\text{workload}}$, App + Locust)} & $1{,}311.84 \pm 855.67\,\text{mCPU}$ & $[664.9, 2{,}455.7]\,\text{mCPU}$ & $2{,}376.21 \pm 43.34\,\text{MiB}$ & $[2{,}327.1, 2{,}424.6]\,\text{MiB}$ \\
+        \quad $\hookrightarrow$ \textit{S2 Application Pods Only (100\% OTLP)} & $849.52 \pm 880.98\,\text{mCPU}$ & $[200.1, 1{,}949.3]\,\text{mCPU}$ & $1{,}740.85 \pm 53.76\,\text{MiB}$ & $[1{,}674.9, 1{,}805.2]\,\text{MiB}$ \\
+        \textbf{Scenario 2: Core PANOPTES Stack ($R_{\text{PANOPTES}}$)} & $\mathbf{101.23 \pm 7.22\,\text{mCPU}}$ & $[93.5, 112.6]\,\text{mCPU}$ & $\mathbf{1{,}641.17 \pm 85.50\,\text{MiB}}$ & $[1{,}559.0, 1{,}738.3]\,\text{MiB}$ \\
+        \textbf{Scenario 2: Total Cluster ($R_{\text{S2}} = R_{\text{workload}} + R_{\text{PANOPTES}}$)} & $1{,}413.07 \pm 858.61\,\text{mCPU}$ & $[764.6, 2{,}568.3]\,\text{mCPU}$ & $4{,}017.38 \pm 43.60\,\text{MiB}$ & $[3{,}980.3, 4{,}065.4]\,\text{MiB}$ \\
         \midrule
-        \textbf{1. Stack $\div$ Baseline S1 ($R_{\text{PANOPTES}} / R_{\text{S1}}$)} & $24.20\% \pm 2.67\%$ & $25.27\%$ & $127.90\% \pm 6.42\%$ & $147.54\%$ \\
-        \textbf{2. Total S2 $-$ Total S1 (Operator Cost)} & $+1{,}058.86\,\text{mCPU}$ ($+115.61\%$) & $+1{,}434.00\,\text{mCPU}$ ($+191.23\%$) & $+2{,}975.39\,\text{MiB}$ ($+139.17\%$) & $+3{,}560.77\,\text{MiB}$ ($+162.36\%$) \\
-        \textbf{3. Stack $\div$ Workload S2 ($R_{\text{PANOPTES}} / R_{\text{workload}}$)} & $14.48\% \pm 5.99\%$ & $9.51\%$ & $114.95\% \pm 2.86\%$ & $128.50\%$ \\
-        \textbf{4. Stack $\div$ Worker RAM ($8\,\text{GiB}$ Data Plane)} & --- & --- & $33.39\% \pm 1.57\%$ & $39.50\%$ \\
+        \textbf{1. Stack $\div$ Baseline S1 ($R_{\text{PANOPTES}} / R_{\text{S1}}$)} & $14.04\% \pm 0.99\%$ & $[12.85\%, 15.54\%]$ & $78.38\% \pm 6.42\%$ & $[72.93\%, 87.78\%]$ \\
+        \textbf{2. Total S2 $-$ Total S1 (Full Operator Cost)} & $+691.91\,\text{mCPU}$ ($+97.52\%$) & $[+17.1, +1{,}844.0]\,\text{mCPU}$ & $+1{,}914.55\,\text{MiB}$ ($+92.06\%$) & $[+1{,}706.3, +2{,}085.1]\,\text{MiB}$ \\
+        \textbf{3. Stack $\div$ Workload S2 ($\theta_{\text{CPU}} \le 15\%$)} & $\mathbf{10.46\% \pm 5.35\%}$ & $[4.58\%, 14.99\%]$ & $69.14\% \pm 4.85\%$ & $[64.30\%, 74.70\%]$ \\
+        \textbf{4. Stack $\div$ Worker RAM ($8\,\text{GiB}$, $\theta_{\text{RAM}} \le 30\%$)} & --- & --- & $\mathbf{20.03\% \pm 1.04\%}$ & $[19.03\%, 21.22\%]$ \\
+        \midrule
+        \textbf{Locust Throughput (5 Concurrent Users, RPS)} & \multicolumn{2}{c}{S1: $1.12 \pm 0.06\,\text{req/s}$ $[1.06, 1.20]$ \;\textbar\; S2: $0.97 \pm 0.20\,\text{req/s}$ $[0.74, 1.20]$} & \multicolumn{2}{c}{---} \\
+        \textbf{Throughput-Normalized Total CPU ($\text{mCPU}/\text{RPS}$)} & \multicolumn{2}{c}{S1: $647.55 \pm 40.16$ \;\textbar\; S2: $1{,}645.39 \pm 1{,}271.77$ ($+157.68\%$)} & \multicolumn{2}{c}{---} \\
+        \textbf{Throughput-Normalized App-Only CPU ($\text{mCPU}/\text{RPS}$)} & \multicolumn{2}{c}{S1: $207.48 \pm 8.03$ \;\textbar\; S2: $1{,}053.80 \pm 1{,}183.93$ ($+414.96\%$)} & \multicolumn{2}{c}{---} \\
         \bottomrule
     \end{tabular}}
-    \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author (2026), across $k=5$ independent cluster deployments and initial run ($N=30$). \par\medskip
+    \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author (2026). Note: Preserved preliminary $k=5$ runs that co-deployed passive \texttt{grafana/beyla} DaemonSets (\texttt{replications/legacy\_nov28\_with\_beyla/}) yielded $R_{\text{PANOPTES}} = 221.96 \pm 33.66\,\text{mCPU}$ and $2{,}734.94 \pm 128.45\,\text{MiB}$ ($33.39\%$ of $8\,\text{GiB}$), isolating passive eBPF DaemonSet overhead at $+120.7\,\text{mCPU}$ and $+1{,}093.8\,\text{MiB}$ ($+13.35\%$ of worker RAM). \par\medskip
 \end{table}

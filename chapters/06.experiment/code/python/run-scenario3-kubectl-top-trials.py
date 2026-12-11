@@ -3,6 +3,7 @@ import argparse
 import csv
 from datetime import datetime, timezone
 import json
+import os
 import random
 import re
 import subprocess
@@ -256,7 +257,7 @@ def run_vanilla_kubectl_top_rca_agent(t0, t0_iso, baseline_cpu, baseline_pods):
     while (time.time() - t0) < TIMEOUT_SECONDS:
         attempt += 1
         elapsed = int(time.time() - t0)
-        print(f"      [POLL #{attempt}] Elapsed: {elapsed}s. Scraping logs, pods & kubectl top...", flush=True)
+        print(f"      [POLL #{attempt}] Elapsed: {elapsed}s. Polling pods, kubectl top & logs...", flush=True)
 
         # 1. Native pod status / restart detection (kubectl get pods)
         current_pods = snapshot_kubectl_pods()
@@ -270,7 +271,27 @@ def run_vanilla_kubectl_top_rca_agent(t0, t0_iso, baseline_cpu, baseline_pods):
             if pod_name not in current_pods:
                 return target, time.time() - t0, "KUBECTL_GET_PODS_MISSING"
 
-        # 2. Native breadth-first log scraping (kubectl logs --since-time)
+        # 2. Native CPU saturation polling (kubectl top pods via metrics-server)
+        if (time.time() - t0) >= 6:
+            current_cpu = query_kubectl_top_cpu()
+            best_cpu_target = None
+            max_delta = 0.0
+            for t in TARGET_POOL:
+                delta_mcpu = current_cpu.get(t, 0.0) - baseline_cpu.get(t, 0.0)
+                if delta_mcpu > max_delta:
+                    max_delta = delta_mcpu
+                    best_cpu_target = t
+
+            for t in TARGET_POOL:
+                delta_mcpu = current_cpu.get(t, 0.0) - baseline_cpu.get(t, 0.0)
+                if t == best_cpu_target and (delta_mcpu >= 120.0 or current_cpu.get(t, 0.0) >= 250.0):
+                    cpu_sustained_hits[t] += 1
+                    if cpu_sustained_hits[t] >= 2:
+                        return t, time.time() - t0, "KUBECTL_TOP_PODS"
+                else:
+                    cpu_sustained_hits[t] = max(0, cpu_sustained_hits[t] - 1)
+
+        # 3. Native breadth-first log scraping (kubectl logs --since-time)
         for service in CALL_GRAPH_ORDER:
             if (time.time() - t0) >= TIMEOUT_SECONDS:
                 return "inconclusive", TIMEOUT_SECONDS, "NONE_TIMEOUT"
@@ -298,26 +319,6 @@ def run_vanilla_kubectl_top_rca_agent(t0, t0_iso, baseline_cpu, baseline_pods):
                                     return target, time.time() - t0, "KUBECTL_LOGS"
                             return service, time.time() - t0, "KUBECTL_LOGS"
 
-        # 3. Native CPU saturation polling (kubectl top pods via metrics-server)
-        if elapsed >= 6:
-            current_cpu = query_kubectl_top_cpu()
-            best_cpu_target = None
-            max_delta = 0.0
-            for t in TARGET_POOL:
-                delta_mcpu = current_cpu.get(t, 0.0) - baseline_cpu.get(t, 0.0)
-                if delta_mcpu > max_delta:
-                    max_delta = delta_mcpu
-                    best_cpu_target = t
-
-            for t in TARGET_POOL:
-                delta_mcpu = current_cpu.get(t, 0.0) - baseline_cpu.get(t, 0.0)
-                if t == best_cpu_target and (delta_mcpu >= 120.0 or current_cpu.get(t, 0.0) >= 250.0):
-                    cpu_sustained_hits[t] += 1
-                    if cpu_sustained_hits[t] >= 2:
-                        return t, time.time() - t0, "KUBECTL_TOP_PODS"
-                else:
-                    cpu_sustained_hits[t] = max(0, cpu_sustained_hits[t] - 1)
-
         time.sleep(POLLING_INTERVAL_SECONDS)
 
     return "inconclusive", TIMEOUT_SECONDS, "NONE_TIMEOUT"
@@ -326,9 +327,11 @@ def run_vanilla_kubectl_top_rca_agent(t0, t0_iso, baseline_cpu, baseline_pods):
 def main():
     parser = argparse.ArgumentParser(description="Scenario 3 (Revised): Vanilla Baseline with kubectl top pods")
     parser.add_argument("--seed", type=int, default=RANDOM_SEED, help="Factorial block schedule seed (default: 42)")
+    parser.add_argument("--output-dir", type=str, default=".", help="Directory to write CSV output (default: .)")
     args = parser.parse_args()
     seed = args.seed
-    results_file = RESULTS_FILE if seed == RANDOM_SEED else f"scenario3_kubectl_top_trials_seed{seed}.csv"
+    fname = RESULTS_FILE if seed == RANDOM_SEED else f"scenario3_kubectl_top_trials_seed{seed}.csv"
+    results_file = os.path.join(args.output_dir, fname)
 
     print("======================================================================", flush=True)
     print(f"  EXPERIMENT SCENARIO 3 (REVISED): VANILLA + KUBECTL TOP (SEED={seed})", flush=True)

@@ -12,8 +12,8 @@ According to the classification by \citeonline{vaishnavi_2008}, the desired outp
 The artifacts produced in this research span three complementary levels of abstraction:
 \begin{itemize}
     \item \textbf{Architecture (Model):} A structural reference framework defining the Three Pillars of observability (Metrics, Logs, Traces), their semantic bindings, and closed-loop feedback pathways \cite{jansen_2005, capilla_2016}.
-    \item \textbf{Method (Algorithmic RCA \& MADR Protocol):} A deterministic, multimodal Root Cause Analysis (RCA) method utilizing exclusive span self-time decomposition ($T_{\text{self}} = T_{\text{span}} - \sum T_{\text{children}}$) and L4/L7 peer attribution \cite{sigelman_2010, wang_2024, barata_2026}, governed by Markdown Architectural Decision Records (MADR) \cite{nygard_2011, kopp_2018}.
-    \item \textbf{Instantiation:} A concrete Infrastructure as Code (IaC) implementation (K3d/Multipass cluster provisioning scripts, Ansible playbooks, Helm charts, OpenTelemetry Collector pipelines, and Python orchestration harnesses) that operationalizes the architecture in a reproducible Kubernetes environment.
+    \item \textbf{Method (Algorithmic RCA \& MADR Protocol):} A deterministic, multimodal Root Cause Analysis (RCA) method utilizing concurrency-safe exclusive span self-time decomposition ($T_{\text{self}}(s_i) = \max(0, \; D(s_i) - |\mathcal{U}_{\text{children}}(s_i)|)$) and L4/L7 peer attribution \cite{sigelman_2010, wang_2024, barata_2026}, governed by Markdown Architectural Decision Records (MADR) \cite{nygard_2011, kopp_2018}.
+    \item \textbf{Instantiation:} A concrete Infrastructure as Code (IaC) implementation (K3d on WSL2 cluster provisioning scripts, Ansible playbooks, Helm charts, OpenTelemetry Collector pipelines, and Python orchestration harnesses) that operationalizes the architecture in a reproducible Kubernetes environment.
 \end{itemize}
 
 \input{chapters/05.methodology/subsections/dsr/01.research-cycles}
@@ -22,4 +22,4 @@ The artifacts produced in this research span three complementary levels of abstr
 
 \input{chapters/05.methodology/subsections/dsr/03.synthesis-dk}
 
-The validity of these principles is established through the iterative Design Cycle---formally documented via MADR records (\textbf{ADR-0001} through \textbf{ADR-0007}) \cite{nygard_2011, kopp_2018}---and verified by the Evaluation Step (Controlled Experiment) \cite{wohlin_2012}. The formalized principles and heuristics are presented as the final contribution of the Knowledge Cycle in Chapter~\ref{chap:conclusion}.
+The validity of these principles is established through the iterative Design Cycle---formally documented via MADR records (\textbf{ADR-0001} through \textbf{ADR-0008}) \cite{nygard_2011, kopp_2018}---and verified by the Evaluation Step (Controlled Experiment) \cite{wohlin_2012}. The formalized principles and heuristics are presented as the final contribution of the Knowledge Cycle in Chapter~\ref{chap:conclusion}.

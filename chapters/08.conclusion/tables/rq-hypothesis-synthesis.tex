@@ -2,25 +2,25 @@
     \centering
     \caption{Synthesis of Research Questions, Hypotheses, and Empirical Outcomes.}
     \label{tab:rq_hypothesis_synthesis}
-    \footnotesize
-    \renewcommand{\arraystretch}{1.15}
-    \begin{tabularx}{\textwidth}{@{} l p{2.8cm} X p{3.8cm} @{}}
+    \scriptsize
+    \renewcommand{\arraystretch}{1.08}
+    \begin{tabularx}{\textwidth}{@{} l p{2.7cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.6cm} @{}}
         \toprule
         \textbf{Construct} & \textbf{Focus / Metric} & \textbf{Key Empirical / Architectural Finding} & \textbf{Status \& Evidence} \\
         \midrule
         \textbf{SRQ1 / SO1} & Minimum Architectural Requirements & Formalized the four-tier observability pipeline over $O = \{M, L, T, E\}$ via OpenTelemetry, Prometheus, Loki, and Tempo. & \textbf{Addressed} (Chapters~\ref{chap:related-work}, \ref{chap:cloud-computing}, and~\ref{chap:experiment-implementation}) \\
         \addlinespace
-        \textbf{SRQ2 / SO2} & Semantic Integration vs.\ Resource Footprint & Unified OTLP/Kubernetes labels (\texttt{CP2}) enabled pure HTTP API querying (\textbf{ADR-0002}); across $k=5$ deployments, out-of-band CPU stayed near $15\%$, while 100\% tracing doubled total CPU and stack RAM reached $33.4\%$ of worker capacity. & \textbf{Partially Supported} (Chapter~\ref{chap:results-and-discussion}; Table~\ref{tab:scenarios_1_2_comparison}) \\
+        \textbf{SRQ2 / SO2} & Semantic Integration vs.\ Resource Footprint & Unified OTLP/Kubernetes labels (\texttt{CP2}) enabled pure HTTP API querying (\textbf{ADR-0002}); across $k=5$ deployments (passive \texttt{Beyla} isolated), core stack consumed $10.46\%$ of workload CPU and $20.03\%$ of $8\,\text{GiB}$ Data Plane RAM ($\le 15\% / \le 30\%$), while 100\% tracing added $+97.52\%$ raw ($+157.68\%/\text{RPS}$) bimodal in-band CPU. & \textbf{Out-of-Band Satisfied; In-Band Requires Sampling} (Table~\ref{tab:scenarios_1_2_comparison}) \\
         \addlinespace
-        \textbf{SRQ3 / SO3} & Diagnostic Effectiveness under Chaos & Evaluated across Seeds~42 and~43, ablations (4a, 4a$'$, 4c), and fair \texttt{kubectl top} baseline (\texttt{S3-Top}), showing gains driven by multimodal complementarity and \texttt{self-time}. & \textbf{Supported (with limits)} (Chapter~\ref{chap:results-and-discussion}; Tables~\ref{tab:s3_s4_comparison} and~\ref{tab:stratified_breakdown}) \\
+        \textbf{SRQ3 / SO3} & Diagnostic Effectiveness vs.\ Primary Native Comparator & Contrasted primarily against clean top-first \texttt{S3-Top} (\textbf{ADR-0008}) across Seeds~42 and~43 plus ablations (4a, 4a$'$, 4c): native CLI matches PANOPTES ($100\%$) on crashes and CPU saturation, while PANOPTES uniquely isolates silent gRPC network delays ($62.5\text{--}71.4\%$ vs.\ $0\%$) via multimodal complementarity and \texttt{self-time}. & \textbf{Domain-Specific Gain (Silent gRPC Latency \& HTTP APIs)} (Tables~\ref{tab:s3_s4_comparison} and~\ref{tab:stratified_breakdown}) \\
         \addlinespace
-        \textbf{SRQ4 / SO4} & Evolutionary Stages \& Maturity Model & Synthesized $N=10$ studies via Rapid Review and formalized the 5-level OMM; lab trials provide initial evidence distinguishing Levels~2, 3, and~4. & \textbf{Initial Evidence} (Full OMM validation scheduled post-qualification) \\
+        \textbf{SRQ4 / SO4} & Evolutionary Stages \& Maturity Model & Synthesized $N=10$ studies via Rapid Review and formalized the 5-level, 15-QCI OMM; Table~\ref{tab:omm-qci-audit} audits all 15 QCIs across lab regimes ($\mathcal{I}: 0.210 \rightarrow 0.476$), showing how stage-gate rules ($\text{Level}_{\text{eff}}=1$) withhold certification without $D_4$ SLOs and $D_5$ sampling. & \textbf{Conceptual Artifact + 15-QCI Lab Audit} (Practitioner validation post-quali) \\
         \midrule
-        \textbf{Hypothesis $H_{1,1}$} & Diagnostic Efficiency ($MTTDiag$) & PANOPTES substantially lowered RMST($300\,\text{s}$) and $MTTDiag$ vs.\ log-only S3 on both Seeds~42 and~43; against \texttt{S3-Top}, gains concentrate in silent \texttt{network-delay}. & \textbf{Accepted vs.\ Log-Only; Narrowed vs.\ S3-Top} (Log-Rank \& Wilcoxon, Table~\ref{tab:s3_s4_comparison}) \\
+        \textbf{Hypothesis $H_{1,1}$} & Diagnostic Efficiency ($MTTDiag$ vs.\ \texttt{S3-Top}) & Against primary comparator \texttt{S3-Top}, PANOPTES lowers $\text{RMST}(300\,\text{s})$ directionally ($84.36 \rightarrow 63.20\,\text{s}$ on Seed~42, Log-Rank $p = 0.249$, Wilcoxon $p = 0.084$; $93.29 \rightarrow 75.67\,\text{s}$ on Seed~43, $p = 0.682$), without global $\alpha = 0.05$ separation ($p < 0.001$ vs.\ historical S3 log-only). & \textbf{Not Globally Significant vs.\ S3-Top} (Directional RMST gain; Table~\ref{tab:s3_s4_comparison}) \\
         \addlinespace
-        \textbf{Hypothesis $H_{1,2}$} & Diagnostic Accuracy ($Acc$) & Accuracy rose from $20\text{--}27\%$ (S3 log-only) and $0\text{--}40\%$ (4a/4a$'$) to $80.0\text{--}83.3\%$ (4b) and $86.7\%$ (4c), vs.\ $60.0\text{--}66.7\%$ for \texttt{S3-Top}. & \textbf{Accepted vs.\ Log-Only; Modest vs.\ S3-Top} (McNemar, Table~\ref{tab:stratified_breakdown}) \\
+        \textbf{Hypothesis $H_{1,2}$} & Diagnostic Accuracy ($Acc$ vs.\ \texttt{S3-Top}) & Global accuracy reaches $80.0\text{--}83.3\%$ (4b) and $86.7\%$ (4c) vs.\ $73.3\text{--}76.7\%$ for \texttt{S3-Top} (McNemar $p = 0.727$; $p < 0.001$ vs.\ S3 log-only $20\text{--}27\%$). Advantage over \texttt{S3-Top} is specific to silent gRPC \texttt{network-delay} ($5/7$ and $5/8$ vs.\ $0/7$ and $0/8$), tempered by engine-rule differences on HTTP \texttt{shipping}. & \textbf{Not Globally Significant vs.\ S3-Top} (Specific to silent gRPC delays; Table~\ref{tab:stratified_breakdown}) \\
         \addlinespace
-        \textbf{Hypothesis $H_{1,3}$} & Bounded Resource Overhead ($\Delta_{\text{CPU}}, \Delta_{\text{RAM}}$) & Across $k=5$ deployments, out-of-band stack CPU averaged $14.48\%$ of workload CPU, but stack RAM ($33.39\%$ of $8\,\text{GiB}$ worker RAM) and total cluster CPU ($+115.61\%$ with 100\% tracing) exceeded bounds. & \textbf{Partially Supported} (Table~\ref{tab:scenarios_1_2_comparison}; Section~\ref{sec:steady-state-overhead-results}) \\
+        \textbf{Hypothesis $H_{1,3}$} & Bounded Resource Overhead (Descriptive, $k=5$) & Descriptively across $k=5$ deployments (with Locust RPS and passive \texttt{Beyla} isolated), core out-of-band stack met both bounds in $5/5$ clusters ($10.46\% \pm 5.35\%$ CPU $\le 15\%$; $20.03\% \pm 1.04\%$ Data Plane RAM $\le 30\%$, $+1.09\,\text{GiB}$ if \texttt{Beyla} enabled), while 100\% OTLP raised total CPU by $+97.52\%$ ($+157.68\%/\text{RPS}$). & \textbf{Out-of-Band Satisfied; Full Envelope Partial} (Table~\ref{tab:scenarios_1_2_comparison}; Section~\ref{sec:steady-state-overhead-results}) \\
         \bottomrule
     \end{tabularx}
     \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author (2026) \par\medskip

@@ -1,18 +1,18 @@
 \begin{table}[htbp]
     \centering
-    \caption{Practical Kubernetes observability configuration guidance derived from PANOPTES empirical findings (DPROF decision matrix).}
+    \caption{Practical Kubernetes observability configuration guidance strictly grounded in measured experimental regimes (DPROF decision matrix).}
     \label{tab:practitioner-guidance}
     \footnotesize
     \renewcommand{\arraystretch}{1.15}
-    \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}X @{}}
+    \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X @{}}
         \toprule
-        \textbf{Dominant Incident Profile} & \textbf{Recommended Configuration} & \textbf{Expected Resource Cost (Small Cluster)} & \textbf{Empirical Coverage \& Residual Blind Spots} \\
+        \textbf{Dominant Incident Profile} & \textbf{Evaluated Configuration} & \textbf{Measured Resource Cost ($8\,\text{GiB}$ Data Plane)} & \textbf{Measured Coverage \& Operational Caveats} \\
         \midrule
-        Pod crashes, OOMKills, and CPU saturation & Native \texttt{kubectl top} + \texttt{get pods} + centralized logs (\texttt{S3-Top} / Prometheus + Loki) & Low CPU ($<10\%$); no in-band OTLP trace serialization; $\sim 1.5\text{--}2.0\,\text{GiB}$ RAM & $60\text{--}67\%$ overall ($100\%$ \texttt{pod-kill}, $60\text{--}73\%$ \texttt{cpu-stress}); blind to silent gRPC network delays ($20\text{--}30\%$). \\
+        Pod crashes and cgroup CPU saturation (small cluster, CLI access allowed) & Native Kubernetes CLI + \texttt{metrics-server} (\textbf{S3-Top}: \texttt{get pods} $\rightarrow$ \texttt{top pods} $\rightarrow$ \texttt{logs}, \textbf{ADR-0008}) & Zero extra observability-stack pods ($R_{\text{S1}} = 721.2\,\text{mCPU}$ at $1.12\,\text{req/s}$, $2{,}102.8\,\text{MiB}$ baseline) & $73.3\text{--}76.7\%$ overall ($100\%$ \texttt{pod-kill}, $100\%$ \texttt{cpu-stress}, $100\%$ HTTP \texttt{shipping} timeout logs); $0\%$ on silent gRPC delays ($0/15$); requires direct \texttt{kubectl} access and loses logs after pod eviction. \\
         \addlinespace
-        Silent RPC/network latency + crashes + CPU saturation (small cluster) & Full PANOPTES (OTel + Prometheus + Loki + Tempo \texttt{self-time}) \textbf{with head/tail trace sampling} & Budget $\sim 2.7\text{--}3.2\,\text{GiB}$ fixed RAM (dedicated node preferred); sampling required to avoid $+115.6\%$ CPU & $80\text{--}87\%$ overall ($90\text{--}100\%$ CPU, $100\%$ crash, $50\text{--}70\%$ severe $2000\,\text{ms}$ delay); sub-second delays ($50\text{--}300\,\text{ms}$) still limited. \\
+        Log-only CLI troubleshooting without resource metrics (anti-pattern) & Unindexed \texttt{kubectl logs} regex scanning (\textbf{S3 Log-Only}) or naive inclusive tracing (\textbf{S4a}) & Zero extra stack in \textbf{S3}; full PANOPTES cost in \textbf{S4a} & \textbf{Not recommended:} $20.0\text{--}26.7\%$ in \textbf{S3} ($0\%$ on CPU saturation; vulnerable to background log noise) and $0.0\%$ in \textbf{S4a} due to \textit{Cascading Span Bias}. \\
         \addlinespace
-        Sub-second tail latency or compound simultaneous multi-faults & PANOPTES + active eBPF kernel telemetry (Beyla/Cilium) + cross-pillar causal engine (\texttt{CP1}) & Dedicated observability node pool + kernel eBPF DaemonSet & Target of Phase~2 post-qualification campaign (K3d/GKE Pareto sampling curve and compound-fault trials). \\
+        Silent gRPC/RPC latency + crashes + CPU saturation via HTTP APIs (no \texttt{kubectl}) & Core PANOPTES (\textbf{S4b} / \textbf{S4c}: OTel + Prometheus + Loki + Tempo exclusive \texttt{self-time}, no passive \texttt{Beyla}) & Core stack: $101.2\,\text{mCPU}$ ($10.5\%$) and $1{,}641.2\,\text{MiB}$ RAM ($20.0\%$ of $8\,\text{GiB}$); 100\% OTLP adds $+691.9\,\text{mCPU}$ ($+97.5\%$ raw / $+157.7\%$ per RPS) & $80.0\text{--}86.7\%$ overall ($90\text{--}100\%$ CPU, $100\%$ crash, $62.5\text{--}71.4\%$ silent gRPC delay at $2000\,\text{ms}$). Core stack fits within $\le 30\%$ worker RAM ($\sim 1.7\,\text{GiB}$, or $\sim 2.8\,\text{GiB}$ if adding \texttt{Beyla}), but requires head/tail trace sampling to eliminate bimodal in-band CPU contention. \\
         \bottomrule
     \end{tabularx}
     \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author (2026) \par\medskip

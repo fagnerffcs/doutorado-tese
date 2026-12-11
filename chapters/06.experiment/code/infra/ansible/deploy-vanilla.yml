@@ -49,7 +49,7 @@
         chart_ref: open-telemetry/opentelemetry-demo
         release_namespace: "{{ app_namespace }}"
         state: present
-        wait: true
+        wait: false
         timeout: "15m"
         values:
           opentelemetry-collector:
@@ -61,32 +61,35 @@
           grafana:
             enabled: false
 
+    - name: Clean orphan Chaos Mesh webhooks before install
+      shell: |
+        kubectl delete mutatingwebhookconfiguration -l app.kubernetes.io/instance=chaos-mesh --ignore-not-found
+        kubectl delete validatingwebhookconfiguration -l app.kubernetes.io/instance=chaos-mesh --ignore-not-found
+      changed_when: false
+
     - name: Deploy Chaos Mesh Operator (Containerd Runtime)
       kubernetes.core.helm:
         kubeconfig: "{{ kubeconfig_path }}"
         name: chaos-mesh
         chart_ref: chaos-mesh/chaos-mesh
+        chart_version: "2.6.3"
         release_namespace: "{{ chaos_namespace }}"
         state: present
-        wait: true
+        wait: false
         timeout: "10m"
         values:
+          controllerManager:
+            replicaCount: 1
+            podFailure:
+              pauseImage: "registry.k8s.io/pause:3.9"
           chaosDaemon:
             runtime: containerd
             socketPath: "{{ chaos_mesh_socket_path }}"
-          webhook:
-            CRDs:
-              install: true
+          dashboard:
+            create: false
+          dnsServer:
+            create: false
 
-    - name: Await Astronomy Shop Frontend Stabilization
-      kubernetes.core.k8s_info:
-        kubeconfig: "{{ kubeconfig_path }}"
-        api_version: apps/v1
-        kind: Deployment
-        name: frontend
-        namespace: "{{ app_namespace }}"
-        wait: true
-        wait_condition:
-          type: Available
-          status: "True"
-        wait_timeout: 300
+    - name: Wait for Chaos Daemons and Controller to be Ready
+      shell: |
+        kubectl wait --for=condition=Ready pods --all -n {{ chaos_namespace }} --timeout=180s
