@@ -1127,12 +1127,12 @@
 \makeatother
 
 \newcommand{\imprimirfolhaderostostar}[1][\folhaderostoname]{%
-  \begin{folhaderosto*}{#1}
+  \begin{folhaderosto*}[#1]
      \folhaderostocontent
   \end{folhaderosto*}}
 
 \newcommand{\imprimirfolhaderostonostar}[1][\folhaderostoname]{%
-  \begin{folhaderosto}{#1}
+  \begin{folhaderosto}[#1]
      \folhaderostocontent
   \end{folhaderosto}}
 
