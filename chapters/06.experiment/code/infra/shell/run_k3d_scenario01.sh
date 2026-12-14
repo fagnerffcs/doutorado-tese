@@ -42,19 +42,24 @@ fi
 # 4. Create K3s Cluster with Rigorous Resource Limits (2 vCPUs, 4GB RAM per node)
 echo "[3/4] Creating K3s cluster 'panoptes-cluster' with strict resource limits (2 CPUs, 4GB RAM per node)..."
 k3d cluster delete panoptes-cluster 2>/dev/null || true
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/k3s-version.env"
 k3d cluster create panoptes-cluster \
+  --image "${K3S_IMAGE}" \
   --servers 1 \
   --agents 2 \
   --k3s-arg "--disable=traefik@server:0" \
-  --memory 12gb \
-  --gpus all \
   --wait
 
 # Apply strict resource limits via Docker Update on K3d nodes to match the thesis specification (2 CPUs / 4GB per node)
 echo "Applying strict Docker resource constraints (2 CPUs, 4GB RAM) to cluster nodes..."
 for node in panoptes-cluster-server-0 panoptes-cluster-agent-0 panoptes-cluster-agent-1; do
-  docker update --cpus="2.0" --memory="4g" --memory-swap="4g" "k3d-$node" 2>/dev/null || true
+  docker update --cpus="2.0" --memory="4g" --memory-swap="4g" "k3d-$node" 2>/dev/null \
+    || docker update --cpus="2.0" --memory="4g" "k3d-$node" 2>/dev/null || true
 done
+
+# Apply the same control-plane isolation taint used in Scenario 2 and the replication runner (parity)
+echo "Applying isolation taint on the master node (parity with Scenario 2)..."
+kubectl --context k3d-panoptes-cluster taint nodes k3d-panoptes-cluster-server-0 node-role.kubernetes.io/master=true:NoSchedule --overwrite || true
 
 # 5. Configure local kubeconfig
 echo "[4/4] Configuring kubectl access and generating inventory..."

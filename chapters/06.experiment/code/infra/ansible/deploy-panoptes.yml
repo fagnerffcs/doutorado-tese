@@ -18,7 +18,17 @@
     trace_sampling_policy: "none"
     otel_collector_contrib_image: "otel/opentelemetry-collector-contrib:0.114.0"
     strip_monitoring_probes: true
-    enable_beyla: true
+    enable_beyla: false
+    # Pinned Helm chart versions (ADR-0009 / ADR-0010 reproducibility lock)
+    cert_manager_chart_version: "v1.21.3"
+    kube_prometheus_stack_chart_version: "94.2.0"
+    loki_chart_version: "7.7.0"
+    promtail_chart_version: "6.17.1"
+    tempo_chart_version: "1.24.4"
+    otel_operator_chart_version: "0.129.2"
+    beyla_chart_version: "1.16.21"
+    otel_demo_chart_version: "0.42.8"
+    chaos_mesh_chart_version: "2.6.3"
 
   tasks:
     - name: Ensure required namespaces exist
@@ -55,6 +65,7 @@
           kubernetes.core.helm:
             name: cert-manager
             chart_ref: jetstack/cert-manager
+            chart_version: "{{ cert_manager_chart_version }}"
             release_namespace: cert-manager
             create_namespace: true
             wait: true
@@ -191,8 +202,6 @@
               prometheus-node-exporter:
                 hostRootFsMount:
                   enabled: false
-                extraArgs:
-                  - --collector.filesystem.mount-points-exclude=^/(dev|proc|sys|mnt|var/lib/docker/.+|var/lib/kubelet/.+|run/containerd/.+)($|/)
               kube-state-metrics:
                 resources:
                   requests:
@@ -203,6 +212,7 @@
         - name: Install/upgrade kube-prometheus-stack
           shell: |
             helm upgrade --install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
+              --version {{ kube_prometheus_stack_chart_version }} \
               -n monitoring \
               --create-namespace \
               --timeout 20m \
@@ -213,6 +223,7 @@
           kubernetes.core.helm:
             name: loki
             chart_ref: grafana/loki
+            chart_version: "{{ loki_chart_version }}"
             release_namespace: "{{ monitoring_namespace }}"
             wait: true
             timeout: "10m"
@@ -239,6 +250,7 @@
           kubernetes.core.helm:
             name: promtail
             chart_ref: grafana/promtail
+            chart_version: "{{ promtail_chart_version }}"
             release_namespace: "{{ monitoring_namespace }}"
             wait: false
             timeout: "10m"
@@ -253,6 +265,7 @@
           kubernetes.core.helm:
             name: tempo
             chart_ref: grafana/tempo
+            chart_version: "{{ tempo_chart_version }}"
             release_namespace: "{{ monitoring_namespace }}"
             wait: false
             timeout: "10m"
@@ -320,6 +333,7 @@
           kubernetes.core.helm:
             name: opentelemetry-operator
             chart_ref: open-telemetry/opentelemetry-operator
+            chart_version: "{{ otel_operator_chart_version }}"
             release_namespace: "{{ monitoring_namespace }}"
             wait: true
             values:
@@ -439,10 +453,11 @@
                   interval: 30s
 
         - name: Install Grafana Beyla (eBPF Network Telemetry)
-          when: enable_beyla | default(true) | bool
+          when: enable_beyla | default(false) | bool
           kubernetes.core.helm:
             name: beyla
             chart_ref: grafana/beyla
+            chart_version: "{{ beyla_chart_version }}"
             release_namespace: "{{ monitoring_namespace }}"
             wait: true
             timeout: "10m"
@@ -482,6 +497,7 @@
           kubernetes.core.helm:
             name: telemetry-shop
             chart_ref: open-telemetry/opentelemetry-demo
+            chart_version: "{{ otel_demo_chart_version }}"
             release_namespace: "{{ app_namespace }}"
             wait: false
             timeout: "20m"
@@ -554,7 +570,7 @@
           kubernetes.core.helm:
             name: chaos-mesh
             chart_ref: chaos-mesh/chaos-mesh
-            chart_version: "2.6.3"
+            chart_version: "{{ chaos_mesh_chart_version }}"
             release_namespace: "{{ chaos_namespace }}"
             wait: false
             values:

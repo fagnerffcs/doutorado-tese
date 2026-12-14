@@ -34,7 +34,9 @@ fi
 # 2. Create K3s Cluster for Scenario 2 with Strict Resource Limits
 echo "[2/4] Creating K3s cluster 'panoptes-cluster-scenario2' (2 CPUs, 4GB RAM per node)..."
 k3d cluster delete panoptes-cluster-scenario2 2>/dev/null || true
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/k3s-version.env"
 k3d cluster create panoptes-cluster-scenario2 \
+  --image "${K3S_IMAGE}" \
   --servers 1 \
   --agents 2 \
   --k3s-arg "--disable=traefik@server:0" \

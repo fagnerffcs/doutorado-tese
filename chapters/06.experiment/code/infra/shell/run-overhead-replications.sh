@@ -11,6 +11,7 @@ export PATH="${HOME}/.local/bin:/usr/local/bin:${PATH}"
 REPLICATIONS="${1:-5}"
 START_REP="${2:-1}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/k3s-version.env"
 INFRA_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 PYTHON_DIR="$(cd "${INFRA_DIR}/../python" && pwd)"
 OUT_DIR="$(cd "${INFRA_DIR}/../../data/wsl" && pwd)/replications"
@@ -31,6 +32,7 @@ create_k3d_cluster() {
   local name="$1"
   k3d cluster delete "${name}" 2>/dev/null || true
   k3d cluster create "${name}" \
+    --image "${K3S_IMAGE}" \
     --servers 1 \
     --agents 2 \
     --k3s-arg "--disable=traefik@server:0" \

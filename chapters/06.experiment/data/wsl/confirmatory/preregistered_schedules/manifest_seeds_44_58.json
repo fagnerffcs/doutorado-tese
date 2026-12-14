@@ -1,0 +1,218 @@
+{
+  "adr": "ADR-0009",
+  "preregistered_utc": "2026-12-14T23:53:14.050622+00:00",
+  "seeds": [
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58
+  ],
+  "arms": [
+    "s3top",
+    "4b"
+  ],
+  "total_pairs": 480,
+  "strata_totals": {
+    "cpu-stress": 149,
+    "network-delay": 147,
+    "no-fault": 30,
+    "pod-kill": 154
+  },
+  "first_arm_balance": {
+    "4b": 240,
+    "s3top": 240
+  },
+  "schedules": [
+    {
+      "seed": 44,
+      "file": "confirmatory_seed44_schedule.json",
+      "sha256": "2bd6a3b69a9d27730e46808a55e49bfa153c03f354da1e85946391654c2c75ab",
+      "total_trials": 32,
+      "strata": {
+        "cpu-stress": 11,
+        "network-delay": 9,
+        "no-fault": 2,
+        "pod-kill": 10
+      }
+    },
+    {
+      "seed": 45,
+      "file": "confirmatory_seed45_schedule.json",
+      "sha256": "2125d6a36d19bd018fd22ed1a19813e6be28975aa24c4b8c4ced39ada514ae8b",
+      "total_trials": 32,
+      "strata": {
+        "cpu-stress": 11,
+        "network-delay": 9,
+        "no-fault": 2,
+        "pod-kill": 10
+      }
+    },
+    {
+      "seed": 46,
+      "file": "confirmatory_seed46_schedule.json",
+      "sha256": "980e6c4c135ad83236a514a8c73349d3e6750f38613289de41539de0e2bf4a29",
+      "total_trials": 32,
+      "strata": {
+        "cpu-stress": 11,
+        "network-delay": 9,
+        "no-fault": 2,
+        "pod-kill": 10
+      }
+    },
+    {
+      "seed": 47,
+      "file": "confirmatory_seed47_schedule.json",
+      "sha256": "2478d8d34cee732b2b261f55b273aaf93a210507bd17f24b7784b054158f5f1c",
+      "total_trials": 32,
+      "strata": {
+        "cpu-stress": 8,
+        "network-delay": 11,
+        "no-fault": 2,
+        "pod-kill": 11
+      }
+    },
+    {
+      "seed": 48,
+      "file": "confirmatory_seed48_schedule.json",
+      "sha256": "1838f01768291708d3013e2878c41d2e4a3a21981199bc08c61243dc1075b246",
+      "total_trials": 32,
+      "strata": {
+        "cpu-stress": 11,
+        "network-delay": 8,
+        "no-fault": 2,
+        "pod-kill": 11
+      }
+    },
+    {
+      "seed": 49,
+      "file": "confirmatory_seed49_schedule.json",
+      "sha256": "6caa6f8efd91b6c898d587ae299841b6099936b05609754c430d2dfd3cbcc9f1",
+      "total_trials": 32,
+      "strata": {
+        "cpu-stress": 10,
+        "network-delay": 10,
+        "no-fault": 2,
+        "pod-kill": 10
+      }
+    },
+    {
+      "seed": 50,
+      "file": "confirmatory_seed50_schedule.json",
+      "sha256": "24dbe28f783973e972a7371bb7dacb463c16f1cd280130029bfc65153ee5b03a",
+      "total_trials": 32,
+      "strata": {
+        "cpu-stress": 10,
+        "network-delay": 10,
+        "no-fault": 2,
+        "pod-kill": 10
+      }
+    },
+    {
+      "seed": 51,
+      "file": "confirmatory_seed51_schedule.json",
+      "sha256": "6b4fb8bda152ebd418b6df94c3e7f002d37dce41e03d4400c57565bf0d6cb66b",
+      "total_trials": 32,
+      "strata": {
+        "cpu-stress": 10,
+        "network-delay": 10,
+        "no-fault": 2,
+        "pod-kill": 10
+      }
+    },
+    {
+      "seed": 52,
+      "file": "confirmatory_seed52_schedule.json",
+      "sha256": "5b35a292dfc25dfce7bbd91b0c6dc9e2323cd6027399423f4f03dfbb5477b9b8",
+      "total_trials": 32,
+      "strata": {
+        "cpu-stress": 9,
+        "network-delay": 11,
+        "no-fault": 2,
+        "pod-kill": 10
+      }
+    },
+    {
+      "seed": 53,
+      "file": "confirmatory_seed53_schedule.json",
+      "sha256": "545db7aaaedf07f6744dbbac01aee0c140a71c98677f1046f595a9ce2ca59c72",
+      "total_trials": 32,
+      "strata": {
+        "cpu-stress": 9,
+        "network-delay": 10,
+        "no-fault": 2,
+        "pod-kill": 11
+      }
+    },
+    {
+      "seed": 54,
+      "file": "confirmatory_seed54_schedule.json",
+      "sha256": "d2f53507ac2f838e93320b123f75161b7d770f0a3a1e96397b19fe3404f5b79b",
+      "total_trials": 32,
+      "strata": {
+        "cpu-stress": 11,
+        "network-delay": 10,
+        "no-fault": 2,
+        "pod-kill": 9
+      }
+    },
+    {
+      "seed": 55,
+      "file": "confirmatory_seed55_schedule.json",
+      "sha256": "383fd0839de25950d1c979153dc6d540d152d76bd37ee194f4f9dde01ce5e3ad",
+      "total_trials": 32,
+      "strata": {
+        "cpu-stress": 10,
+        "network-delay": 10,
+        "no-fault": 2,
+        "pod-kill": 10
+      }
+    },
+    {
+      "seed": 56,
+      "file": "confirmatory_seed56_schedule.json",
+      "sha256": "483b18dc5ec83667e94a96dd6e8f166dfec0c1c3d53e4da2f69eb5796f44c803",
+      "total_trials": 32,
+      "strata": {
+        "cpu-stress": 10,
+        "network-delay": 9,
+        "no-fault": 2,
+        "pod-kill": 11
+      }
+    },
+    {
+      "seed": 57,
+      "file": "confirmatory_seed57_schedule.json",
+      "sha256": "1b7bfaac4592a5e461e07870e909ee79937d4d50f07c27a4fd295b581a84de91",
+      "total_trials": 32,
+      "strata": {
+        "cpu-stress": 8,
+        "network-delay": 10,
+        "no-fault": 2,
+        "pod-kill": 12
+      }
+    },
+    {
+      "seed": 58,
+      "file": "confirmatory_seed58_schedule.json",
+      "sha256": "e6d2d2b206cba8c0dca6498fd9fac913ff87d5cf81900a387f12587580a6d183",
+      "total_trials": 32,
+      "strata": {
+        "cpu-stress": 10,
+        "network-delay": 11,
+        "no-fault": 2,
+        "pod-kill": 9
+      }
+    }
+  ]
+}

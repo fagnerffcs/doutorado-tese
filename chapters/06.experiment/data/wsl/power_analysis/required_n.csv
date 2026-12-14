@@ -1,0 +1,13 @@
+stratum,scenario,p_b,p_c,n_pairs_required_in_stratum,n_trials_total_required
+global,piloto,0.1667,0.1,493.0,493.0
+global,conservador,0.1141,0.1608,,
+global,otimista,0.237,0.0605,79.0,79.0
+cpu-stress,piloto,0.0,0.0476,,
+cpu-stress,conservador,0.0,0.1465,,
+cpu-stress,otimista,0.0725,0.0144,210.0,600.0
+pod-kill,piloto,0.0,0.0,,
+pod-kill,conservador,0.0,0.0796,,
+pod-kill,otimista,0.0796,0.0,98.0,310.0
+network-delay,piloto,0.5,0.25,99.0,297.0
+network-delay,conservador,0.3623,0.3898,,
+network-delay,otimista,0.6377,0.1482,27.0,81.0
