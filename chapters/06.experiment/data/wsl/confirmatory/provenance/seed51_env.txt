@@ -1,0 +1,74 @@
+seed=51
+timestamp_utc=2026-12-15T20:42:47Z
+commit_hash=e1e486a119bb0d2a19d532d83f0bb0145ff4483b
+enable_beyla=false
+k3s_expected_by_iac=v1.35.5-k3s1
+k3s_image=rancher/k3s:v1.35.5-k3s1
+k3d_version=k3d version v5.9.0
+--- kubectl version
+Client Version: v1.37.1
+Kustomize Version: v5.8.1
+Server Version: v1.35.5+k3s1
+Warning: version difference between client (1.37) and server (1.35) exceeds the supported minor version skew of +/-1
+--- nodes
+NAME                                         STATUS   ROLES           AGE     VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE           KERNEL-VERSION                      CONTAINER-RUNTIME
+k3d-panoptes-cluster-confirmatory-agent-0    Ready    <none>          7m12s   v1.35.5+k3s1   172.18.0.3    <none>        K3s v1.35.5+k3s1   6.18.58.1-microsoft-standard-WSL2   containerd://2.2.3-k3s1
+k3d-panoptes-cluster-confirmatory-agent-1    Ready    <none>          7m10s   v1.35.5+k3s1   172.18.0.4    <none>        K3s v1.35.5+k3s1   6.18.58.1-microsoft-standard-WSL2   containerd://2.2.3-k3s1
+k3d-panoptes-cluster-confirmatory-server-0   Ready    control-plane   7m21s   v1.35.5+k3s1   172.18.0.2    <none>        K3s v1.35.5+k3s1   6.18.58.1-microsoft-standard-WSL2   containerd://2.2.3-k3s1
+--- helm releases
+NAME                  	NAMESPACE   	REVISION	UPDATED                                	STATUS  	CHART                         	APP VERSION
+cert-manager          	cert-manager	1       	2026-12-15 17:35:56.458366344 -0300 -03	deployed	cert-manager-v1.21.3          	v1.21.3    
+chaos-mesh            	chaos-mesh  	1       	2026-12-15 17:39:21.38542429 -0300 -03 	deployed	chaos-mesh-2.6.3              	2.6.3      
+kube-prometheus-stack 	monitoring  	1       	2026-12-15 17:37:08.317773226 -0300 -03	deployed	kube-prometheus-stack-94.2.0  	v0.95.2    
+loki                  	monitoring  	1       	2026-12-15 17:37:25.925184043 -0300 -03	deployed	loki-7.7.0                    	3.6.20     
+opentelemetry-operator	monitoring  	1       	2026-12-15 17:38:35.42690697 -0300 -03 	deployed	opentelemetry-operator-0.129.2	0.162.0    
+promtail              	monitoring  	1       	2026-12-15 17:38:25.924609867 -0300 -03	deployed	promtail-6.17.1               	3.5.1      
+telemetry-shop        	otel-demo   	1       	2026-12-15 17:39:10.933926207 -0300 -03	deployed	opentelemetry-demo-0.42.8     	3.1.0      
+tempo                 	monitoring  	1       	2026-12-15 17:38:30.919381311 -0300 -03	deployed	tempo-1.24.4                  	2.9.0      
+--- docker limits
+/k3d-panoptes-cluster-confirmatory-server-0 cpus=2000000000 mem=4294967296
+/k3d-panoptes-cluster-confirmatory-agent-0 cpus=2000000000 mem=4294967296
+/k3d-panoptes-cluster-confirmatory-agent-1 cpus=2000000000 mem=4294967296
+--- running images
+cert-manager/cert-manager-7b64759498-dvbm7 quay.io/jetstack/cert-manager-controller:v1.21.3 
+cert-manager/cert-manager-cainjector-5d85cc9c99-8m2px quay.io/jetstack/cert-manager-cainjector:v1.21.3 
+cert-manager/cert-manager-webhook-674b6c7468-hvq54 quay.io/jetstack/cert-manager-webhook:v1.21.3 
+chaos-mesh/chaos-controller-manager-5879dc6749-rqcwc ghcr.io/chaos-mesh/chaos-mesh:v2.6.3 
+chaos-mesh/chaos-daemon-6gx4z ghcr.io/chaos-mesh/chaos-daemon:v2.6.3 
+chaos-mesh/chaos-daemon-cl4nl ghcr.io/chaos-mesh/chaos-daemon:v2.6.3 
+kube-system/coredns-8db54c48d-9lgg4 rancher/mirrored-coredns-coredns:1.14.3 
+kube-system/local-path-provisioner-5d9d9885bc-jtlpk rancher/local-path-provisioner:v0.0.36 
+kube-system/metrics-server-786d997795-jpc92 rancher/mirrored-metrics-server:v0.8.1 
+monitoring/alertmanager-kube-prometheus-stack-alertmanager-0 quay.io/prometheus/alertmanager:v0.35.1 quay.io/prometheus-operator/prometheus-config-reloader:v0.95.2 
+monitoring/kube-prometheus-stack-grafana-6fdcff567d-dlfhd quay.io/kiwigrid/k8s-sidecar:2.14.3 quay.io/kiwigrid/k8s-sidecar:2.14.3 docker.io/grafana/grafana:13.3.2-distroless 
+monitoring/kube-prometheus-stack-kube-state-metrics-db74f4dd5-jpcr9 registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0 
+monitoring/kube-prometheus-stack-operator-6bf6678645-75j4m quay.io/prometheus-operator/prometheus-operator:v0.95.2 
+monitoring/kube-prometheus-stack-prometheus-node-exporter-2j9nv quay.io/prometheus/node-exporter:v1.13.1-distroless 
+monitoring/kube-prometheus-stack-prometheus-node-exporter-4vz25 quay.io/prometheus/node-exporter:v1.13.1-distroless 
+monitoring/kube-prometheus-stack-prometheus-node-exporter-h9qj8 quay.io/prometheus/node-exporter:v1.13.1-distroless 
+monitoring/loki-0 docker.io/grafana/loki:3.6.11 docker.io/kiwigrid/k8s-sidecar:2.5.0 
+monitoring/opentelemetry-operator-5d4b5466fb-4wm6d ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator:0.162.0 
+monitoring/panoptes-collector-collector-68bc6b548b-mphl6 otel/opentelemetry-collector-k8s:0.162.0 
+monitoring/prometheus-kube-prometheus-stack-prometheus-0 quay.io/prometheus/prometheus:v3.16.0-distroless quay.io/prometheus-operator/prometheus-config-reloader:v0.95.2 
+monitoring/promtail-26qnp docker.io/grafana/promtail:3.5.1 
+monitoring/promtail-cwp8j docker.io/grafana/promtail:3.5.1 
+monitoring/promtail-dbj8s docker.io/grafana/promtail:3.5.1 
+monitoring/tempo-0 docker.io/grafana/tempo:2.9.0 
+otel-demo/ad-b5cc56bc6-8h84p ghcr.io/open-telemetry/demo:3.1.0-ad 
+otel-demo/astronomy-db-5ddc54f8b7-tqcnn postgres:18.4 
+otel-demo/cart-566f975b5-wqtg7 ghcr.io/open-telemetry/demo:3.1.0-cart 
+otel-demo/checkout-58ff9dc99-g88dt ghcr.io/open-telemetry/demo:3.1.0-checkout 
+otel-demo/currency-9745cd76d-cq47p ghcr.io/open-telemetry/demo:3.1.0-currency 
+otel-demo/email-5f568d85dd-rghxn ghcr.io/open-telemetry/demo:3.1.0-email 
+otel-demo/flagd-6599f4bc5-sqgsq ghcr.io/open-feature/flagd:v0.16.0 ghcr.io/open-telemetry/demo:3.1.0-flagd-ui 
+otel-demo/frontend-7f4559cc5d-7lhnm ghcr.io/open-telemetry/demo:3.1.0-frontend 
+otel-demo/frontend-proxy-57f79d69c9-qfrhj ghcr.io/open-telemetry/demo:3.1.0-frontend-proxy 
+otel-demo/image-provider-657897479b-7mktv ghcr.io/open-telemetry/demo:3.1.0-image-provider 
+otel-demo/kafka-5df7bbf9c-vdrbp ghcr.io/open-telemetry/demo:3.1.0-kafka 
+otel-demo/load-generator-6d4b677bd-9fm94 ghcr.io/open-telemetry/demo:3.1.0-load-generator 
+otel-demo/payment-7f6c8747f9-7z27g ghcr.io/open-telemetry/demo:3.1.0-payment 
+otel-demo/product-catalog-5556c867b9-wxfdp ghcr.io/open-telemetry/demo:3.1.0-product-catalog 
+otel-demo/quote-76b98974cc-m4gsc ghcr.io/open-telemetry/demo:3.1.0-quote 
+otel-demo/recommendation-67b49b5d75-fcll8 ghcr.io/open-telemetry/demo:3.1.0-recommendation 
+otel-demo/shipping-7d7bf6db5c-h7wk5 ghcr.io/open-telemetry/demo:3.1.0-shipping 
+otel-demo/valkey-cart-77d474586-rswc7 ghcr.io/valkey-io/valkey:9.0.4-alpine3.23 
