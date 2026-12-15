@@ -161,12 +161,20 @@ prune_and_wait_workload() {
 }
 
 sanity_check_cluster() {
-  local bad
-  bad="$(kubectl get pods -A --no-headers 2>/dev/null | awk '$4!="Running" && $4!="Completed" && $4!="Succeeded"' || true)"
-  if [[ -n "${bad}" ]]; then
-    log "[ERRO] Pods fora de Running/Completed após o provisionamento:"; echo "${bad}" >&2; return 1
-  fi
-  return 0
+  local bad non_term
+  for _ in $(seq 1 24); do
+    bad="$(kubectl get pods -A --no-headers 2>/dev/null | awk '$4!="Running" && $4!="Completed" && $4!="Succeeded"' || true)"
+    if [[ -z "${bad}" ]]; then
+      return 0
+    fi
+    non_term="$(echo "${bad}" | awk '$4!="Terminating"' || true)"
+    if [[ -n "${non_term}" ]]; then
+      log "[ERRO] Pods fora de Running/Completed após o provisionamento:"; echo "${bad}" >&2; return 1
+    fi
+    log "Aguardando pods podados em Terminating finalizarem..."
+    sleep 5
+  done
+  log "[ERRO] Pods permaneceram em Terminating após 120s:"; echo "${bad}" >&2; return 1
 }
 
 record_provenance() {
