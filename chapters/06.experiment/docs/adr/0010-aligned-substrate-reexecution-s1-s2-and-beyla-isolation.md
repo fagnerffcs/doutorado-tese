@@ -3,7 +3,7 @@
 * **Status:** Aceito
 * **Data:** 2026-12-14
 * **Decisores:** Equipe de Pesquisa PANOPTES
-* **Escopo:** Cenários 1 e 2 (overhead), scripts `run_k3d_scenario01.sh`, `deploy-panoptes.yml`, fixação de versões (`k3s-version.env`, chart `kube-prometheus-stack`) e interpretação do overhead com e sem Beyla (H1,3)
+* **Escopo:** Cenários 1 e 2 (overhead), scripts `run_k3d_scenario01.sh`, `deploy-panoptes.yml`, fixação de versões (`k3s-version.env`, todos os 9 charts Helm), benchmark *open-loop* (`run-openloop-overhead-campaign.sh`, `2/5/10 req/s` + `p50/p95/p99`) e interpretação do overhead com e sem Beyla ($H_{1,3}$).
 
 ## Contexto e Declaração do Problema
 
@@ -30,6 +30,18 @@
 | S2 réplicas k=5 atuais (sem Beyla, 5 réplicas) | `replications/scenario2_rep*.csv` | 93 a 113 | 1559 a 1738 |
 
 S1 (CPU e memória totais, médias): histórico 749,9 m e 2193 MiB; alinhado 764,4 m e 2444 MiB (`s1_aligned_rerun`, que também registra RPS ≈ 1,04).
+
+### Evidência Complementar *Open-Loop* ($k = 3$ implantações independentes, sem Locust, `2/5/10 req/s`)
+
+Para eliminar o acoplamento *closed-loop* do Locust (`load-generator` escalado para `0`) e medir o impacto percebido pelo usuário final na latência HTTP do `frontend-proxy` (`p50/p95/p99`), executou-se `run-openloop-overhead-campaign.sh -k 3 -r "2,5,10" -n 15` (`6` clusters K3d limpos, `24.492` requisições Poisson, `0,0%` de erro; dados em `chapters/06.experiment/data/wsl/openloop_overhead/`):
+
+| Taxa alvo | CPU Total `S1 → S2` (mCPU, $\Delta$) | Stack `S2` CPU / RAM (% de 8 GiB) | `p50` `S1 → S2` (ms) | `p95` `S1 → S2` (ms, $\Delta$) | `p99` `S1 → S2` (ms, $\Delta$) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| **2 req/s** | `119,9 → 193,2` (`+61,1%`) | `84,2 m` / `1.840,4 MiB` (`22,5%`) | `11,04 → 11,11` | `26,53 → 26,49` (`-0,1%`) | `30,61 → 31,47` (`+2,8%`) |
+| **5 req/s** | `182,8 → 253,7` (`+38,8%`) | `90,2 m` / `1.898,0 MiB` (`23,2%`) | `10,85 → 10,97` | `28,75 → 29,38` (`+2,2%`) | `34,14 → 62,11` (`+81,9%`) |
+| **10 req/s** | `264,3 → 733,7` (`+177,6%`) | `101,9 m` / `1.929,4 MiB` (`23,6%`) | `10,48 → 24,75` | `24,82 → 240,80` (`+870,2%`) | `30,89 → 298,32` (`+865,8%`) |
+
+* **Corroboração independente da bimodalidade *in-band*:** Enquanto `S1` permanece estável nas `3/3` réplicas (`p95 = 23,8–25,4 ms`, `p99 = 29,7–32,9 ms` a `10 req/s`), `S2` apresenta `2/3` réplicas quiescentes (`rep 1` e `rep 3`: `app_cpu = 232,1–257,7 mCPU`, `p95 = 25,5–25,7 ms`, `p99 = 31,1–34,3 ms`) e `1/3` réplica com contenção *in-band* (`rep 2`: `app_cpu = 1.405,5 mCPU`, `p95 = 671,3 ms`, `p99 = 829,5 ms`), mesmo com a pilha fora de banda `monitoring` estável em `108,3 mCPU` e `1.786,9 MiB` (`21,8%` de `8 GiB`). Isso confirma sem *coordinated omission* que o gargalo decorre da exportação OTLP 100% sem amostragem nos pods da aplicação.
 
 ## Consequências
 

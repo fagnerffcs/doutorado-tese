@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+    \centering
+    \caption{Open-loop multi-rate overhead and end-user HTTP latency ($p_{50}$, $p_{95}$, $p_{99}$ at \texttt{frontend-proxy}) across $k=3$ independent cluster deployments per scenario ($24{,}492$ Poisson requests, $0.0\%$ HTTP errors; internal \texttt{load-generator} scaled to $0$; passive \texttt{Beyla} disabled per \textbf{ADR-0010}).}
+    \label{tab:openloop_overhead}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{ccccccc}
+        \toprule
+        \textbf{Target Rate} & \textbf{Total CPU S1 $\rightarrow$ S2} & \textbf{Core Stack S2} & \textbf{Total RAM S1 $\rightarrow$ S2} & \textbf{$p_{50}$ S1 $\rightarrow$ S2} & \textbf{$p_{95}$ S1 $\rightarrow$ S2} & \textbf{$p_{99}$ S1 $\rightarrow$ S2} \\
+        \textbf{(req/s)} & \textbf{(mCPU, $\Delta$)} & \textbf{CPU / RAM (\% of $8\,\text{GiB}$)} & \textbf{(MiB)} & \textbf{(ms)} & \textbf{(ms, $\Delta$)} & \textbf{(ms, $\Delta$)} \\
+        \midrule
+        $2$ & $119.9 \rightarrow 193.2$ ($+61.1\%$) & $84.2\,\text{m}$ / $1{,}840.4\,\text{MiB}$ ($22.5\%$) & $1{,}371.9 \rightarrow 3{,}419.6$ & $11.04 \rightarrow 11.11$ & $26.53 \rightarrow 26.49$ ($-0.1\%$) & $30.61 \rightarrow 31.47$ ($+2.8\%$) \\
+        $5$ & $182.8 \rightarrow 253.7$ ($+38.8\%$) & $90.2\,\text{m}$ / $1{,}898.0\,\text{MiB}$ ($23.2\%$) & $1{,}399.7 \rightarrow 3{,}499.6$ & $10.85 \rightarrow 10.97$ & $28.75 \rightarrow 29.38$ ($+2.2\%$) & $34.14 \rightarrow 62.11$ ($+81.9\%$) \\
+        $10$ & $264.3 \rightarrow 733.7$ ($+177.6\%$) & $101.9\,\text{m}$ / $1{,}929.4\,\text{MiB}$ ($23.6\%$) & $1{,}424.8 \rightarrow 3{,}553.2$ & $10.48 \rightarrow 24.75$ & $24.82 \rightarrow 240.80$ ($+870.2\%$) & $30.89 \rightarrow 298.32$ ($+865.8\%$) \\
+        \bottomrule
+    \end{tabular}}
+    \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author (2026). Note: At $10\,\text{req/s}$, Scenario~1 remained stable across $3/3$ deployments ($256.6\text{--}270.3\,\text{mCPU}$, $p_{95}=23.8\text{--}25.4\,\text{ms}$, $p_{99}=29.7\text{--}32.9\,\text{ms}$), whereas Scenario~2 exhibited $2/3$ quiescent deployments (Replications~1 and~3: $p_{95}=25.5\text{--}25.7\,\text{ms}$, $p_{99}=31.1\text{--}34.3\,\text{ms}$) and $1/3$ deployment with in-band OTLP CPU contention (Replication~2: application CPU $1{,}405.5\,\text{mCPU}$, $p_{95}=671.3\,\text{ms}$, $p_{99}=829.5\,\text{ms}$ while the out-of-band \texttt{monitoring} stack remained at $108.3\,\text{mCPU}$ and $1{,}786.9\,\text{MiB}$). \par\medskip
+\end{table}
