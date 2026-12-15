@@ -1,6 +1,6 @@
 # ADR-0009: Pré-Registro da Campanha Confirmatória (S3-Top vs. 4b), Análise de Poder e Regras de Inferência
 
-* **Status:** Proposto (RASCUNHO — congelar e datar antes da primeira coleta confirmatória)
+* **Status:** Aceito (congelado em 2026-12-14 antes da primeira coleta confirmatória; execução particionada em 5 lotes de 3 seeds: `44–46`, `47–49`, `50–52`, `53–55`, `56–58`, com salvamento persistente por seed)
 * **Data:** 2026-12-14
 * **Decisores:** Equipe de Pesquisa PANOPTES
 * **Escopo:** Contraste primário de $H_{1,1}$ e $H_{1,2}$ entre `S3-Top` (comparador primário, **ADR-0008**) e `4b` (PANOPTES, **ADR-0007**), com seeds novas, tamanho amostral derivado de análise de poder, famílias de testes e critérios de decisão fixados *a priori*. Não altera os dados já coletados (SEED=42 e 43), que passam a ser classificados como **piloto/desenvolvimento**.
@@ -93,4 +93,4 @@ Acurácia global (McNemar, reportar $p$ sem alegação de significância), estra
 - [x] Commitar o código congelado dos dois braços/IaC e registrar o `COMMIT_HASH` acima (`9d2f8586f562d6ab95265ed72104ed3373d4702e`).
 - [x] Gerar e versionar as agendas pré-registradas das seeds 44–58 (incluindo posições de `no-fault` e permutação de ordem dos braços em `preregistered_schedules/manifest_seeds_44_58.json`).
 - [ ] Obter revisão e aprovação do orientador sobre P1/P2, $\alpha$, efeito encolhido ($p_b=0{,}40$; $p_c=0{,}20$) e inclusão dos controles negativos `no-fault`.
-- [ ] Datar este ADR como `Aceito` **antes** da primeira execução confirmatória, preservando o histórico git.
+- [x] Datar este ADR como `Aceito` **antes** da primeira execução confirmatória, preservando o histórico git (`2026-12-14`).

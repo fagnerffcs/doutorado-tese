@@ -28,6 +28,7 @@ END_SEED=58
 NUM_TRIALS=30
 NEGATIVE_CONTROLS=2         # controles negativos (no-fault, 300s) intercalados por seed (FPR)
 ENABLE_BEYLA="false"        # Core PANOPTES sem Beyla passivo (ADR-0010); idêntico nos dois braços
+COMMIT_PER_SEED="false"     # se true, commita CSVs/proveniência de cada seed concluída
 ALLOW_DIRTY="false"
 CONTINUE_ON_ERROR="false"
 DRY_RUN="false"
@@ -48,6 +49,7 @@ while [[ $# -gt 0 ]]; do
     -o) OUT_DIR="$2"; shift 2;;
     --negative-controls) NEGATIVE_CONTROLS="$2"; shift 2;;
     --beyla) ENABLE_BEYLA="true"; shift;;
+    --commit-per-seed) COMMIT_PER_SEED="true"; shift;;
     --allow-dirty) ALLOW_DIRTY="true"; shift;;
     --continue-on-error) CONTINUE_ON_ERROR="true"; shift;;
     --dry-run) DRY_RUN="true"; shift;;
@@ -231,6 +233,18 @@ for seed in $(seq "${START_SEED}" "${END_SEED}"); do
   log "=============== SEED ${seed} ($((seed - START_SEED + 1))/$((END_SEED - START_SEED + 1))) ==============="
   if run_seed "${seed}" 2>&1 | tee "${OUT_DIR}/logs/seed${seed}.log"; [[ "${PIPESTATUS[0]}" -eq 0 ]]; then
     log "Seed ${seed}: concluída"
+    if [[ "${COMMIT_PER_SEED}" == "true" ]]; then
+      repo_root="$(git -C "${PYTHON_DIR}" rev-parse --show-toplevel 2>/dev/null || true)"
+      if [[ -n "${repo_root}" ]]; then
+        git -C "${repo_root}" add \
+          "${OUT_DIR}/confirmatory_seed${seed}_schedule.json" \
+          "${OUT_DIR}/confirmatory_seed${seed}_s3top.csv" \
+          "${OUT_DIR}/confirmatory_seed${seed}_4b.csv" \
+          "${OUT_DIR}/confirmatory_seed${seed}_4b_evidence_audit.jsonl" \
+          "${OUT_DIR}/provenance/seed${seed}_env.txt" 2>/dev/null || true
+        git -C "${repo_root}" commit -m "Salva dados confirmatorios da seed ${seed} (ADR-0009)" 2>/dev/null || true
+      fi
+    fi
   else
     log "[ERRO] Seed ${seed} falhou (ver logs/seed${seed}.log)"
     FAILED+=("${seed}")

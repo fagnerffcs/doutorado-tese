@@ -725,30 +725,35 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{Decisões Arquiteturais Registradas (MADR-0001 a MADR-0008)}
-  \vspace{-0.7ex}
-  \fontsize{6.6}{7.8}\selectfont
-  \renewcommand{\arraystretch}{1.03}
+\begin{frame}{Decisões Arquiteturais Registradas (MADR-0001 a MADR-0010)}
+  \vspace{-1.0ex}
+  \fontsize{6.1}{7.1}\selectfont
+  \renewcommand{\arraystretch}{0.99}
   \begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}X l}
     \toprule
     \textbf{ADR} & \textbf{Decisão} & \textbf{Racional Metodológico \& Impacto} & \textbf{Validade} \\
     \midrule
     \textbf{0001} & Design Pareado Estratificado & Blocos fatoriais $3\times4$ (\texttt{SEED=42} e \texttt{43}) e cadência idêntica ($3\,\text{s}$ espera, $4\,\text{s}$ passo) em todos os 6 motores. & Conclusão \\
-    \addlinespace[1.2pt]
+    \addlinespace[0.8pt]
     \textbf{0002} & Zero Data Leakage (HTTP) & Remove fallback \texttt{kubectl} em S4b/S4c; opera 100\% via APIs HTTP com \textit{self-time} e atributos L4/L7. & Construto \\
-    \addlinespace[1.2pt]
+    \addlinespace[0.8pt]
     \textbf{0003} & $16\,\text{s}$ + $k=5$ + RPS Locust & Excede janela de $15\,\text{s}$ do \texttt{metrics-server}, isola \texttt{Beyla} e normaliza por RPS em \textbf{$k=5$ clusters}. & Estatística \\
-    \addlinespace[1.2pt]
+    \addlinespace[0.8pt]
     \textbf{0004} & Isolamento Chaos Mesh & \texttt{direction: to}, binding exato por pod (\texttt{cart} vs.\ \texttt{valkey-cart}) e limpeza automática de finalizers. & Interna \\
-    \addlinespace[1.2pt]
+    \addlinespace[0.8pt]
     \textbf{0005} & Poda de Workload (Limite) & Desativa 8 pods não transacionais ($-1{,}86\,\text{GiB}$ RAM) para caber em $4\,\text{GiB}$/nó --- também registrada como limitação. & Int./Ext. \\
-    \addlinespace[1.2pt]
+    \addlinespace[0.8pt]
     \textbf{0006} & Substrato K3d no WSL2 & Migração Vagrant $\rightarrow$ Multipass $\rightarrow$ K3d (\texttt{2.0 CPU}, \texttt{4G RAM}/nó; WSL2 sem swap-limit accounting). & Conclusão \\
-    \addlinespace[1.2pt]
+    \addlinespace[0.8pt]
     \textbf{0007} & Evolução RCA \& Out-of-Sample & Rastreia V1$\rightarrow$V2$\rightarrow$V3 do motor 4b, limiares calibrados na \texttt{SEED=42} e validação congelada na \texttt{SEED=43}. & Int./Const. \\
-    \addlinespace[1.2pt]
+    \addlinespace[0.8pt]
+    \textbf{0008} & Precedência \texttt{S3-Top} (\texttt{top$\rightarrow$logs}) & Inverte \texttt{S3-Top} em cluster limpo ($100\%$ CPU/crash, $76{,}7\%/73{,}3\%$, $0$ FP) e promove a comparador primário. & Int./Conc. \\
+    \addlinespace[0.8pt]
     \rowcolor{cinRed!10}
-    \textbf{0008} & \textbf{Precedência \texttt{S3-Top} (\texttt{top$\rightarrow$logs})} & \textbf{Preserva \texttt{*\_logfirst.csv}, inverte \texttt{S3-Top} em cluster limpo ($100\%$ CPU/crash, $76{,}7\%/73{,}3\%$, $0$ FP) e promove a comparador primário.} & \textbf{Int./Conc.} \\
+    \textbf{0009} & \textbf{Pré-Registro Confirmatório} & \textbf{Análise de poder (80\% em \texttt{network-delay}), seeds 44--58 (450 pares + 30 \texttt{no-fault}), braços intercalados e \texttt{COMMIT\_HASH}.} & \textbf{Conc./Est.} \\
+    \addlinespace[0.8pt]
+    \rowcolor{cinRed!10}
+    \textbf{0010} & \textbf{Substrato Alinhado \& Open-Loop} & \textbf{Fixa K3s + 9 charts, corrobora \texttt{Beyla} ($+1{,}18\,\text{GiB}$) e valida latência \texttt{p50/p95/p99} em \textit{open-loop} ($k=3$, $2/5/10\,\text{req/s}$).} & \textbf{Int./Ext.} \\
     \bottomrule
   \end{tabularx}
 \end{frame}
@@ -930,6 +935,35 @@
   \end{columns}
 \end{frame}
 
+\begin{frame}{Validação Open-Loop ($2/5/10\,\text{req/s}$) \& Latência \texttt{p50/p95/p99} (ADR-0010)}
+  \vspace{-0.8ex}
+  \begin{block}{\footnotesize Carga Externa Poisson sem Locust (\texttt{load-generator=0}, $k=3$ clusters, $24\,492$ reqs, $0{,}0\%$ erro, sem \texttt{Beyla})}
+    \centering
+    \fontsize{7.0}{8.4}\selectfont
+    \renewcommand{\arraystretch}{1.12}
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{c c c c c c}
+      \toprule
+      \textbf{Taxa} & \textbf{CPU Total S1$\rightarrow$S2} & \textbf{Stack S2 (RAM / 8 GiB)} & \textbf{$p_{50}$ (ms)} & \textbf{$p_{95}$ S1$\rightarrow$S2 ($\Delta$)} & \textbf{$p_{99}$ S1$\rightarrow$S2 ($\Delta$)} \\
+      \midrule
+      $2\,\text{req/s}$ & $119{,}9 \rightarrow 193{,}2\,\text{m}$ ($+61{,}1\%$) & $84{,}2\,\text{m}$ / $1\,840\,\text{MiB}$ ($22{,}5\%$) & $11{,}0 \rightarrow 11{,}1$ & $26{,}5 \rightarrow 26{,}5$ ($-0{,}1\%$) & $30{,}6 \rightarrow 31{,}5$ ($+2{,}8\%$) \\
+      $5\,\text{req/s}$ & $182{,}8 \rightarrow 253{,}7\,\text{m}$ ($+38{,}8\%$) & $90{,}2\,\text{m}$ / $1\,898\,\text{MiB}$ ($23{,}2\%$) & $10{,}9 \rightarrow 11{,}0$ & $28{,}8 \rightarrow 29{,}4$ ($+2{,}2\%$) & $34{,}1 \rightarrow 62{,}1$ ($+81{,}9\%$) \\
+      \rowcolor{cinRed!10}
+      $\mathbf{10\,\text{req/s}}$ & $\mathbf{264{,}3 \rightarrow 733{,}7\,\text{m}}$ ($\mathbf{+177{,}6\%}$) & $101{,}9\,\text{m}$ / $1\,929\,\text{MiB}$ ($\mathbf{23{,}6\%}$) & $10{,}5 \rightarrow 24{,}8$ & $\mathbf{24{,}8 \rightarrow 240{,}8}$ ($\mathbf{+870\%}$) & $\mathbf{30{,}9 \rightarrow 298{,}3}$ ($\mathbf{+866\%}$) \\
+      \bottomrule
+    \end{tabular}}
+  \end{block}
+  \vspace{-0.4ex}
+  \begin{alertblock}{\footnotesize Corroboração Independente da Bimodalidade OTLP \textit{In-Band} (Sem \textit{Coordinated Omission})}
+    \scriptsize
+    \begin{itemize}
+      \item \textbf{S1 (Vanilla):} estável em $3/3$ clusters a $10\,\text{req/s}$ ($257\text{--}270\,\text{mCPU}$, $p_{95}=23{,}8\text{--}25{,}4\,\text{ms}$, $p_{99}=29{,}7\text{--}32{,}9\,\text{ms}$);
+      \item \textbf{S2 (Core PANOPTES, 100\% OTLP):} $2/3$ clusters quiescentes ($p_{95}=25{,}5\text{--}25{,}7\,\text{ms}$, $p_{99}=31{,}1\text{--}34{,}3\,\text{ms}$) vs.\ $1/3$ com contenção \textit{in-band} (\texttt{rep 2}: \texttt{app\_cpu} $1\,405{,}5\,\text{mCPU}$, $p_{95}=\mathbf{671{,}3\,\text{ms}}$ [$26{,}6\times$], $p_{99}=\mathbf{829{,}5\,\text{ms}}$ [$25{,}2\times$]);
+      \item \textbf{Pilha fora de banda estável:} mesmo sob colapso de cauda na \texttt{rep 2}, \texttt{monitoring} ficou em $\mathbf{108{,}3\,\text{mCPU}}$ e $\mathbf{1\,787\,\text{MiB}}$ ($\mathbf{21{,}8\%} \le 30\%$) --- provando que o gargalo é estritamente a exportação OTLP a 100\% sem amostragem.
+    \end{itemize}
+  \end{alertblock}
+\end{frame}
+
 \begin{frame}{Hipótese $H_{1,1}$: Eficiência Diagnóstica ($MTTDiag$ \& RMST)}
   \begin{columns}[T]
     \begin{column}{0.55\textwidth}
@@ -1083,7 +1117,7 @@
         \begin{itemize}
           \item Automação Ansible/Helm, módulos Terraform (GKE) e 6 motores RCA \textit{zero-training} auditáveis em JSONL;
           \item Lições metodológicas anti-pseudorreplicação ($k=5$ deploys independentes e semente congelada \textit{out-of-sample});
-          \item Rastreabilidade completa de engenharia em \textbf{8 MADRs} (\textbf{ADR-0001} a \textbf{ADR-0008}).
+          \item Rastreabilidade completa de engenharia em \textbf{10 MADRs} (\textbf{ADR-0001} a \textbf{ADR-0010}).
         \end{itemize}
       \end{block}
     \end{column}
