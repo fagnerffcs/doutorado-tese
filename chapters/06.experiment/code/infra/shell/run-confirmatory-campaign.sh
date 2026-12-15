@@ -148,6 +148,10 @@ prune_and_wait_workload() {
       kubectl scale "${kind}/${dep}" -n otel-demo --replicas=0 2>/dev/null || true
       kubectl scale "${kind}/telemetry-shop-${dep}" -n otel-demo --replicas=0 2>/dev/null || true
     done
+    # Remove imediatamente pods já em encerramento dos deployments podados (evita Error/Terminating residual)
+    for p in $(kubectl get pods -n otel-demo --no-headers -o custom-columns=:metadata.name 2>/dev/null | grep -E "^(telemetry-shop-)?${dep}-" || true); do
+      kubectl delete pod "${p}" -n otel-demo --grace-period=0 --force --ignore-not-found 2>/dev/null || true
+    done
   done
   kubectl wait --for=condition=Ready pods --all -n monitoring --timeout=300s || true
   kubectl wait --for=condition=Ready pods --all -n chaos-mesh --timeout=180s || true
