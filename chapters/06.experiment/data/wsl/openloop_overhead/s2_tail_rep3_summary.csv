@@ -1,0 +1,4 @@
+scenario,rep,target_rps,achieved_rps,arrival_process,requests_total,requests_error,error_rate_pct,p50_ms,p95_ms,p99_ms,mean_ms,max_ms,corrected_p95_ms,corrected_p99_ms,app_cpu_mcpu_mean,panoptes_cpu_mcpu_mean,total_cpu_mcpu_mean,mcpu_per_rps,app_mem_mib_mean,panoptes_mem_mib_mean,total_mem_mib_mean,resource_samples
+s2_tail,3,2.0,2.087,poisson,501,0,0.0,121.51,769.97,962.44,270.15,1083.43,770.35,963.89,1927.47,101.27,2028.73,972.08,1658.07,1806.73,3464.8,15
+s2_tail,3,5.0,5.017,poisson,1204,0,0.0,145.15,1203.4,1463.73,325.44,1668.45,1204.66,1464.42,1932.33,107.27,2039.6,406.54,1680.47,1802.13,3482.6,15
+s2_tail,3,10.0,10.246,poisson,2459,0,0.0,145.31,1369.0,1606.28,337.81,2057.89,1369.2,1606.59,1918.87,106.33,2025.2,197.66,1710.47,1835.93,3546.4,15

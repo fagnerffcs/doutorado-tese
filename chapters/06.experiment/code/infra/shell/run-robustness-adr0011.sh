@@ -50,22 +50,34 @@ teardown() {
 trap teardown EXIT
 
 provision_clean_cluster() {
-  teardown
-  k3d cluster create "${CLUSTER}" \
-    --image "${K3S_IMAGE}" \
-    --servers 1 --agents 2 \
-    --k3s-arg "--disable=traefik@server:0" \
-    --wait
-  for node in "${CLUSTER}-server-0" "${CLUSTER}-agent-0" "${CLUSTER}-agent-1"; do
-    docker update --cpus="2.0" --memory="4g" --memory-swap="4g" "k3d-${node}" 2>/dev/null \
-      || docker update --cpus="2.0" --memory="4g" "k3d-${node}" 2>/dev/null || true
+  local ok="false"
+  for attempt in 1 2 3; do
+    teardown
+    k3d cluster create "${CLUSTER}" \
+      --image "${K3S_IMAGE}" \
+      --servers 1 --agents 2 \
+      --k3s-arg "--disable=traefik@server:0" \
+      --wait || { sleep 5; continue; }
+    for node in "${CLUSTER}-server-0" "${CLUSTER}-agent-0" "${CLUSTER}-agent-1"; do
+      docker update --cpus="2.0" --memory="4g" --memory-swap="4g" "k3d-${node}" 2>/dev/null \
+        || docker update --cpus="2.0" --memory="4g" "k3d-${node}" 2>/dev/null || true
+    done
+    mkdir -p ~/.kube
+    k3d kubeconfig write "${CLUSTER}" --output ~/.kube/config
+    chmod 600 ~/.kube/config
+    for _ in $(seq 1 30); do
+      kubectl get nodes >/dev/null 2>&1 && break
+      sleep 2
+    done
+    kubectl taint nodes "k3d-${CLUSTER}-server-0" node-role.kubernetes.io/master=true:NoSchedule --overwrite || true
+    if ansible-playbook "${INFRA_DIR}/ansible/deploy-panoptes.yml" -e "enable_beyla=false"; then
+      ok="true"
+      break
+    fi
+    echo "[WARN] Tentativa ${attempt}/3 de provisionamento falhou; recriando cluster..." >&2
+    sleep 5
   done
-  mkdir -p ~/.kube
-  k3d kubeconfig write "${CLUSTER}" --output ~/.kube/config
-  chmod 600 ~/.kube/config
-  kubectl taint nodes "k3d-${CLUSTER}-server-0" node-role.kubernetes.io/master=true:NoSchedule --overwrite || true
-
-  ansible-playbook "${INFRA_DIR}/ansible/deploy-panoptes.yml" -e "enable_beyla=false"
+  [[ "${ok}" == "true" ]] || { echo "[ERRO] Provisionamento falhou 3x" >&2; return 1; }
 
   for dep in "${PRUNE_DEPLOYMENTS[@]}"; do
     for kind in deployment statefulset; do

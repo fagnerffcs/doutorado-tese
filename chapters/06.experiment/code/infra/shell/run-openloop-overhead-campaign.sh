@@ -81,6 +81,10 @@ create_k3d_cluster() {
   mkdir -p ~/.kube
   k3d kubeconfig write "${name}" --output ~/.kube/config
   chmod 600 ~/.kube/config
+  for _ in $(seq 1 30); do
+    kubectl get nodes >/dev/null 2>&1 && break
+    sleep 2
+  done
   kubectl taint nodes "k3d-${name}-server-0" node-role.kubernetes.io/master=true:NoSchedule --overwrite || true
 }
 
@@ -159,10 +163,19 @@ for rep in $(seq 1 "${REPLICATIONS}"); do
       echo "[SKIP] ${scen} (policy=${policy}) rep ${rep} já concluída"
     else
       echo "================ OPEN-LOOP ${scen^^} (policy=${policy}, NO BEYLA) — REP ${rep}/${REPLICATIONS} ================"
-      k3d cluster delete panoptes-openloop-s1 2>/dev/null || true
-      k3d cluster delete panoptes-openloop-s2 2>/dev/null || true
-      create_k3d_cluster "panoptes-openloop-s2"
-      ansible-playbook "${INFRA_DIR}/ansible/deploy-panoptes.yml" -e "enable_beyla=false trace_sampling_policy=${policy}"
+      provisioned="false"
+      for attempt in 1 2 3; do
+        k3d cluster delete panoptes-openloop-s1 2>/dev/null || true
+        k3d cluster delete panoptes-openloop-s2 2>/dev/null || true
+        if create_k3d_cluster "panoptes-openloop-s2" && \
+           ansible-playbook "${INFRA_DIR}/ansible/deploy-panoptes.yml" -e "enable_beyla=false trace_sampling_policy=${policy}"; then
+          provisioned="true"
+          break
+        fi
+        echo "[WARN] Tentativa ${attempt}/3 de provisionamento falhou para ${scen} rep ${rep}; recriando cluster..." >&2
+        sleep 5
+      done
+      [[ "${provisioned}" == "true" ]] || { echo "[ERRO] Provisionamento falhou 3x para ${scen} rep ${rep}" >&2; exit 1; }
       prune_and_wait_workload "true"
       sleep 30
       start_frontend_port_forward

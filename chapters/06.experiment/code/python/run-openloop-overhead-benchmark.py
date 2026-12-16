@@ -202,7 +202,7 @@ def run_openloop_stage(
             else:
                 try:
                     app_cpu, app_mem = fetch_namespace_totals(WORKLOAD_NAMESPACE)
-                    if scenario == "s2":
+                    if scenario.startswith("s2"):
                         pan_cpu, pan_mem = fetch_namespace_totals(MONITORING_NAMESPACE)
                     else:
                         pan_cpu, pan_mem = 0.0, 0.0
