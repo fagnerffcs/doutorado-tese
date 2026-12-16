@@ -8,7 +8,8 @@
 # via port-forward do frontend-proxy, medindo CPU/RAM + latência p50/p95/p99.
 #
 # Uso:
-#   run-openloop-overhead-campaign.sh [-k 3] [-r "2,5,10"] [-n 15] [-o DIR] [--dry-run]
+#   run-openloop-overhead-campaign.sh [-k 3] [-r "2,5,10"] [-n 15] [-p "none"] [-o DIR] [--dry-run]
+#   Políticas (-p, separadas por vírgula): none (s2), head_10pct (s2_head10), tail_latency_error (s2_tail)
 # ==============================================================================
 set -euo pipefail
 export PATH="${HOME}/.local/bin:/usr/local/bin:${PATH}"
@@ -18,6 +19,7 @@ RATES="2,5,10"
 SAMPLES=15
 SAMPLE_INTERVAL=16
 WARMUP=20
+POLICIES="none"
 LOCAL_PORT=18080
 DRY_RUN="false"
 PYTHON="${PYTHON:-python3}"
@@ -33,6 +35,7 @@ while [[ $# -gt 0 ]]; do
     -k) REPLICATIONS="$2"; shift 2;;
     -r) RATES="$2"; shift 2;;
     -n) SAMPLES="$2"; shift 2;;
+    -p) POLICIES="$2"; shift 2;;
     -o) OUT_DIR="$2"; shift 2;;
     --dry-run) DRY_RUN="true"; shift;;
     -h|--help) sed -n '2,12p' "${BASH_SOURCE[0]}"; exit 0;;
@@ -47,7 +50,7 @@ PRUNE_DEPLOYMENTS=(
 
 if [[ "${DRY_RUN}" == "true" ]]; then
   echo "DRY-RUN — Campanha Open-Loop Overhead (Ponto 8):"
-  echo "  K3s=${K3S_VERSION} (${K3S_IMAGE}) | réplicas k=${REPLICATIONS} | taxas=${RATES} req/s | amostras=${SAMPLES}x${SAMPLE_INTERVAL}s"
+  echo "  K3s=${K3S_VERSION} (${K3S_IMAGE}) | réplicas k=${REPLICATIONS} | taxas=${RATES} req/s | políticas=${POLICIES} | amostras=${SAMPLES}x${SAMPLE_INTERVAL}s"
   echo "  S1: deploy-vanilla.yml | S2: deploy-panoptes.yml (enable_beyla=false) | load-generator=0"
   echo "  saída: ${OUT_DIR}"
   "${PYTHON}" "${PYTHON_DIR}/run-openloop-overhead-benchmark.py" \
@@ -120,6 +123,17 @@ start_frontend_port_forward() {
   return 1
 }
 
+policy_to_scenario() {
+  case "$1" in
+    none) echo "s2" ;;
+    head_10pct) echo "s2_head10" ;;
+    tail_latency_error) echo "s2_tail" ;;
+    *) echo "Política desconhecida: $1" >&2; exit 2 ;;
+  esac
+}
+
+IFS=',' read -r -a POLICY_LIST <<< "${POLICIES}"
+
 for rep in $(seq 1 "${REPLICATIONS}"); do
   if [[ -s "${OUT_DIR}/s1_rep${rep}_summary.csv" ]]; then
     echo "[SKIP] S1 rep ${rep} já concluída"
@@ -139,23 +153,27 @@ for rep in $(seq 1 "${REPLICATIONS}"); do
     k3d cluster delete panoptes-openloop-s1 || true
   fi
 
-  if [[ -s "${OUT_DIR}/s2_rep${rep}_summary.csv" ]]; then
-    echo "[SKIP] S2 rep ${rep} já concluída"
-  else
-    echo "================ OPEN-LOOP S2 (CORE PANOPTES, NO BEYLA) — REP ${rep}/${REPLICATIONS} ================"
-    k3d cluster delete panoptes-openloop-s1 2>/dev/null || true
-    create_k3d_cluster "panoptes-openloop-s2"
-    ansible-playbook "${INFRA_DIR}/ansible/deploy-panoptes.yml" -e "enable_beyla=false"
-    prune_and_wait_workload "true"
-    sleep 30
-    start_frontend_port_forward
-    "${PYTHON}" "${PYTHON_DIR}/run-openloop-overhead-benchmark.py" \
-      --scenario s2 --rep "${rep}" --rates "${RATES}" \
-      --samples "${SAMPLES}" --sample-interval "${SAMPLE_INTERVAL}" --warmup "${WARMUP}" \
-      --target-url "http://127.0.0.1:${LOCAL_PORT}" --output-dir "${OUT_DIR}"
-    cleanup
-    k3d cluster delete panoptes-openloop-s2 || true
-  fi
+  for policy in "${POLICY_LIST[@]}"; do
+    scen="$(policy_to_scenario "${policy}")"
+    if [[ -s "${OUT_DIR}/${scen}_rep${rep}_summary.csv" ]]; then
+      echo "[SKIP] ${scen} (policy=${policy}) rep ${rep} já concluída"
+    else
+      echo "================ OPEN-LOOP ${scen^^} (policy=${policy}, NO BEYLA) — REP ${rep}/${REPLICATIONS} ================"
+      k3d cluster delete panoptes-openloop-s1 2>/dev/null || true
+      k3d cluster delete panoptes-openloop-s2 2>/dev/null || true
+      create_k3d_cluster "panoptes-openloop-s2"
+      ansible-playbook "${INFRA_DIR}/ansible/deploy-panoptes.yml" -e "enable_beyla=false trace_sampling_policy=${policy}"
+      prune_and_wait_workload "true"
+      sleep 30
+      start_frontend_port_forward
+      "${PYTHON}" "${PYTHON_DIR}/run-openloop-overhead-benchmark.py" \
+        --scenario "${scen}" --rep "${rep}" --rates "${RATES}" \
+        --samples "${SAMPLES}" --sample-interval "${SAMPLE_INTERVAL}" --warmup "${WARMUP}" \
+        --target-url "http://127.0.0.1:${LOCAL_PORT}" --output-dir "${OUT_DIR}"
+      cleanup
+      k3d cluster delete panoptes-openloop-s2 || true
+    fi
+  done
 done
 
 echo "[OK] Consolidando análise S1 vs. S2 por nível de taxa..."

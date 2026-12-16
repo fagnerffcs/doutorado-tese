@@ -327,7 +327,7 @@ def run_openloop_stage(
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--scenario", choices=("s1", "s2"), required=True, help="s1 (Vanilla) ou s2 (Core PANOPTES)")
+    ap.add_argument("--scenario", choices=("s1", "s2", "s2_head10", "s2_tail"), required=True, help="s1 (Vanilla), s2 (Core PANOPTES 100%), s2_head10 (SDK 10% head) ou s2_tail (Collector tail sampling)")
     ap.add_argument("--rep", type=int, default=1, help="Índice da replicação (cluster independente)")
     ap.add_argument("--rates", type=str, default="2,5,10", help="Taxas open-loop em req/s separadas por vírgula")
     ap.add_argument("--samples", type=int, default=15, help="Amostras de kubectl top por nível de taxa (padrão: 15 = 240s)")
