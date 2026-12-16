@@ -362,7 +362,7 @@
         \small
         \textbf{Muito Além de Integrar Helm Charts:}
         \begin{itemize}
-          \item \textbf{Conhecimento Prescritivo DSR:} Formaliza Princípios (\texttt{CP1}, \texttt{CP2}), Heurísticas (\texttt{ConH1}--\texttt{ConH3}) e 8 MADRs auditáveis;
+          \item \textbf{Conhecimento Prescritivo DSR:} Formaliza Princípios (\texttt{CP1}, \texttt{CP2}), Heurísticas (\texttt{ConH1}--\texttt{ConH3}) e 10 MADRs auditáveis;
           \item \textbf{Decomposição Concorrente de \textit{Self-Time}:} Elimina o viés de cascata em grafos síncronos/paralelos sem exigir treino de ML (\textit{zero-training});
           \item \textbf{Economia Real da Observabilidade:} Decompõe empiricamente o custo OTLP \textit{in-band} vs.\ RAM fixa \textit{out-of-band} em $k=5$ deploys independentes e estrutura o modelo de maturidade \textbf{OMM}.
         \end{itemize}
@@ -531,11 +531,11 @@
       \end{block}
       \vspace{0.6ex}
       \begin{block}{5. Avaliação Experimental}
-        \small Fatorial $2\times2$ ancorado no comparador primário \texttt{S3-Top} (\textbf{ADR-0008}), ablações (\texttt{4a$'$}, \texttt{4c}), \texttt{SEED=43} e $k=5$ deploys.
+        \small Piloto fatorial $2\times2$ (\texttt{S3-Top}, ablações, \texttt{SEED=42--43}), confirmatório pré-registrado (\textbf{ADR-0009}, 15 seeds, 480 pares) e overhead $k=5$ / \textit{open-loop} (\textbf{ADR-0010}).
       \end{block}
       \vspace{0.6ex}
       \begin{block}{6. Comunicação \& Transferência (DPROF)}
-        \small 8 MADRs, diretrizes práticas para equipes de plataforma/SRE, artigos científicos e pacote IaC aberto.
+        \small 10 MADRs, diretrizes práticas para equipes de plataforma/SRE, artigos científicos e pacote IaC aberto.
       \end{block}
     \end{column}
   \end{columns}
@@ -553,7 +553,7 @@
           \item \textbf{Ciclo de Rigor (\textit{Rigor}):}\\
           Metáfora arquitetural de Kalman (1959), Chaos Engineering controlado, Becker et al.\ (2009) e análise estatística de sobrevivência/pareada.
           \item \textbf{Ciclo de Design (\textit{Design}):}\\
-          Evolução iterativa rastreada do testbed e dos motores RCA (\textbf{ADR-0001} a \textbf{ADR-0008}).
+          Evolução iterativa rastreada do testbed e dos motores RCA (\textbf{ADR-0001} a \textbf{ADR-0010}).
         \end{itemize}
       \end{exampleblock}
     \end{column}
@@ -622,7 +622,7 @@
     \textbf{Modelos de Maturidade} \newline {\tiny Duarte (13), Patel (25), SaaS Models} & Não & Não & Não & Conceitual & Sofrem do \textit{Validation Gap} (Wendler, 2012), viés proprietário e cegueira ao \textit{Probe Effect}. \\
     \addlinespace[2pt]
     \rowcolor{cinRed!12}
-    \textbf{PANOPTES (Esta Tese)} & \textbf{Sim (IaC)} & \textbf{Sim (HTTP)} & \textbf{Sim ($k=5$)} & \textbf{OMM ($5\times 5$)} & \textbf{Une blueprint IaC, RCA online \textit{self-time} ($80\text{--}87\%$), custo real em $k=5$ deploys e OMM.} \\
+    \textbf{PANOPTES (Esta Tese)} & \textbf{Sim (IaC)} & \textbf{Sim (HTTP)} & \textbf{Sim ($k=5/3$)} & \textbf{OMM ($5\times 5$)} & \textbf{Une blueprint IaC, RCA online \textit{self-time} ($95{,}3\%$ conf.; $90{,}5\%$ rede), custo real e OMM.} \\
     \bottomrule
   \end{tabularx}
 \end{frame}
@@ -783,7 +783,8 @@
         \scriptsize
         $\bullet$ \textbf{Fator Acoplado:} Cada regime avalia (\textit{Substrato Telemétrico} $+$ \textit{Regras do Motor});\\
         $\bullet$ \textbf{S3-Top (ADR-0008):} Comparador nativo primário (\texttt{get $\rightarrow$ top $\rightarrow$ logs}) em cluster limpo;\\
-        $\bullet$ \textbf{S4a$'$, S4c \& SEED=43:} Isolam \texttt{self-time}, complementaridade e código congelado (\textbf{ADR-0007}).
+        $\bullet$ \textbf{S4a$'$, S4c \& SEED=42--43:} Piloto/ablações (\texttt{self-time}, complementaridade);\\
+        $\bullet$ \textbf{Confirmatório (ADR-0009):} $15$ seeds inéditas (\texttt{44--58}), $450$ pares $+$ $30$ \texttt{no-fault} intercalados.
       \end{exampleblock}
     \end{column}
     
@@ -964,7 +965,7 @@
   \end{alertblock}
 \end{frame}
 
-\begin{frame}{Hipótese $H_{1,1}$: Eficiência Diagnóstica ($MTTDiag$ \& RMST)}
+\begin{frame}{Hipótese $H_{1,1}$ (Piloto $N=30$): Eficiência Diagnóstica ($MTTDiag$ \& RMST)}
   \begin{columns}[T]
     \begin{column}{0.55\textwidth}
       \begin{block}{\footnotesize Tempo Efetivo até o Diagnóstico Correto ($N=30$ pareados)}
@@ -1000,11 +1001,11 @@
     \end{column}
   \end{columns}
   \vspace{0.2ex}
-  {\centering\scriptsize \textbf{Veredito ($H_{1,1}$):} \textbf{Não significativa globalmente vs.\ comparador primário \texttt{S3-Top}} (ganho direcional no RMST; $p < 0{,}001$ vs.\ \texttt{S3 Log}).\par}
+  {\centering\scriptsize \textbf{Piloto ($N=30$):} Sem poder global vs.\ \texttt{S3-Top} ($p < 0{,}001$ vs.\ \texttt{S3 Log}); \textbf{CONFIRMADA em P2 (ADR-0009, $n=450$): RMST $24{,}45$ vs.\ $86{,}94\,\text{s}$, Holm $p < 0{,}001$}.\par}
   {\centering\tiny $^*$KM modela \textit{tempo até diagnóstico correto}: tanto timeouts em $300\,\text{s}$ quanto falsas atribuições prematuras permanecem não resolvidos ($T_{\text{eff}} = 300\,\text{s}$).\par}
 \end{frame}
 
-\begin{frame}{Hipótese $H_{1,2}$: Acurácia ($Acc$), Ablações, \texttt{S3-Top} \& \texttt{SEED=43}}
+\begin{frame}{Hipótese $H_{1,2}$ (Piloto $N=30$): Acurácia ($Acc$), Ablações \& \texttt{SEED=43}}
   \vspace{-0.8ex}
   \begin{columns}[T]
     \begin{column}{0.56\textwidth}
@@ -1044,7 +1045,7 @@
   \end{columns}
   \vspace{-0.2ex}
   \centering
-  \scriptsize \textbf{Veredito ($H_{1,2}$):} \textbf{Não significativa globalmente vs.\ \texttt{S3-Top}} ($p = 0{,}727$); \textbf{ganho específico em atrasos gRPC silenciosos} ($62{,}5\text{--}71{,}4\%$ vs.\ $0\%$; $p < 0{,}001$ vs.\ \texttt{S3 Log}).
+  \scriptsize \textbf{Piloto ($N=30$):} Sem poder global ($p = 0{,}727$); \textbf{CONFIRMADA em \texttt{network-delay} (ADR-0009, P1): $90{,}48\%$ vs.\ $23{,}81\%$, Holm $p < 0{,}001$}.
 \end{frame}
 
 \begin{frame}{Análise de Sobrevivência (Kaplan-Meier) \& Fragilidades Detectadas}
@@ -1074,6 +1075,41 @@
   \end{columns}
 \end{frame}
 
+\begin{frame}{Campanha Confirmatória Pré-Registrada (ADR-0009, 15 Seeds, 480 Pares)}
+  \vspace{-0.8ex}
+  \begin{block}{\footnotesize \texttt{SEED=44--58} ($15$ clusters K3d limpos, 9 charts fixados, sem \texttt{Beyla}, \texttt{COMMIT=9d2f858}, ordem $240/240$ balanceada)}
+    \centering
+    \fontsize{6.6}{7.9}\selectfont
+    \renewcommand{\arraystretch}{1.08}
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{llcccccl}
+      \toprule
+      \textbf{Papel} & \textbf{Desfecho / Estrato ($n$)} & \textbf{PANOPTES (4b)} & \textbf{S3-Top} & \textbf{Contraste ($\Delta$, IC 95\%)} & \textbf{Teste ($b/c$)} & \textbf{$p$-valor} & \textbf{Veredito} \\
+      \midrule
+      \rowcolor{cinRed!10}
+      \textbf{Conf.\ P1} & \texttt{network-delay} Acc ($147$) & $\mathbf{90{,}48\%}$ ($133/147$) & $23{,}81\%$ ($35/147$) & $\mathbf{+66{,}67\,\text{pp}}$ $[+59{,}2;\,+74{,}2]$ & McNemar ($98/0$) & $\mathbf{1{,}26\times 10^{-29}}$ (Holm) & \textbf{Confirmada} \\
+      \rowcolor{cinRed!10}
+      \textbf{Conf.\ P2} & $MTTDiag$ RMST ($450$) & $\mathbf{24{,}45\,\text{s}}$ (med $16{,}8\,\text{s}$) & $86{,}94\,\text{s}$ (med $26{,}2\,\text{s}$) & $\mathbf{-62{,}48\,\text{s}}$ $[-73{,}3;\,-52{,}0]$ & Wilcoxon ($W=22\,799$) & $\mathbf{3{,}55\times 10^{-22}}$ (Holm) & \textbf{Confirmada} \\
+      \midrule
+      Expl.\ D4 & \texttt{network-delay} gRPC ($111$) & $\mathbf{87{,}39\%}$ ($97/111$) & $0{,}00\%$ ($0/111$) & $+87{,}39\,\text{pp}$ $[+81{,}1;\,+92{,}8]$ & McNemar ($97/0$) & $1{,}26\times 10^{-29}$ ($\hat{A}_{12}=0{,}937$) & Ponto cego elim. \\
+      Expl.\ D4 & \texttt{network-delay} HTTP ($36$) & $\mathbf{100{,}0\%}$ ($36/36$) & $97{,}22\%$ ($35/36$) & $+2{,}78\,\text{pp}$ & McNemar ($1/0$) & $1{,}000$ & Paridade \\
+      Expl.\ D4 & \texttt{cpu-stress} / \texttt{pod-kill} & $95{,}97\%$ / $99{,}35\%$ & $97{,}32\%$ / $100{,}0\%$ & $-1{,}34$ / $-0{,}65\,\text{pp}$ & McNemar ($0/2$, $0/1$) & $0{,}500$ / $1{,}000$ & Paridade \\
+      Expl.\ D4 & Global c/ Falha ($450$) & $\mathbf{95{,}33\%}$ ($429/450$) & $74{,}22\%$ ($334/450$) & $+21{,}11\,\text{pp}$ $[+17{,}1;\,+24{,}9]$ & McNemar ($98/3$) & $1{,}36\times 10^{-25}$ ($\hat{A}_{12}=0{,}605$) & Superior \\
+      \midrule
+      Ctrl.\ Neg. & \texttt{no-fault} FPR ($30$) & $23{,}33\%$ ($7/30$) & $16{,}67\%$ ($5/30$) & $+6{,}67\,\text{pp}$ $[-13{,}3;\,+26{,}7]$ & McNemar ($4/2$) & $0{,}688$ (Espec.\ $76{,}7/83{,}3\%$) & FPR não trivial \\
+      \bottomrule
+    \end{tabular}}
+  \end{block}
+  \vspace{-0.4ex}
+  \begin{alertblock}{\footnotesize Validade Interna Confirmada \& Transparência nos Controles Negativos (\texttt{no-fault})}
+    \scriptsize
+    \begin{itemize}
+      \item \textbf{Família Confirmatória $\mathcal{F}=\{\text{P1}, \text{P2}\}$ Confirmada:} Ambos rejeitam $H_0$ sob correção de Holm ($p < 10^{-21}$); sem viés de ordem (\texttt{4b}: $94{,}25\%$ Pos.\ 1 vs.\ $96{,}43\%$ Pos.\ 2; \texttt{S3-Top}: $74{,}11\%$ vs.\ $74{,}34\%$, igual ao piloto Vanilla limpo);
+      \item \textbf{FPR em Regime Estável (\texttt{no-fault}, $300\,\text{s}$):} \texttt{4b} ($23{,}33\%$) e \texttt{S3-Top} ($16{,}67\%$) têm ruído de alerta comparável ($p = 0{,}688$), mostrando a necessidade de \textbf{histerese por janelas sustentadas} antes de alertas autônomos em produção.
+    \end{itemize}
+  \end{alertblock}
+\end{frame}
+
 % ==============================================================================
 % SECTION 7: DISCUSSION & CONTRIBUTIONS
 % ==============================================================================
@@ -1086,11 +1122,11 @@
     \toprule
     \textbf{Dimensão} & \textbf{Ameaça / Limitação Explícita} & \textbf{Mitigação Implementada ou Escopo Residual} \\
     \midrule
-    \textbf{Interna} & Reuso do cluster na Fase 2 (ruído em logs, \texttt{K3s v1.34.5$\rightarrow$v1.35.5}) e remoção de probes de \texttt{monitoring}. & Isolamento \texttt{cgroups} K3d (\textbf{ADR-0006}; WSL2 sem \textit{swap-limit accounting}), sanitização Chaos Mesh (\textbf{ADR-0004}) e clusters 100\% efêmeros obrigatórios na Fase 2 (GKE/K3d). \\
+    \textbf{Interna} & Reuso do cluster no piloto (ruído em logs, \texttt{K3s v1.34.5$\rightarrow$v1.35.5}) e remoção de probes de \texttt{monitoring}. & K3s + 9 Helm charts fixados (\textbf{ADR-0010}), $15$ clusters limpos intercalados (\textbf{ADR-0009}, ordem $240/240$, sem \textit{carry-over}) e sanitização Chaos Mesh (\textbf{ADR-0004}). \\
     \addlinespace[2pt]
-    \textbf{Construto} & \textit{Data leakage}, calibração de limiares RCA e acoplamento das regras de decisão (1 hit vs.\ múltiplos hits). & Zero \texttt{kubectl} em S4b/4c (\textbf{ADR-0002}); \texttt{SEED=43} congelada (\textbf{ADR-0007}); \texttt{S3-Top} c/ \texttt{top$\rightarrow$logs} em cluster limpo (\textbf{ADR-0008}); \texttt{Beyla} isolado e RPS medido nos $k=5$ (\textbf{ADR-0003}). \\
+    \textbf{Construto} & Acoplamento das regras RCA, ausência de eventos/\texttt{top} RAM no \texttt{S3-Top} e FPR em regime estável (\texttt{no-fault}: $23{,}3\%$ vs.\ $16{,}7\%$). & Zero \texttt{kubectl} em S4b/4c (\textbf{ADR-0002}); \texttt{SEED=42--43} como piloto e \texttt{44--58} pré-registradas (\textbf{ADR-0009}); \texttt{Beyla} isolado e \textit{open-loop} $p_{95}/p_{99}$ (\textbf{ADR-0010}). \\
     \addlinespace[2pt]
-    \textbf{Conclusão} & Pseudorreplicação temporal, poder estatístico em $N=30$ vs.\ \texttt{S3-Top} e $k=5$ em overhead ($p_{\min}=0{,}0625$). & $k=5$ deploys independentes (\textbf{ADR-0003}, envelope descritivo), KM/RMST, Wilcoxon/McNemar bilaterais e $\hat{A}_{12}$; não-significância global vs.\ \texttt{S3-Top} ($p = 0{,}727$) explícita. \\
+    \textbf{Conclusão} & Pseudorreplicação temporal, poder estatístico do piloto ($N=30$) e $k=5$ em overhead ($p_{\min}=0{,}0625$). & Poder resolvido em \textbf{ADR-0009} ($n=450$ pares, Holm $p < 10^{-21}$ em P1/P2); $k=5$ \textit{closed-loop} + $k=3$ \textit{open-loop} descritivos, KM/RMST e bootstrap estratificado. \\
     \addlinespace[2pt]
     \textbf{Externa} & App único (\textit{Astronomy Shop}, 4 alvos, 8 pods podados --- \textbf{ADR-0005}), falhas únicas de $2000\,\text{ms}$ e 100\% tracing. & Extensão pós-qualificação em \textbf{GCP/GKE} sem poda, com curvas de \textit{trace sampling} ($10\%$/tail), falhas compostas (\texttt{CP1}) e atrasos sub-segundo ($50\text{--}300\,\text{ms}$). \\
     \bottomrule
@@ -1112,11 +1148,11 @@
     \end{column}
     
     \begin{column}{0.49\textwidth}
-      \begin{block}{\footnotesize 2. Pacote Reprodutível IaC \& 8 MADRs}
+      \begin{block}{\footnotesize 2. Pacote Reprodutível IaC \& 10 MADRs}
         \scriptsize
         \begin{itemize}
           \item Automação Ansible/Helm, módulos Terraform (GKE) e 6 motores RCA \textit{zero-training} auditáveis em JSONL;
-          \item Lições metodológicas anti-pseudorreplicação ($k=5$ deploys independentes e semente congelada \textit{out-of-sample});
+          \item Lições metodológicas anti-pseudorreplicação ($k=5$ \textit{closed-loop}, $k=3$ \textit{open-loop} e pré-registro em 15 seeds inéditas);
           \item Rastreabilidade completa de engenharia em \textbf{10 MADRs} (\textbf{ADR-0001} a \textbf{ADR-0010}).
         \end{itemize}
       \end{block}
@@ -1125,7 +1161,7 @@
   \vspace{0.2ex}
   \begin{alertblock}{\footnotesize Resposta em 2 Minutos para um Gestor de Plataforma (Transferência DPROF)}
     \scriptsize
-    Se o cluster pequeno sofre com quedas de pods, saturação de CPU e timeouts HTTP explícitos (com acesso \texttt{kubectl}), a CLI nativa (\texttt{S3-Top}: \texttt{get$\rightarrow$top$\rightarrow$logs}) já resolve $\mathbf{73{,}3\text{--}76{,}7\%}$ ($100\%$ crash/CPU, zero pods extras), mas tem $\mathbf{0\%}$ ($\mathbf{0/15}$) em atrasos gRPC silenciosos. A pilha central PANOPTES ($\mathbf{80{,}0\text{--}86{,}7\%}$, 100\% APIs HTTP) cabe em $\mathbf{1{,}64\,\text{GiB}}$ \textbf{de RAM} ($\mathbf{20{,}0\%}$ de $8\,\text{GiB}$; $+1{,}09\,\text{GiB}$ c/ \texttt{Beyla}) e isola $\mathbf{62{,}5\text{--}71{,}4\%}$ dos atrasos gRPC silenciosos, exigindo \textbf{amostragem de traces} para evitar contenção OTLP \textit{in-band} ($+97{,}5\%$ bruto / $+157{,}7\%/\text{RPS}$).
+    Se o cluster pequeno sofre com quedas de pods, saturação de CPU e timeouts HTTP explícitos (com acesso \texttt{kubectl}), a CLI nativa (\texttt{S3-Top}: \texttt{get$\rightarrow$top$\rightarrow$logs}) já resolve $\mathbf{74{,}2\%}$ ($97\text{--}100\%$ crash/CPU, zero pods extras), mas falha em $\mathbf{100\%}$ ($\mathbf{0/111}$) dos atrasos gRPC silenciosos. No confirmatório (\textbf{ADR-0009}, 480 pares), o PANOPTES eleva \texttt{network-delay} para $\mathbf{90{,}5\%}$ ($\mathbf{87{,}4\%}$ em gRPC silencioso), corta RMST de $86{,}9$ para $\mathbf{24{,}5\,\text{s}}$ ($95{,}3\%$ global, 100\% APIs HTTP) e cabe em $\mathbf{1{,}64\text{--}1{,}93\,\text{GiB}}$ \textbf{de RAM} ($20\text{--}23{,}6\%$ de $8\,\text{GiB}$), exigindo \textbf{amostragem de traces} (evita pico $p_{95}=671\,\text{ms}$ a $10\,\text{req/s}$) e \textbf{histerese} (FPR \texttt{no-fault} $23{,}3\%$ vs.\ $16{,}7\%$).
   \end{alertblock}
 \end{frame}
 
@@ -1137,8 +1173,8 @@
         \textbf{Descobertas Experimentais Centrais:}
         \begin{itemize}
           \item Prova empírica do \textbf{Cascading Span Bias} (\texttt{4a}: $0\%$) e recuperação por \texttt{self-time} com fusão de intervalos (\texttt{4a$'$}: $40\%$, $60\%$ em rede);
-          \item Isolamento do ganho real do PANOPTES em \textbf{atrasos gRPC silenciosos} ($62{,}5\text{--}71{,}4\%$ vs.\ $0\%$ no \texttt{S3-Top}), complementaridade multimodal (\texttt{4c} $\approx$ \texttt{4b}) e papel acoplado das regras do motor (\textbf{ADR-0008});
-          \item Quantificação em $k=5$ deploys (c/ RPS Locust e sem \texttt{Beyla}): pilha central em $20{,}0\%$ RAM e $10{,}5\%$ CPU, isolando $+1{,}09\,\text{GiB}$ do \texttt{Beyla} e regime bimodal OTLP \textit{in-band} ($+157{,}7\%/\text{RPS}$).
+          \item Confirmação estatística em 15 seeds inéditas (\textbf{ADR-0009}, 480 pares): \texttt{network-delay} $90{,}48\%$ vs.\ $23{,}81\%$ ($87{,}39\%$ vs.\ $0\%$ em gRPC silencioso), RMST $24{,}45$ vs.\ $86{,}94\,\text{s}$ (Holm $p < 10^{-21}$) e exposição de FPR \texttt{no-fault} ($23{,}3\%$ vs.\ $16{,}7\%$);
+          \item Overhead em $k=5$ \textit{closed-loop} + $k=3$ \textit{open-loop} (\textbf{ADR-0010}): pilha central em $20\text{--}23{,}6\%$ RAM e $10{,}5\%$ CPU, isolando $+1{,}09\text{--}1{,}18\,\text{GiB}$ do \texttt{Beyla} e bimodalidade OTLP \textit{in-band} ($p_{95}=671\,\text{ms}$ a $10\,\text{req/s}$).
         \end{itemize}
       \end{block}
     \end{column}
@@ -1169,7 +1205,7 @@
     \midrule
     \textbf{Fase 0} \newline (Cap.\ 3, 4) & \textbf{1.\ Rapid Review em K8s} (SBCARS) \newline \textbf{2.\ Taxonomia de Instrumentação} & Síntese PRISMA ($312 \rightarrow 10$, \texttt{QA1--QA4}, $\kappa = 0{,}81$) e níveis de instrumentação cloud-native/eBPF em Kubernetes. & \textbf{Finalizados} \newline (Nov 2026) \\
     \addlinespace[2pt]
-    \textbf{Fase 1} \newline (Cap.\ 4--7) & \textbf{3.\ PANOPTES Reference Arch.} (\textit{J.\ Cloud Computing}) + estudos sobre \textit{OTLP Tax} e \textit{Cascading Span Bias} & Blueprint em 4 camadas, \texttt{CP1/CP2}, \texttt{ConH1--ConH3}, 8 MADRs, decomposição de \texttt{self-time} e custo OTLP em $k=5$ deploys. & Submissão \newline (Dez 26--Jan 27) \\
+    \textbf{Fase 1} \newline (Cap.\ 4--7) & \textbf{3.\ PANOPTES Reference Arch.} (\textit{J.\ Cloud Computing}) + estudos sobre \textit{OTLP Tax} e \textit{Cascading Span Bias} & Blueprint em 4 camadas, \texttt{CP1/CP2}, \texttt{ConH1--ConH3}, 10 MADRs, confirmatório (480 pares) e custo OTLP (\textit{closed}/\textit{open-loop}). & Submissão \newline (Dez 26--Jan 27) \\
     \addlinespace[2pt]
     \textbf{Fase 2} \newline (Cap.\ 6, 7) & \textbf{4.\ PANOPTES Benchmark (K3d vs.\ GKE)} + recortes de \textit{Trace Sampling} e \textit{Falhas Compostas / eBPF} & Curva de Pareto de \textit{head/tail sampling} ($10\%$), falhas compostas simultâneas (\texttt{CP1}) e telemetria eBPF sub-segundo no GKE. & Submissão \newline (Fev--Abr 2027) \\
     \addlinespace[2pt]
@@ -1240,7 +1276,7 @@
     \textbf{Fase} & \textbf{Período} & \textbf{Marcos Técnicos, Éticos \& Metodológicos} & \textbf{Entregável DPROF} \\
     \midrule
     \rowcolor{cinLightGray!50}
-    \textbf{Fase 0 (OK)} & Nov -- Dez 2026 & Validade interna consolidada: \textbf{ADR-0007/0008}, \texttt{S3-Top} primário, \texttt{SEED=43}, ablações \texttt{4a$'$}/\texttt{4c}, 15 QCIs e $k=5$ c/ RPS (sem \texttt{Beyla}). & \textit{Rapid Review} \& \textit{Instrumentação} prontos \\
+    \textbf{Fase 0 (OK)} & Nov -- Dez 2026 & Validade interna consolidada: \textbf{ADR-0007--0010} (\texttt{S3-Top}, ablações, 15 QCIs, $k=5$ \textit{closed-loop}, $k=3$ \textit{open-loop} $p_{50}/p_{95}/p_{99}$ e confirmatório 15 seeds / 480 pares). & \textit{Rapid Review} \& \textit{Instrumentação} prontos \\
     \addlinespace[2pt]
     \textbf{Fase 1} & Dez 2026 -- Jan 2027 & Confirmação da banca; \textbf{Qualificação (Jan 2027)}; submissão do protocolo do OMM ao \textbf{CEP/UFPE (Plataforma Brasil)}. & Submissão \textit{J.\ Cloud Computing} + recortes Fase 0 \\
     \addlinespace[2pt]
