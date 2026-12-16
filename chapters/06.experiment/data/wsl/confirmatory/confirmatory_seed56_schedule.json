@@ -1,0 +1,301 @@
+{
+  "seed": 56,
+  "num_trials": 30,
+  "negative_controls": 2,
+  "total_trials": 32,
+  "arms": [
+    "s3top",
+    "4b"
+  ],
+  "created_utc": "2026-12-16T07:06:33.945784+00:00",
+  "schedule": [
+    {
+      "trial": 1,
+      "target": "payment",
+      "chaos": "cpu-stress",
+      "arm_order": [
+        "s3top",
+        "4b"
+      ]
+    },
+    {
+      "trial": 2,
+      "target": "cart",
+      "chaos": "cpu-stress",
+      "arm_order": [
+        "4b",
+        "s3top"
+      ]
+    },
+    {
+      "trial": 3,
+      "target": "cart",
+      "chaos": "pod-kill",
+      "arm_order": [
+        "s3top",
+        "4b"
+      ]
+    },
+    {
+      "trial": 4,
+      "target": "cart",
+      "chaos": "network-delay",
+      "arm_order": [
+        "4b",
+        "s3top"
+      ]
+    },
+    {
+      "trial": 5,
+      "target": "payment",
+      "chaos": "pod-kill",
+      "arm_order": [
+        "s3top",
+        "4b"
+      ]
+    },
+    {
+      "trial": 6,
+      "target": "currency",
+      "chaos": "network-delay",
+      "arm_order": [
+        "4b",
+        "s3top"
+      ]
+    },
+    {
+      "trial": 7,
+      "target": "payment",
+      "chaos": "cpu-stress",
+      "arm_order": [
+        "s3top",
+        "4b"
+      ]
+    },
+    {
+      "trial": 8,
+      "target": "currency",
+      "chaos": "cpu-stress",
+      "arm_order": [
+        "4b",
+        "s3top"
+      ]
+    },
+    {
+      "trial": 9,
+      "target": "currency",
+      "chaos": "network-delay",
+      "arm_order": [
+        "4b",
+        "s3top"
+      ]
+    },
+    {
+      "trial": 10,
+      "target": "payment",
+      "chaos": "network-delay",
+      "arm_order": [
+        "s3top",
+        "4b"
+      ]
+    },
+    {
+      "trial": 11,
+      "target": "currency",
+      "chaos": "pod-kill",
+      "arm_order": [
+        "s3top",
+        "4b"
+      ]
+    },
+    {
+      "trial": 12,
+      "target": "currency",
+      "chaos": "pod-kill",
+      "arm_order": [
+        "4b",
+        "s3top"
+      ]
+    },
+    {
+      "trial": 13,
+      "target": "currency",
+      "chaos": "pod-kill",
+      "arm_order": [
+        "4b",
+        "s3top"
+      ]
+    },
+    {
+      "trial": 14,
+      "target": "payment",
+      "chaos": "network-delay",
+      "arm_order": [
+        "s3top",
+        "4b"
+      ]
+    },
+    {
+      "trial": 15,
+      "target": "shipping",
+      "chaos": "network-delay",
+      "arm_order": [
+        "4b",
+        "s3top"
+      ]
+    },
+    {
+      "trial": 16,
+      "target": "payment",
+      "chaos": "cpu-stress",
+      "arm_order": [
+        "s3top",
+        "4b"
+      ]
+    },
+    {
+      "trial": 17,
+      "target": "shipping",
+      "chaos": "pod-kill",
+      "arm_order": [
+        "s3top",
+        "4b"
+      ]
+    },
+    {
+      "trial": 18,
+      "target": "payment",
+      "chaos": "pod-kill",
+      "arm_order": [
+        "4b",
+        "s3top"
+      ]
+    },
+    {
+      "trial": 19,
+      "target": "payment",
+      "chaos": "pod-kill",
+      "arm_order": [
+        "4b",
+        "s3top"
+      ]
+    },
+    {
+      "trial": 20,
+      "target": "cart",
+      "chaos": "pod-kill",
+      "arm_order": [
+        "s3top",
+        "4b"
+      ]
+    },
+    {
+      "trial": 21,
+      "target": "none",
+      "chaos": "no-fault",
+      "arm_order": [
+        "s3top",
+        "4b"
+      ]
+    },
+    {
+      "trial": 22,
+      "target": "cart",
+      "chaos": "cpu-stress",
+      "arm_order": [
+        "4b",
+        "s3top"
+      ]
+    },
+    {
+      "trial": 23,
+      "target": "none",
+      "chaos": "no-fault",
+      "arm_order": [
+        "4b",
+        "s3top"
+      ]
+    },
+    {
+      "trial": 24,
+      "target": "shipping",
+      "chaos": "cpu-stress",
+      "arm_order": [
+        "s3top",
+        "4b"
+      ]
+    },
+    {
+      "trial": 25,
+      "target": "shipping",
+      "chaos": "pod-kill",
+      "arm_order": [
+        "s3top",
+        "4b"
+      ]
+    },
+    {
+      "trial": 26,
+      "target": "shipping",
+      "chaos": "cpu-stress",
+      "arm_order": [
+        "4b",
+        "s3top"
+      ]
+    },
+    {
+      "trial": 27,
+      "target": "cart",
+      "chaos": "pod-kill",
+      "arm_order": [
+        "4b",
+        "s3top"
+      ]
+    },
+    {
+      "trial": 28,
+      "target": "currency",
+      "chaos": "network-delay",
+      "arm_order": [
+        "s3top",
+        "4b"
+      ]
+    },
+    {
+      "trial": 29,
+      "target": "currency",
+      "chaos": "cpu-stress",
+      "arm_order": [
+        "4b",
+        "s3top"
+      ]
+    },
+    {
+      "trial": 30,
+      "target": "cart",
+      "chaos": "network-delay",
+      "arm_order": [
+        "s3top",
+        "4b"
+      ]
+    },
+    {
+      "trial": 31,
+      "target": "cart",
+      "chaos": "cpu-stress",
+      "arm_order": [
+        "4b",
+        "s3top"
+      ]
+    },
+    {
+      "trial": 32,
+      "target": "shipping",
+      "chaos": "network-delay",
+      "arm_order": [
+        "s3top",
+        "4b"
+      ]
+    }
+  ]
+}
