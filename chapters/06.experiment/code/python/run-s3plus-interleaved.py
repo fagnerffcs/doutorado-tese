@@ -126,34 +126,37 @@ def run_arm_s3plus(s3p, spec, pos, order_str, writer, fh):
     s3p.clean_cluster()
 
 
-def run_arm_4b(p4b, spec, pos, order_str, writer, fh):
+def run_arm_4b(p4b, spec, pos, order_str, writer, fh, state):
     target, chaos, trial = spec["target"], spec["chaos"], spec["trial"]
     is_neg = (chaos == "no-fault")
     for attempt in range(1, MAX_INJECT_RETRIES + 1):
+        p4b.ensure_cluster_stability()
         p4b.clean_cluster()
         p4b.wait_for_workload_recovery()
         time.sleep(20)
+        baseline_cpu, baseline_pods = p4b.prime_baselines(state["traces"], state["logs"])
         if is_neg or prepare_fault(p4b, target, chaos):
             break
         print(f"  [RETRY] 4b trial={trial} attempt={attempt}", flush=True)
+        p4b.clean_cluster()
     else:
         raise SystemExit(f"4b: injeção impossível no trial {trial}")
 
     t0 = time.time()
     time.sleep(p4b.INITIAL_PROPAGATION_SLEEP)
-    verdict, elapsed = p4b.run_panoptes_rca_agent(t0)
+    verdict, elapsed = p4b.run_panoptes_rca_agent(t0, state["traces"], state["logs"], baseline_cpu, baseline_pods)
 
     if is_neg:
         if verdict is None or elapsed >= p4b.TIMEOUT_SECONDS:
             mttd, acc, cens, diagnosed, modality, ev_id, ev_sum = float(p4b.TIMEOUT_SECONDS), 1, False, "none", "NONE_TRUE_NEGATIVE", "", ""
         else:
             mttd, acc, cens = round(elapsed, 2), 0, False
-            diagnosed, modality = verdict["target"], verdict["modality"]
+            diagnosed, modality = verdict["culprit"], verdict["modality"]
             ev_id, ev_sum = verdict.get("evidence_id", ""), verdict.get("summary", "")
     elif verdict is None or elapsed >= p4b.TIMEOUT_SECONDS:
         mttd, acc, cens, diagnosed, modality, ev_id, ev_sum = float(p4b.TIMEOUT_SECONDS), 0, True, "inconclusive", "NONE_TIMEOUT", "", ""
     else:
-        diagnosed, modality = verdict["target"], verdict["modality"]
+        diagnosed, modality = verdict["culprit"], verdict["modality"]
         ev_id, ev_sum = verdict.get("evidence_id", ""), verdict.get("summary", "")
         mttd, cens = round(elapsed, 2), False
         acc = 1 if diagnosed == target else 0
@@ -188,6 +191,8 @@ def main() -> None:
     done_s3p = done_trials(s3p_csv)
     done_p4b = done_trials(p4b_csv)
 
+    p4b.ensure_port_forwards()
+    state = {"traces": set(), "logs": set()}
     f_s3p, w_s3p = open_csv(s3p_csv, S3P_HEADER)
     f_p4b, w_p4b = open_csv(p4b_csv, P4B_HEADER)
     try:
@@ -205,7 +210,7 @@ def main() -> None:
                     if t in done_p4b:
                         print("  [SKIP] 4b", flush=True)
                         continue
-                    run_arm_4b(p4b, spec, pos, order_str, w_p4b, f_p4b)
+                    run_arm_4b(p4b, spec, pos, order_str, w_p4b, f_p4b, state)
     finally:
         f_s3p.close()
         f_p4b.close()

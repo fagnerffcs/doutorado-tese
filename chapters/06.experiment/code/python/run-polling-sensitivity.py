@@ -93,26 +93,29 @@ def run_s3top(s3, poll_s: int, trial: int, target: str, chaos: str, pos: int, or
     return [poll_s, trial, "s3top", pos, order_str, chaos, target, diagnosed, int(t0), mttd, acc, cens, modality]
 
 
-def run_4b(p4b, poll_s: int, trial: int, target: str, chaos: str, pos: int, order_str: str):
+def run_4b(p4b, poll_s: int, trial: int, target: str, chaos: str, pos: int, order_str: str, state: dict):
     p4b.POLLING_INTERVAL_SECONDS = poll_s
     for attempt in range(1, MAX_INJECT_RETRIES + 1):
+        p4b.ensure_cluster_stability()
         p4b.clean_cluster()
         p4b.wait_for_workload_recovery()
         time.sleep(15)
+        baseline_cpu, baseline_pods = p4b.prime_baselines(state["traces"], state["logs"])
         if prepare_fault(p4b, target, chaos):
             break
         print(f"  [RETRY] 4b poll={poll_s}s trial={trial} attempt={attempt}", flush=True)
+        p4b.clean_cluster()
     else:
         raise SystemExit(f"4b: falha ao injetar caos no trial {trial}")
 
     t0 = time.time()
     time.sleep(p4b.INITIAL_PROPAGATION_SLEEP)
-    verdict, elapsed = p4b.run_panoptes_rca_agent(t0)
+    verdict, elapsed = p4b.run_panoptes_rca_agent(t0, state["traces"], state["logs"], baseline_cpu, baseline_pods)
 
     if verdict is None or elapsed >= p4b.TIMEOUT_SECONDS:
         mttd, acc, cens, diagnosed, modality = float(p4b.TIMEOUT_SECONDS), 0, True, "inconclusive", "NONE_TIMEOUT"
     else:
-        diagnosed = verdict["target"]
+        diagnosed = verdict["culprit"]
         modality = verdict["modality"]
         mttd, cens = round(elapsed, 2), False
         acc = 1 if diagnosed == target else 0
@@ -182,6 +185,9 @@ def main() -> None:
     done = load_done(csv_path)
     is_new = not csv_path.exists() or csv_path.stat().st_size == 0
 
+    p4b.ensure_port_forwards()
+    state = {"traces": set(), "logs": set()}
+
     with open(csv_path, "a", newline="") as fh:
         writer = csv.writer(fh)
         if is_new:
@@ -201,7 +207,7 @@ def main() -> None:
                     if arm == "s3top":
                         row = run_s3top(s3, iv, idx, target, chaos, pos, order_str)
                     else:
-                        row = run_4b(p4b, iv, idx, target, chaos, pos, order_str)
+                        row = run_4b(p4b, iv, idx, target, chaos, pos, order_str, state)
                     writer.writerow(row)
                     fh.flush()
                     print(f"    -> diag={row[7]} gt={target} acc={row[10]} t={row[9]}s mod={row[12]}", flush=True)
