@@ -362,7 +362,7 @@
         \small
         \textbf{Muito Além de Integrar Helm Charts:}
         \begin{itemize}
-          \item \textbf{Conhecimento Prescritivo DSR:} Formaliza Princípios (\texttt{CP1}, \texttt{CP2}), Heurísticas (\texttt{ConH1}--\texttt{ConH3}) e 10 MADRs auditáveis;
+          \item \textbf{Conhecimento Prescritivo DSR:} Formaliza Princípios (\texttt{CP1}, \texttt{CP2}), Heurísticas (\texttt{ConH1}--\texttt{ConH3}) e 11 MADRs auditáveis;
           \item \textbf{Decomposição Concorrente de \textit{Self-Time}:} Elimina o viés de cascata em grafos síncronos/paralelos sem exigir treino de ML (\textit{zero-training});
           \item \textbf{Economia Real da Observabilidade:} Decompõe empiricamente o custo OTLP \textit{in-band} vs.\ RAM fixa \textit{out-of-band} em $k=5$ deploys independentes e estrutura o modelo de maturidade \textbf{OMM}.
         \end{itemize}
@@ -531,11 +531,11 @@
       \end{block}
       \vspace{0.6ex}
       \begin{block}{5. Avaliação Experimental}
-        \small Piloto fatorial $2\times2$ (\texttt{S3-Top}, ablações, \texttt{SEED=42--43}), confirmatório pré-registrado (\textbf{ADR-0009}, 15 seeds, 480 pares) e overhead $k=5$ / \textit{open-loop} (\textbf{ADR-0010}).
+        \small Piloto fatorial $2\times2$ (\texttt{S3-Top}, ablações, \texttt{SEED=42--43}), confirmatório pré-registrado (\textbf{ADR-0009}, 15 seeds, 480 pares) e robustez/overhead (\textbf{ADR-0010/0011}).
       \end{block}
       \vspace{0.6ex}
       \begin{block}{6. Comunicação \& Transferência (DPROF)}
-        \small 10 MADRs, diretrizes práticas para equipes de plataforma/SRE, artigos científicos e pacote IaC aberto.
+        \small 11 MADRs, diretrizes práticas para equipes de plataforma/SRE, artigos científicos e pacote IaC aberto.
       \end{block}
     \end{column}
   \end{columns}
@@ -553,7 +553,7 @@
           \item \textbf{Ciclo de Rigor (\textit{Rigor}):}\\
           Metáfora arquitetural de Kalman (1959), Chaos Engineering controlado, Becker et al.\ (2009) e análise estatística de sobrevivência/pareada.
           \item \textbf{Ciclo de Design (\textit{Design}):}\\
-          Evolução iterativa rastreada do testbed e dos motores RCA (\textbf{ADR-0001} a \textbf{ADR-0010}).
+          Evolução iterativa rastreada do testbed e dos motores RCA (\textbf{ADR-0001} a \textbf{ADR-0011}).
         \end{itemize}
       \end{exampleblock}
     \end{column}
@@ -963,7 +963,7 @@
     \begin{itemize}
       \item \textbf{S1 (Vanilla):} estável em $3/3$ clusters a $10\,\text{req/s}$ ($257\text{--}270\,\text{mCPU}$, $p_{95}=23{,}8\text{--}25{,}4\,\text{ms}$, $p_{99}=29{,}7\text{--}32{,}9\,\text{ms}$);
       \item \textbf{S2 (Core PANOPTES, 100\% OTLP):} $2/3$ clusters quiescentes ($p_{95}=25{,}5\text{--}25{,}7\,\text{ms}$, $p_{99}=31{,}1\text{--}34{,}3\,\text{ms}$) vs.\ $1/3$ com contenção \textit{in-band} (\texttt{rep 2}: \texttt{app\_cpu} $1\,405{,}5\,\text{mCPU}$, $p_{95}=\mathbf{671{,}3\,\text{ms}}$ [$26{,}6\times$], $p_{99}=\mathbf{829{,}5\,\text{ms}}$ [$25{,}2\times$]);
-      \item \textbf{Pilha fora de banda estável \& Curva de Sampling (\textbf{ADR-0011}):} \texttt{monitoring} ficou em $\mathbf{21{,}6\text{--}23{,}6\%}$ RAM em todas as políticas, mas a contenção bimodal persistiu em $2/3$ de \texttt{head\_10pct} e $2/3$ de \texttt{tail} ($5/9$ vs.\ $0/3$ S1) --- provando necessidade de \textbf{pool de nós dedicado} além de sampling.
+      \item \textbf{Pilha fora de banda estável \& Curva de Sampling (\textbf{ADR-0011}):} \texttt{monitoring} ficou em $\mathbf{21{,}6\text{--}23{,}6\%}$ RAM em todas as políticas, mas a contenção bimodal persistiu em $2/3$ de \texttt{head\_10pct} e $2/3$ de \texttt{tail} ($5/9$ vs.\ $0/3$ S1) --- evidenciando necessidade de \textbf{pool de nós dedicado} além de sampling.
     \end{itemize}
   \end{alertblock}
 \end{frame}
@@ -1059,7 +1059,7 @@
         \begin{itemize}
           \item \textbf{Assimetria HTTP vs.\ gRPC:} Baselines nativos só acertam \texttt{network-delay} em \texttt{shipping} (HTTP estoura deadline e gera log), mas ficam cegos em \texttt{cart}, \texttt{currency} e \texttt{payment} (gRPC absorve $2000\,\text{ms}$ em silêncio).
           \item \textbf{Sensibilidade a Ruído (\texttt{S3 Log}, Seed 43):} Em cluster reutilizado, timeouts caíram de $80\%$ para $3{,}3\%$, mas \textbf{$21/30$ ($70\%$)} viraram falsos positivos precoces por logs de fundo.
-          \item \textbf{Impacto de \texttt{top$\rightarrow$logs} em Cluster Limpo (\textbf{ADR-0008}):} Eliminou todos os falsos positivos do \texttt{S3-Top} ($30\%/23\% \rightarrow \mathbf{0\%}$), elevou \texttt{cpu-stress} a $\mathbf{100\%}$ ($21/21$) e provou que as \textbf{regras do motor} são fator acoplado à telemetria.
+          \item \textbf{Impacto de \texttt{top$\rightarrow$logs} em Cluster Limpo (\textbf{ADR-0008}):} Eliminou todos os falsos positivos do \texttt{S3-Top} ($30\%/23\% \rightarrow \mathbf{0\%}$), elevou \texttt{cpu-stress} a $\mathbf{100\%}$ ($21/21$) e evidenciou que as \textbf{regras do motor} são fator acoplado à telemetria.
         \end{itemize}
       \end{alertblock}
       \vspace{-0.4ex}
@@ -1127,7 +1127,7 @@
     \midrule
     \textbf{Interna} & Reuso do cluster no piloto (ruído em logs, \texttt{K3s v1.34.5$\rightarrow$v1.35.5}) e remoção de probes de \texttt{monitoring}. & K3s + 9 Helm charts fixados (\textbf{ADR-0010}), $15$ clusters limpos intercalados (\textbf{ADR-0009}, ordem $240/240$, sem \textit{carry-over}) e sanitização Chaos Mesh (\textbf{ADR-0004}). \\
     \addlinespace[2pt]
-    \textbf{Construto} & Acoplamento das regras RCA, ausência de eventos/\texttt{top} RAM no \texttt{S3-Top} e FPR em regime estável (\texttt{no-fault}: $23{,}3\%$ vs.\ $16{,}7\%$). & Zero \texttt{kubectl} em S4b/4c (\textbf{ADR-0002}); \texttt{SEED=42--43} como piloto e \texttt{44--58} pré-registradas (\textbf{ADR-0009}); \texttt{Beyla} isolado e \textit{open-loop} $p_{95}/p_{99}$ (\textbf{ADR-0010}). \\
+    \textbf{Construto} & Acoplamento das regras RCA, FPR em regime estável (\texttt{no-fault}: $23{,}3\%$ vs.\ $16{,}7\%$) e \texttt{CP1} não testada sob falha composta. & Zero \texttt{kubectl} em S4b/4c (\textbf{ADR-0002}); \texttt{SEED=44--58} pré-registradas (\textbf{ADR-0009}); \texttt{Beyla} isolado (\textbf{ADR-0010}); polling $\{2,4,8\}\,\text{s}$ e \texttt{S3-Plus} (\textbf{ADR-0011}). \\
     \addlinespace[2pt]
     \textbf{Conclusão} & Pseudorreplicação temporal, poder estatístico do piloto ($N=30$) e $k=5$ em overhead ($p_{\min}=0{,}0625$). & Poder resolvido em \textbf{ADR-0009} ($n=450$ pares, Holm $p < 10^{-21}$ em P1/P2); $k=5$ \textit{closed-loop} + $k=3$ \textit{open-loop} descritivos, KM/RMST e bootstrap estratificado. \\
     \addlinespace[2pt]
@@ -1151,12 +1151,12 @@
     \end{column}
     
     \begin{column}{0.49\textwidth}
-      \begin{block}{\footnotesize 2. Pacote Reprodutível IaC \& 10 MADRs}
+      \begin{block}{\footnotesize 2. Pacote Reprodutível IaC \& 11 MADRs}
         \scriptsize
         \begin{itemize}
-          \item Automação Ansible/Helm, módulos Terraform (GKE) e 6 motores RCA \textit{zero-training} auditáveis em JSONL;
+          \item Automação Ansible/Helm, módulos Terraform (GKE) e 7 motores RCA \textit{zero-training} auditáveis em JSONL;
           \item Lições metodológicas anti-pseudorreplicação ($k=5$ \textit{closed-loop}, $k=3$ \textit{open-loop} e pré-registro em 15 seeds inéditas);
-          \item Rastreabilidade completa de engenharia em \textbf{10 MADRs} (\textbf{ADR-0001} a \textbf{ADR-0010}).
+          \item Rastreabilidade completa de engenharia em \textbf{11 MADRs} (\textbf{ADR-0001} a \textbf{ADR-0011}).
         \end{itemize}
       \end{block}
     \end{column}
@@ -1208,7 +1208,7 @@
     \midrule
     \textbf{Fase 0} \newline (Cap.\ 3, 4) & \textbf{1.\ Rapid Review em K8s} (SBCARS) \newline \textbf{2.\ Taxonomia de Instrumentação} & Síntese PRISMA ($312 \rightarrow 10$, \texttt{QA1--QA4}, $\kappa = 0{,}81$) e níveis de instrumentação cloud-native/eBPF em Kubernetes. & \textbf{Finalizados} \newline (Nov 2026) \\
     \addlinespace[2pt]
-    \textbf{Fase 1} \newline (Cap.\ 4--7) & \textbf{3.\ PANOPTES Reference Arch.} (\textit{J.\ Cloud Computing}) + estudos sobre \textit{OTLP Tax} e \textit{Cascading Span Bias} & Blueprint em 4 camadas, \texttt{CP1/CP2}, \texttt{ConH1--ConH3}, 10 MADRs, confirmatório (480 pares) e custo OTLP (\textit{closed}/\textit{open-loop}). & Submissão \newline (Dez 26--Jan 27) \\
+    \textbf{Fase 1} \newline (Cap.\ 4--7) & \textbf{3.\ PANOPTES Reference Arch.} (\textit{J.\ Cloud Computing}) + estudos sobre \textit{OTLP Tax} e \textit{Cascading Span Bias} & Blueprint em 4 camadas, \texttt{CP1/CP2}, \texttt{ConH1--ConH3}, 11 MADRs, confirmatório (480 pares) e custo OTLP (\textit{closed}/\textit{open-loop}). & Submissão \newline (Dez 26--Jan 27) \\
     \addlinespace[2pt]
     \textbf{Fase 2} \newline (Cap.\ 6, 7) & \textbf{4.\ PANOPTES Benchmark (K3d vs.\ GKE)} + recortes de \textit{Trace Sampling} e \textit{Falhas Compostas / eBPF} & Curva de Pareto de \textit{head/tail sampling} ($10\%$), falhas compostas simultâneas (\texttt{CP1}) e telemetria eBPF sub-segundo no GKE. & Submissão \newline (Fev--Abr 2027) \\
     \addlinespace[2pt]
