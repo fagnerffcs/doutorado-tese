@@ -1,0 +1,33 @@
+\begin{table}[htbp]
+    \centering
+    \caption{Robustness and sensitivity analyses (\textbf{ADR-0011}) on clean pinned K3d clusters (\texttt{v1.35.5-k3s1}, \texttt{enable\_beyla = false}): (A)~open-loop trace sampling at $10\,\text{req/s}$ ($k=3$/policy); (B)~polling cadence $\{2,4,8\}\,\text{s}$ (\texttt{SEED=59}, $36$ pairs); and (C)~strengthened native comparator \texttt{S3-Plus} vs.\ \texttt{4b} (\texttt{SEED=59--60}, $64$ pairs).}
+    \label{tab:robustness_adr0011}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{llccccc}
+        \toprule
+        \multicolumn{7}{l}{\textbf{Panel A: Open-Loop Trace-Sampling Sensitivity at $10\,\text{req/s}$ ($k=3$ independent clusters per policy)}} \\
+        \textbf{Policy} & \textbf{Quiescent / Contended} & \textbf{Core Stack CPU / RAM (\% $8\,\text{GiB}$)} & \textbf{Total CPU (mCPU)} & \textbf{$p_{50}$ (ms)} & \textbf{$p_{95}$ (ms)} & \textbf{$p_{99}$ (ms)} \\
+        \midrule
+        \texttt{S1} (Vanilla) & $3/3$ quiescent ($0/3$ cont.) & $0.0\,\text{m}$ / $0.0\,\text{MiB}$ ($0.0\%$) & $264.3 \pm 7.0$ & $10.48$ & $24.82$ & $30.89$ \\
+        \texttt{S2} ($100\%$ OTLP) & $2/3$ quiescent ($1/3$ cont.) & $101.9\,\text{m}$ / $1{,}929.4\,\text{MiB}$ ($23.6\%$) & $733.7 \pm 675.8$ & $24.75$ & $240.80$ & $298.32$ \\
+        \texttt{S2} (\texttt{head\_10pct}) & $1/3$ quiescent ($2/3$ cont.) & $113.5\,\text{m}$ / $1{,}871.7\,\text{MiB}$ ($22.8\%$) & $1{,}596.3 \pm 1{,}088.0$ & $99.06$ & $873.08$ & $1{,}008.70$ \\
+        \texttt{S2} (\texttt{tail\_500ms/err}) & $1/3$ quiescent ($2/3$ cont.) & $102.1\,\text{m}$ / $1{,}804.4\,\text{MiB}$ ($22.0\%$) & $1{,}553.6 \pm 1{,}043.0$ & $56.88$ & $658.80$ & $756.49$ \\
+        \midrule
+        \multicolumn{7}{l}{\textbf{Panel B: Polling Cadence Sensitivity (\texttt{SEED=59}, $12$ balanced faults $\times 3$ intervals $= 36$ paired trials)}} \\
+        \textbf{Polling Step} & \textbf{PANOPTES (4b) Acc} & \textbf{S3-Top Acc} & \textbf{4b Med / Eff.\ Mean} & \textbf{S3-Top Med / Eff.\ Mean} & \textbf{4b / S3-Top Timeouts} & \textbf{$\Delta$ Eff.\ Mean} \\
+        \midrule
+        $2\,\text{s}$ & $\mathbf{83.3\%}$ ($10/12$) & $75.0\%$ ($9/12$) & $20.66\,\text{s}$ / $63.93\,\text{s}$ & $21.16\,\text{s}$ / $87.11\,\text{s}$ & $1$ / $3$ & $-23.18\,\text{s}$ \\
+        $4\,\text{s}$ (default) & $\mathbf{91.7\%}$ ($11/12$) & $75.0\%$ ($9/12$) & $22.96\,\text{s}$ / $45.05\,\text{s}$ & $26.91\,\text{s}$ / $94.51\,\text{s}$ & $0$ / $3$ & $-49.46\,\text{s}$ \\
+        $8\,\text{s}$ & $\mathbf{83.3\%}$ ($10/12$) & $75.0\%$ ($9/12$) & $30.23\,\text{s}$ / $67.65\,\text{s}$ & $33.44\,\text{s}$ / $92.05\,\text{s}$ & $2$ / $3$ & $-24.40\,\text{s}$ \\
+        \midrule
+        \multicolumn{7}{l}{\textbf{Panel C: Strengthened Native Comparator \texttt{S3-Plus} (\texttt{get pods + events + top CPU/RAM + logs}) vs.\ \texttt{4b} (\texttt{SEED=59--60})}} \\
+        \textbf{Stratum ($n$)} & \textbf{PANOPTES (4b)} & \textbf{S3-Plus (Native)} & \textbf{Disc.\ ($b / c$)} & \textbf{McNemar $p$} & \textbf{Eff.\ Mean (4b vs.\ S3+)} & \textbf{Key Signal} \\
+        \midrule
+        Global w/ Fault ($60$) & $\mathbf{95.00\%}$ ($57/60$) & $75.00\%$ ($45/60$) & $13 / 1$ & $0.0018$ & $\mathbf{31.12\,\text{s}}$ vs.\ $89.07\,\text{s}$ & Wilcoxon $p=0.00061$ \\
+        \texttt{network-delay} gRPC ($15$) & $\mathbf{86.67\%}$ ($13/15$) & $0.00\%$ ($0/15$) & $13 / 0$ & $0.00024$ & $\mathbf{61.07\,\text{s}}$ vs.\ $300.00\,\text{s}$ & $0$ events / $0$ RAM hits \\
+        \texttt{cpu-stress} / \texttt{pod-kill} ($40$) & $100.0\%$ / $100.0\%$ & $100.0\%$ / $100.0\%$ & $0 / 0$ & $1.000$ & $24.1/5.7$ vs.\ $35.4/3.3\,\text{s}$ & Full parity \\
+        \texttt{no-fault} Spec.\ ($4$) & $100.0\%$ ($0\%$ FPR) & $100.0\%$ ($0\%$ FPR) & $0 / 0$ & $1.000$ & $300.0\,\text{s}$ vs.\ $300.0\,\text{s}$ & $0/4$ false alarms \\
+        \bottomrule
+    \end{tabular}}
+    \par\medskip\ABNTEXfontereduzida\selectfont\textbf{Source:} The author (2026). Note: In Panel~A, quiescent deployments matched S1 latency ($p_{95}=24.8\text{--}25.7\,\text{ms}$) across all three sampling policies, whereas contended deployments ($1/3$ at $100\%$, $2/3$ at \texttt{head\_10pct}, $2/3$ at \texttt{tail\_500ms/err}) exhibited $1{,}405\text{--}2{,}189\,\text{mCPU}$ app CPU and $p_{95}=582\text{--}1{,}369\,\text{ms}$ while the out-of-band stack stayed $\le 25.2\%$ RAM. In Panel~C, \texttt{KUBECTL\_GET\_EVENTS} and \texttt{KUBECTL\_TOP\_MEM} fired $0$ times across all $60$ faults. \par\medskip
+\end{table}

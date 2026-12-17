@@ -725,7 +725,7 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{Decisões Arquiteturais Registradas (MADR-0001 a MADR-0010)}
+\begin{frame}{Decisões Arquiteturais Registradas (MADR-0001 a MADR-0011)}
   \vspace{-1.0ex}
   \fontsize{6.1}{7.1}\selectfont
   \renewcommand{\arraystretch}{0.99}
@@ -753,7 +753,10 @@
     \textbf{0009} & \textbf{Pré-Registro Confirmatório} & \textbf{Análise de poder (80\% em \texttt{network-delay}), seeds 44--58 (450 pares + 30 \texttt{no-fault}), braços intercalados e \texttt{COMMIT\_HASH}.} & \textbf{Conc./Est.} \\
     \addlinespace[0.8pt]
     \rowcolor{cinRed!10}
-    \textbf{0010} & \textbf{Substrato Alinhado \& Open-Loop} & \textbf{Fixa K3s + 9 charts, corrobora \texttt{Beyla} ($+1{,}18\,\text{GiB}$) e valida latência \texttt{p50/p95/p99} em \textit{open-loop} ($k=3$, $2/5/10\,\text{req/s}$).} & \textbf{Int./Ext.} \\
+    \textbf{0010} & \textbf{Substrato Alinhado \& Open-Loop} & \textbf{Fixa K3s + 9 charts, isola \texttt{Beyla} ($+1{,}18\,\text{GiB}$) e valida \texttt{p50/p95/p99} em \textit{open-loop} ($k=3$, $2/5/10\,\text{req/s}$).} & \textbf{Int./Ext.} \\
+    \addlinespace[0.8pt]
+    \rowcolor{cinRed!10}
+    \textbf{0011} & \textbf{Robustez: Sampling, Polling \& S3+} & \textbf{Curva \texttt{head\_10pct}/\texttt{tail} ($5/9$ cont.), polling $\{2,4,8\}\,\text{s}$ ($36$ pares) e \texttt{S3-Plus} ($95\%$ vs.\ $75\%$, $p=0{,}0018$).} & \textbf{Const./Conc.} \\
     \bottomrule
   \end{tabularx}
 \end{frame}
@@ -960,7 +963,7 @@
     \begin{itemize}
       \item \textbf{S1 (Vanilla):} estável em $3/3$ clusters a $10\,\text{req/s}$ ($257\text{--}270\,\text{mCPU}$, $p_{95}=23{,}8\text{--}25{,}4\,\text{ms}$, $p_{99}=29{,}7\text{--}32{,}9\,\text{ms}$);
       \item \textbf{S2 (Core PANOPTES, 100\% OTLP):} $2/3$ clusters quiescentes ($p_{95}=25{,}5\text{--}25{,}7\,\text{ms}$, $p_{99}=31{,}1\text{--}34{,}3\,\text{ms}$) vs.\ $1/3$ com contenção \textit{in-band} (\texttt{rep 2}: \texttt{app\_cpu} $1\,405{,}5\,\text{mCPU}$, $p_{95}=\mathbf{671{,}3\,\text{ms}}$ [$26{,}6\times$], $p_{99}=\mathbf{829{,}5\,\text{ms}}$ [$25{,}2\times$]);
-      \item \textbf{Pilha fora de banda estável:} mesmo sob colapso de cauda na \texttt{rep 2}, \texttt{monitoring} ficou em $\mathbf{108{,}3\,\text{mCPU}}$ e $\mathbf{1\,787\,\text{MiB}}$ ($\mathbf{21{,}8\%} \le 30\%$) --- provando que o gargalo é estritamente a exportação OTLP a 100\% sem amostragem.
+      \item \textbf{Pilha fora de banda estável \& Curva de Sampling (\textbf{ADR-0011}):} \texttt{monitoring} ficou em $\mathbf{21{,}6\text{--}23{,}6\%}$ RAM em todas as políticas, mas a contenção bimodal persistiu em $2/3$ de \texttt{head\_10pct} e $2/3$ de \texttt{tail} ($5/9$ vs.\ $0/3$ S1) --- provando necessidade de \textbf{pool de nós dedicado} além de sampling.
     \end{itemize}
   \end{alertblock}
 \end{frame}
@@ -1105,7 +1108,7 @@
     \scriptsize
     \begin{itemize}
       \item \textbf{Família Confirmatória $\mathcal{F}=\{\text{P1}, \text{P2}\}$ Confirmada:} Ambos rejeitam $H_0$ sob correção de Holm ($p < 10^{-21}$); sem viés de ordem (\texttt{4b}: $94{,}25\%$ Pos.\ 1 vs.\ $96{,}43\%$ Pos.\ 2; \texttt{S3-Top}: $74{,}11\%$ vs.\ $74{,}34\%$, igual ao piloto Vanilla limpo);
-      \item \textbf{FPR em Regime Estável (\texttt{no-fault}, $300\,\text{s}$):} \texttt{4b} ($23{,}33\%$) e \texttt{S3-Top} ($16{,}67\%$) têm ruído de alerta comparável ($p = 0{,}688$), mostrando a necessidade de \textbf{histerese por janelas sustentadas} antes de alertas autônomos em produção.
+      \item \textbf{FPR em Regime Estável \& Robustez (\textbf{ADR-0011}):} \texttt{no-fault} ($23{,}3\%$ vs.\ $16{,}7\%$, $p=0{,}688$) exige histerese; vantagem se mantém em polling $\{2,4,8\}\,\text{s}$ ($83\text{--}92\%$ vs.\ $75\%$) e contra \texttt{S3-Plus} (\texttt{events+top RAM}: $95{,}0\%$ vs.\ $75{,}0\%$, $p=0{,}0018$; $86{,}7\%$ vs.\ $0\%$ gRPC).
     \end{itemize}
   \end{alertblock}
 \end{frame}
@@ -1276,7 +1279,7 @@
     \textbf{Fase} & \textbf{Período} & \textbf{Marcos Técnicos, Éticos \& Metodológicos} & \textbf{Entregável DPROF} \\
     \midrule
     \rowcolor{cinLightGray!50}
-    \textbf{Fase 0 (OK)} & Nov -- Dez 2026 & Validade interna consolidada: \textbf{ADR-0007--0010} (\texttt{S3-Top}, ablações, 15 QCIs, $k=5$ \textit{closed-loop}, $k=3$ \textit{open-loop} $p_{50}/p_{95}/p_{99}$ e confirmatório 15 seeds / 480 pares). & \textit{Rapid Review} \& \textit{Instrumentação} prontos \\
+    \textbf{Fase 0 (OK)} & Nov -- Dez 2026 & Validade interna consolidada: \textbf{ADR-0007--0011} (\texttt{S3-Top}/\texttt{S3-Plus}, ablações, 15 QCIs, $k=5$ \textit{closed-loop}, $k=3$ \textit{open-loop} + sampling, polling $\{2,4,8\}\,\text{s}$ e confirmatório 15 seeds). & \textit{Rapid Review} \& \textit{Instrumentação} prontos \\
     \addlinespace[2pt]
     \textbf{Fase 1} & Dez 2026 -- Jan 2027 & Confirmação da banca; \textbf{Qualificação (Jan 2027)}; submissão do protocolo do OMM ao \textbf{CEP/UFPE (Plataforma Brasil)}. & Submissão \textit{J.\ Cloud Computing} + recortes Fase 0 \\
     \addlinespace[2pt]
